@@ -1120,20 +1120,25 @@ function audio(){ if(S.ac){S.ac.resume();return}
   S.o=[[.5,'sawtooth',.5],[1,'sawtooth',.35],[1.505,'square',.12]].map(([k,t,g])=>{const o=a.createOscillator(),q=a.createGain();o.type=t;o.frequency.value=60;q.gain.value=g;o.connect(q).connect(lp);o.start();return[o,k]});
   const loop=(type,f,q)=>{const s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(m);s.start();return{g:g.gain,f:b.frequency}};
   S.wind=loop('bandpass',700,.6);S.skid=loop('bandpass',1700,3);S.nit=loop('highpass',1800,.7);
-  S.mu=a.createGain();S.mu.gain.value=.34;const dl=a.createDelay(1),fb=a.createGain();dl.delayTime.value=.39;fb.gain.value=.35;S.dl=dl;dl.connect(fb).connect(dl);dl.connect(S.mu);S.mu.connect(m);S.step=0;S.t=a.currentTime+.1;
+  S.mu=a.createGain();S.mu.gain.value=.34;S.mu.connect(m);S.step=0;S.t=a.currentTime+.1;
   }catch(e){S.ac=null}}
+// 곡마다 전용 출구(음량 + 메아리)를 둔다. 곡이 바뀌면 이전 출구를 통째로 닫아 여운이 새 곡과 겹치지 않는다
+function song(id){const a=S.ac,t=a.currentTime,o=S.bus;if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(1,t);o.g.gain.linearRampToValueAtTime(0,t+.16);setTimeout(()=>{o.g.disconnect();o.f.disconnect();o.d.disconnect()},260)}
+  const g=a.createGain(),d=a.createDelay(1),f=a.createGain();d.delayTime.value=.39;f.gain.value=.35;d.connect(f).connect(d);d.connect(g);g.connect(S.mu);S.bus={g,d,f};S.song=id;S.step=0;S.t=t+(o?.2:.06)}
 const hz=n=>440*2**((n-69)/12);
-function note(f,t,l,g,type,cut,wet){const a=S.ac,o=a.createOscillator(),b=a.createBiquadFilter(),q=a.createGain();o.type=type;o.frequency.value=f;b.type='lowpass';b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(Math.max(80,cut*.3),t+l);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+.008);q.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(b).connect(q).connect(S.mu);if(wet)q.connect(S.dl);o.start(t);o.stop(t+l+.02)}
-function hit(t,l,g,f,type='highpass',to=S.mu){const a=S.ac,s=a.createBufferSource(),b=a.createBiquadFilter(),q=a.createGain();s.buffer=S.nb;b.type=type;b.frequency.value=f;q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(b).connect(q).connect(to);s.start(t,Math.random());s.stop(t+l)}
-function kick(t,g=.9){const a=S.ac,o=a.createOscillator(),q=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(q).connect(S.mu);o.start(t);o.stop(t+.3)}
+function note(f,t,l,g,type,cut,wet){const a=S.ac,o=a.createOscillator(),b=a.createBiquadFilter(),q=a.createGain();o.type=type;o.frequency.value=f;b.type='lowpass';b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(Math.max(80,cut*.3),t+l);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+.008);q.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(b).connect(q).connect(S.to||S.mu);if(wet&&S.bus)q.connect(S.bus.d);o.start(t);o.stop(t+l+.02)}
+function hit(t,l,g,f,type='highpass',to=S.to||S.mu){const a=S.ac,s=a.createBufferSource(),b=a.createBiquadFilter(),q=a.createGain();s.buffer=S.nb;b.type=type;b.frequency.value=f;q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(b).connect(q).connect(to);s.start(t,Math.random());s.stop(t+l)}
+function kick(t,g=.9){const a=S.ac,o=a.createOscillator(),q=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(q).connect(S.to||S.mu);o.start(t);o.stop(t+.3)}
 const beep=(f,l=.18)=>S.ac&&S.ac.state==='running'&&note(f,S.ac.currentTime,l,.9,'square',5000);
-function music(){const a=S.ac;if(!a||a.state!=='running')return;if(S.t<a.currentTime)S.t=a.currentTime+.05;const xc=course&&course.x,d=60/(xc?148:124)/4;
+function music(){const a=S.ac;if(!a||a.state!=='running')return;const id=course&&course.x?1:0;
+  // 맵을 빠르게 넘기는 동안에는 곡을 바꾸지 않고, 고른 맵이 잠깐 유지되면 바꾼다
+  if(!S.bus)song(id);else if(id!==S.song){S.want=S.want||a.currentTime;if(mode==='race'||a.currentTime-S.want>.45){S.want=0;song(id)}}else S.want=0;if(S.t<a.currentTime)S.t=a.currentTime+.05;const xc=S.song,d=60/(xc?148:124)/4;
   const CH=xc?[[40,[52,55,59,64]],[36,[52,55,60,64]],[43,[50,55,59,62]],[42,[50,54,57,62]]]:[[45,[57,60,64,67]],[41,[57,60,65,69]],[48,[55,60,64,71]],[43,[55,59,62,67]]];
-  while(S.t<a.currentTime+.18){const i=S.step++,t=S.t,b=i%16,[r,c]=CH[(i>>4)%4],full=mode==='race'||mode==='end';
+  S.to=S.bus.g;while(S.t<a.currentTime+.18){const i=S.step++,t=S.t,b=i%16,[r,c]=CH[(i>>4)%4],full=mode==='race'||mode==='end';
     if(full&&b%4===0)kick(t);if(full&&(b===4||b===12)){hit(t,.18,.42,1500,'bandpass');note(190,t,.1,.25,'triangle',2000)}if(full)hit(t,b%4===2?.12:.035,b%4===2?.16:.07,7500);
     if(full&&b%4!==0||!full&&b%8===0)note(hz(r-12+(b%8===6?12:0)),t,full?.16:.8,.5,'sawtooth',full?750:320);
     note(hz(c[[0,2,1,3,2,1,3,2][i%8]]+(i%32>23?12:0)),t,.22,full?.13:.1,'square',2300,1);
-    if(b===0)for(const n of c)note(hz(n),t,d*15,.06,'sawtooth',1300);S.t+=d}}
+    if(b===0)for(const n of c)note(hz(n),t,d*15,.06,'sawtooth',1300);S.t+=d}S.to=0}
 function sndIcon(){document.querySelectorAll('.snd').forEach(b=>{b.setAttribute('aria-pressed',!save.mute);const i='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/>'+(save.mute?'<path d="M17 9.5l5 5M22 9.5l-5 5"/>':'<path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>')+'</svg>';if(b.id==='snd1')b.innerHTML=i;else b.textContent=save.mute?'소리 켜기':'소리 끄기'})}
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{save.mute=!save.mute;store();sndIcon();audio();if(S.m)S.m.gain.value=save.mute?0:.8});
 
@@ -1606,7 +1611,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;$('start').textContent='출발하기';if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={KARTS,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={KARTS,S,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

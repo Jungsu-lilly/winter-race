@@ -8,7 +8,11 @@
 push main → 검사 → API 테스트 → 브라우저 완주 테스트 → 마이그레이션 → 배포 → 인증서·서비스 점검 → 실패 시 롤백
 ```
 
-## 처음 한 번
+## 가장 빠른 배포: GitHub Pages
+
+공개 저장소에서 Settings → Pages → Source를 **GitHub Actions**로 바꾸고 main에 푸시하면 `https://<아이디>.github.io/winter-race/`에 열린다. HTTPS 인증서는 GitHub가 관리한다. 랭킹 서버가 없어서 기록은 각자의 기기에만 남는다. 전체 랭킹까지 쓰려면 아래 Cloudflare 배포를 한다.
+
+## Cloudflare 배포 (랭킹 포함), 처음 한 번
 
 1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 무료로 가입한다.
 2. 대시보드의 API Tokens에서 **Edit Cloudflare Workers** 템플릿으로 토큰을 만들고, 권한에 **Account · D1 · Edit**를 추가한다.

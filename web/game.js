@@ -1083,17 +1083,18 @@ const board=(()=>{
   function draw(){
     const c=COURSES.find(c=>c.id===view),L=list(view),box=$('rows');$('rName').textContent=c.name;$('rStar').textContent=stars(c.star);box.textContent='';
     if(state==='load')box.append(el('p','note','랭킹을 불러오는 중이에요.'));
-    else if(state==='off')box.append(el('p','note',api?'랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.':'여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.'));
+    else if(state==='off')box.append(el('p','note',api==='off'?'전체 랭킹은 아직 준비 중이에요. 기록은 이 기기에 저장돼요.':api?'랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.':'여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.'));
     else if(!L.length)box.append(el('p','note','아직 기록이 없어요. 첫 기록의 주인공이 되어보세요.'));
     L.slice(0,50).forEach((r,i)=>{const d=el('div','rr'+(r.id===uid?' mine':'')+(i<3?' top':''));const p=el('i');p.style.background=(PAINT[r.car]||PAINT[0])[1];d.append(el('b','num',i+1),p,el('span','',r.nick),el('small','',r.kart),el('em','num',fmt(r.t)));box.append(d)});
     const [i,n]=place(view);
     $('rMe').textContent=i?`내 순위 ${i}위 / ${n}명`:save.best[view]?`내 기록 ${fmt(save.best[view])}, 아직 랭킹에 없어요`:'이 코스를 완주하면 기록이 올라가요';
     // 결과 화면
     if(lastRec){const [j,m]=place(lastRec.id),e=$('eR');
-      e.textContent=state==='off'?'랭킹에 연결되지 않아 이 기기에만 저장했어요.':state==='load'?'랭킹에 연결하는 중이에요.':can===false?'보기 권한이라 랭킹에 올릴 수 없어요. 만든 사람에게 편집 권한을 받으면 올라가요.':j&&!busy?`전체 랭킹 ${j}위 / ${m}명`:nickOk()?'랭킹에 올리는 중이에요.':'이름을 정하면 랭킹에 올라가요.';
+      e.textContent=state==='off'?(api==='off'?'기록을 이 기기에 저장했어요.':'랭킹에 연결되지 않아 이 기기에만 저장했어요.'):state==='load'?'랭킹에 연결하는 중이에요.':can===false?'보기 권한이라 랭킹에 올릴 수 없어요. 만든 사람에게 편집 권한을 받으면 올라가요.':j&&!busy?`전체 랭킹 ${j}위 / ${m}명`:nickOk()?'랭킹에 올리는 중이에요.':'이름을 정하면 랭킹에 올라가요.';
       $('nickF').hidden=state!=='on'||can===false||nickOk()&&j>0}
     $('nickF2').hidden=state!=='on'||can===false}
   async function push(){
+    if(api==='off')return;
     if(api){if(!nickOk())return;if(busy){dirty=true;return}const best={};for(const c of COURSES){const m=save.best[c.id];if(m&&m>min(c.id))best[c.id]=m}if(!Object.keys(best).length)return;busy=true;draw();
       try{apply(await call({id:uid,key:save.key,nick:save.nick.trim().slice(0,12),car:save.color,best,by:save.by}));tries=0}
       catch(e){if(e&&e.status>=400&&e.status<500&&e.status!==429)state='off';else if(++tries<4)setTimeout(push,3000*tries+Math.random()*2000);else state='off'}
@@ -1110,6 +1111,7 @@ const board=(()=>{
       for(const c of COURSES){const a=save.best[c.id],b=n.best[c.id];if(a&&!(b<=a)){n.best[c.id]=a;n.by[c.id]=save.by[c.id]||'rudolph'}else if(b&&!(a<=b)){save.best[c.id]=b;save.by[c.id]=n.by[c.id]}}
       save.win=Object.assign({},n.win);save.mis=Object.assign({},n.mis);save.turbo=n.turbo;for(const k in n.best)if(!save.best[k])save.best[k]=n.best[k];store();if(mode==='menu'&&!garage)menu();if(JSON.stringify(n)!==JSON.stringify({win:o.win,mis:o.mis,turbo:o.turbo,best:o.best,by:o.by}))await mineDoc.set(n)}catch(e){mineDoc=null}}
   async function connect(){
+    if(api==='off'){state='off';draw();return}
     if(api){const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');if(!/^p-[0-9a-f]{16}$/.test(save.pid)||!save.key){save.pid='p-'+hex(8);save.key=hex(24);store()}uid=save.pid;can=true;
       try{apply(await call());push()}catch(e){state='off'}draw();return}
     const t=setTimeout(()=>{if(state==='load'){state='off';draw()}},12000);
@@ -1127,7 +1129,7 @@ const board=(()=>{
   const move=d=>{const i=COURSES.findIndex(c=>c.id===view);view=COURSES[(i+d+COURSES.length)%COURSES.length].id;$('rows').scrollTop=0;draw()};
   $('rPrev').onclick=()=>move(-1);$('rNext').onclick=()=>move(1);$('rClose').onclick=()=>$('rank').classList.remove('on');
   sync();
-  return{connect,draw,open(id){view=id;draw();$('rank').classList.add('on');if(api&&!busy)call().then(apply,()=>{if(state!=='on')state='off'}).then(draw)},finished(id,t){lastRec={id,t};draw();push();keep()},get debug(){return{state,rows,uid,can}}}})();
+  return{connect,draw,open(id){view=id;draw();$('rank').classList.add('on');if(api&&api!=='off'&&!busy)call().then(apply,()=>{if(state!=='on')state='off'}).then(draw)},finished(id,t){lastRec={id,t};draw();push();keep()},get debug(){return{state,rows,uid,can}}}})();
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 /* ---------- 입력 ---------- */
 // 조이스틱: 패드 위를 누르면 그 위치가 곧 방향, 패드 밖을 누르면 누른 곳이 중심이 된다.
@@ -1155,7 +1157,9 @@ const toMenu=()=>{pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto(
 $('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=()=>{if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{save.course=(save.course+1)%COURSES.length;store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
-const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:location.origin+'/'};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
+const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
+// 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
+const kk=$('kakao');if(kk&&/KAKAOTALK/i.test(navigator.userAgent)){kk.hidden=false;kk.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
 const GFX={auto:'그래픽 자동',high:'그래픽 높음',low:'그래픽 절약'};
 function gfx(){for(const i of['gfx1','gfx2'])$(i).textContent=GFX[save.gfx]||GFX.auto}
 for(const i of['gfx1','gfx2'])$(i).onclick=()=>{const k=Object.keys(GFX);save.gfx=k[(k.indexOf(save.gfx)+1)%3];store();lvl=save.gfx==='low'?0:2;PR=Math.min(devicePixelRatio||1,save.gfx==='low'?1:2);size();gfx()};

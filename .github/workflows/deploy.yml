@@ -23,6 +23,34 @@ jobs:
       - name: 브라우저에서 실제로 달려보기
         run: npm run smoke
 
+  # GitHub Pages: 가입이나 토큰 없이 바로 쓰는 정적 사이트. 랭킹 서버가 없어 기록은 기기에만 남는다.
+  pages:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pages: write, id-token: write }
+    concurrency: { group: pages, cancel-in-progress: false }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - name: Pages가 켜져 있는지 확인
+        id: on
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null); then echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Settings → Pages → Source를 'GitHub Actions'로 바꾸면 사이트가 열립니다."; fi
+      - if: steps.on.outputs.url
+        uses: actions/checkout@v6
+      - if: steps.on.outputs.url
+        run: node scripts/build.mjs
+        env: { SITE_ORIGIN: "${{ steps.on.outputs.url }}", RACE_API: "off" }
+      - if: steps.on.outputs.url
+        uses: actions/upload-pages-artifact@v4
+        with: { path: dist }
+      - if: steps.on.outputs.url
+        id: pages
+        uses: actions/deploy-pages@v4
+
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

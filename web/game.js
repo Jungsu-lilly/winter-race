@@ -986,7 +986,7 @@ const lapOf=s=>LAP?Math.max(0,Math.floor(s/LAP+1e-6)):0;
 const chain=(h,lp,k)=>h.c[lp]||(h.c[lp]=(()=>{const L=[1];for(let i=1;i<=h.n;i++){if(i===1){L.push(1);continue}const p=L[i-1],r=h1(xSeed*.731+i*3.17+lp*29.3+k*11.9+h.id*53.1);L.push(p===1?(r<.44?0:r<.88?2:1):r<.86?1:p)}return L})());
 const hopT=()=>mode==='race'?raceT:time;
 const hopX=(h,i,lp,ln=chain(h,lp,1)[i])=>(ln-1)*8.6+(h.mv&&i>0&&i<h.n?Math.sin(hopT()*1.9+i*2.3)*h.mv*(1+.35*lp):0);
-const mazeOn=(h,i,ln,lp)=>i<=0||i>=h.n-0||chain(h,lp,2)[i]===ln||h1(xSeed*.317+i*7.7+ln*2.9+lp*17.1+h.id)<.2;
+const mazeOn=(h,i,ln,lp)=>i<=0||i>=h.n-0||chain(h,lp,2)[i]===ln||h1(xSeed*.317+i*7.7+ln*2.9+lp*17.1+h.id)<.1;
 function mazeHole(s,x){const h=mazeAt(s);if(!h)return false;const r=(lapS(s)-h.a)/h.L,i=Math.floor(r),u=(r-i)*h.L,W3=HWs(s)*2/3,lp=lapOf(s),ln=q=>cl(Math.floor((q+W3*1.5)/W3),0,2);
   for(const dx of[0,-.55,.55])for(const k of u<1.2?[i-1,i]:u>h.L-1.2?[i,i+1]:[i])if(mazeOn(h,k,ln(x+dx),lp))return false;return true}
 const newSeed=v=>{xSeed=v;for(const h of feat.hops){h.c={};h.hit={}}for(const h of feat.mazes)h.c={}};
@@ -998,7 +998,7 @@ function air(q,dt){const cn=canAt(q.s);
   if(cn){const L=cn.b-cn.a,u=cl((lapS(q.s)-cn.a)/L,0,1),was=q.can;q.can=cn;q.cu=u;q.v=damp(q.v,cn.v,was?6:20,dt);q.h=4*cn.H*u*(1-u);q.vy=4*cn.H*(1-2*u)/L*q.v;q.air=true;q.at=(was?q.at:0)+dt;return was?undefined:'launch'}
   const hp=hopAt(q.s);if(hp)return hopAir(q,dt,hp);if(q.hp){q.hp=null;q.h=0;q.vy=0;q.air=false;q.imp=9;return'land'}
   if(q.can){q.can=null;q.h=0;q.vy=0;q.air=false;q.imp=14;return'land'}
-  if(X3&&sample(q.s).st>.4){q.h=q.h||0;q.vy=q.vy||0;q.rp=null;const ho=q===me&&feat.mazes.length&&mazeHole(q.s,q.x);if(ho&&!q.air){q.air=true;q.at=0;q.vy=0}if(!q.air){q.h=damp(q.h,0,18,dt);return}q.at+=dt;q.vy-=GR*1.3*dt;q.h+=q.vy*dt;if(q.h<-5)return'fall';if(q.h<=0&&!ho&&q.h>-1.7){q.imp=-q.vy;q.h=q.vy=0;q.air=false;return'land'}return}
+  if(X3&&sample(q.s).st>.4){q.h=q.h||0;q.vy=q.vy||0;q.rp=null;const ho=q===me&&feat.mazes.length&&mazeHole(q.s,q.x);if(ho&&!q.air){q.air=true;q.at=0;q.vy=0}if(!q.air){q.h=damp(q.h,0,18,dt);return}q.at+=dt;q.vy-=GR*1.3*dt;q.h+=q.vy*dt;if(q.h<-5)return'fall';if(q.h<=0&&!ho&&(!mazeAt(q.s)||q.h>-.55)){q.imp=-q.vy;q.h=q.vy=0;q.air=false;return'land'}return}
   const r=rampAt(q.s,q.x),v0=gapAt(q.s),s=lapS(q.s);let gy=0;q.h=q.h||0;q.vy=q.vy||0;
   if(r)gy=r.h*Math.pow((s-r.a)/(r.b-r.a),1.35);
   if(q.rp&&!r&&q.h>q.rp.h*.6&&q.v>12){q.vy=q.rp.vy*(.8+.2*Math.min(1,q.v/60));q.air=true;q.at=0;q.rp=null;return'jump'}

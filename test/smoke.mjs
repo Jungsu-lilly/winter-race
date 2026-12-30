@@ -23,5 +23,11 @@ try {
   await p.waitForFunction(() => /전체 랭킹 \d+위/.test(document.getElementById('eR').textContent), null, { timeout: 20000 });
   const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk2 > 39));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
+  const c = await b.newContext({ viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
+  await m.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
+  await m.goto(U); await m.waitForSelector('#tap.rd', { timeout: 90000 }); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.tap.png' });
+  await m.touchscreen.tap(60, 700); await m.waitForSelector('#tap', { state: 'hidden' });
+  assert.ok(await m.evaluate(() => !!document.fullscreenElement && game.mode === 'menu')); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.menu.png' });
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
 } finally { await b?.close(); try { process.kill(-srv.pid); } catch { } }

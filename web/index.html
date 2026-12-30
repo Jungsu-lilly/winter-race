@@ -250,6 +250,20 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #paused h2{font-size:32px!important}#paused p{font-size:14px}#paused .pick{gap:8px}#paused .go{height:44px;font-size:22px}#paused .alt{height:42px}
 #pos{font-size:48px}#mis{top:calc(66px + var(--st));font-size:18px}#msg{top:calc(104px + var(--st));font-size:19px}#speed{top:calc(22px + var(--st));font-size:42px}#map{top:calc(56px + var(--st));width:92px;height:92px}#pop.sm{top:70px}#stick{height:76px}.pad{height:70px}#gauge{bottom:16px}}
 </style>
+
+<style>
+/* 접속 첫 화면: 전체가 버튼 하나다. 그림은 돌려도 모양이 같아서 화면 방향이 정해지기 전에도 어색하지 않다 */
+#tap{position:absolute;inset:0;z-index:9;display:none;width:100%;height:100%;background:#24124f;transition:background .5s,opacity .25s}
+@media (pointer:coarse){#tap:not([hidden]){display:grid;place-items:center;align-content:center}#app:has(#tap:not([hidden],.off)) #menu{visibility:hidden}}
+#tap.rd{background:radial-gradient(rgba(20,8,48,.6),rgba(20,8,48,.2))}#tap.off{opacity:0;pointer-events:none}
+#tap svg{width:104px;height:104px;fill:none;stroke:#ffd23c;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;animation:tapP 1.3s ease-in-out infinite}
+#tap b,#tap span{opacity:0;transition:opacity .4s}#tap.rd b,#tap.rd span{opacity:1}
+#tap b{font:400 clamp(56px,14cqh,84px)/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;transform:skewX(-9deg);text-shadow:0 5px 0 rgba(27,15,58,.55);margin-bottom:20px}
+#tap span{font-size:22px;font-weight:700;margin-top:18px;text-shadow:0 1px 8px rgba(20,8,48,.8)}
+@keyframes tapP{50%{transform:scale(1.16)}}
+@container app (max-height:350px){#tap b{margin-bottom:12px}#tap svg{width:80px;height:80px}#tap span{margin-top:12px}}
+</style>
+<button id="tap"><b>겨울질주</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>화면을 눌러 시작하세요</span></button>
 </div>
 <script src="vendor/three-0.147.0.min.js"></script>
 <script src="game.js?v=%HASH%"></script>

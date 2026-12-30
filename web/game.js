@@ -84,7 +84,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+S
 /* ---------- 렌더러 ---------- */
 let R;
 try{if(!T)throw 0;R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});if(!R.capabilities.isWebGL2)throw 0}
-catch(e){R=null;$('start').textContent='3D를 켤 수 없는 브라우저예요'}
+catch(e){R=null;if($('tap'))$('tap').hidden=true;$('start').textContent='3D를 켤 수 없는 브라우저예요'}
 if(R){
 const HDR=!!(R.extensions.get('EXT_color_buffer_float')||R.extensions.get('EXT_color_buffer_half_float'));
 const FT=HDR?T.HalfFloatType:T.UnsignedByteType;
@@ -1174,6 +1174,9 @@ async function fsGo(on){try{const d=document,e=d.documentElement;if(on){await(e.
 function fsTxt(){document.querySelectorAll('.fs').forEach(b=>{b.hidden=!fsCan();b.setAttribute('aria-label',fsOn()?'전체 화면 끄기':'전체 화면')});$('fs2').textContent=fsOn()?'전체 화면 끄기':'전체 화면'}
 document.querySelectorAll('.fs').forEach(b=>b.onclick=async()=>{const on=!fsOn();if(await fsGo(on)){save.fs=on?1:0;store()}else if(on)document.querySelectorAll('.fs').forEach(x=>x.hidden=true)});
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fsTxt();setTimeout(size,60);setTimeout(size,400)});fsTxt();
+// 접속하자마자 어디든 한 번 누르게 해서 전체 화면으로 들어간다. 브라우저는 사용자가 눌러야만 전체 화면을 허락한다
+const tap=$('tap'),tapOff=()=>{tap.classList.add('off');setTimeout(()=>tap.hidden=true,REDUCE?0:260)};
+if(tap){if(!fsCan()||fsOn())tap.hidden=true;tap.onclick=async()=>{tap.onclick=null;if(await fsGo(true)){save.fs=1;store()}tapOff()}}
 let building=0;
 function pick(i,scroll){if(i===save.course)return;save.course=i;store();menu();$('course-'+i).scrollIntoView({behavior:REDUCE?'auto':'smooth',inline:'center',block:'nearest'});clearTimeout(building);building=setTimeout(()=>reset(save.course,1),180)}
 function menu(){$('courses').innerHTML=COURSES.map((c,i)=>`<button id="course-${i}" aria-pressed="${i===save.course}" style="background:${c.css}"><span class="st" aria-label="난이도 별 ${c.star}개">${stars(c.star)}</span><span class="dr">${c.tag}</span><b>${c.name}</b><small class="num">${save.best[c.id]?fmt(save.best[c.id]):(c.len/1000).toFixed(1)+' km'+(c.laps>1?' · '+c.laps+'바퀴':'')}</small></button>`).join('');
@@ -1202,7 +1205,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   // 느리면 해상도, 그다음 반사와 그림자 순서로 낮춘다
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();
-  setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;$('start').textContent='출발하기';requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
+  setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;$('start').textContent='출발하기';if(tap)tap.classList.add('rd');requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
 window.game={KARTS,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));

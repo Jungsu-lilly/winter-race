@@ -1,0 +1,21 @@
+{
+  "name": "winter-race",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev",
+    "check": "node --check web/game.js && node --check worker/index.js",
+    "test": "node --test test/api.test.mjs",
+    "smoke": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "^4.20260730.0",
+    "playwright": "^1.66.1",
+    "wrangler": "^4.177.0"
+  }
+}

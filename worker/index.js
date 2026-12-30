@@ -1,0 +1,90 @@
+// 랭킹 API. 정적 파일은 Cloudflare가 바로 내보내고, /api/* 만 이 코드로 온다.
+//   GET  /api/health
+//   GET  /api/scores?id=<내 id>      코스별 상위 50명과 내 순위
+//   POST /api/scores                 {id, key, nick, car, best:{코스: 초}}
+
+// 코스 길이(m). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (최고 속도 92 m/s + 슬립스트림).
+export const COURSES = { dusk: 5200, dawn: 6600, rain: 5900, aurora: 5600, forest: 4300, port: 4600, blizz: 4700, ice: 4800 };
+const IDS = Object.keys(COURSES), TOP = 50;
+const minMs = id => (COURSES[id] / 92) * 1000;
+
+const json = (body, status = 200, extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
+const fail = (status, error, extra) => json({ error }, status, extra);
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const validId = v => typeof v === 'string' && /^p-[0-9a-f]{16}$/.test(v);
+
+// 제어 문자와 방향 전환 문자를 걷어내고 12자로 자른다
+export const cleanNick = v => typeof v === 'string'
+  ? [...v.normalize('NFC').replace(/[\p{C}\u2028\u2029]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 12).join('') : '';
+
+async function board(db, me) {
+  const q = [];
+  for (const c of IDS) {
+    q.push(db.prepare('SELECT s.player_id AS id, p.nick, p.car, s.ms FROM scores s JOIN players p ON p.id = s.player_id WHERE s.course = ? ORDER BY s.ms, s.updated_at LIMIT ?').bind(c, TOP));
+    q.push(db.prepare('SELECT COUNT(*) AS n FROM scores WHERE course = ?').bind(c));
+    q.push(db.prepare('SELECT (SELECT COUNT(*) FROM scores o WHERE o.course = m.course AND (o.ms < m.ms OR (o.ms = m.ms AND o.updated_at < m.updated_at))) + 1 AS r FROM scores m WHERE m.course = ? AND m.player_id = ?').bind(c, me || ''));
+  }
+  const res = await db.batch(q), rows = new Map(), total = {}, mine = {};
+  IDS.forEach((c, i) => {
+    for (const r of res[i * 3].results) {
+      if (!rows.has(r.id)) rows.set(r.id, { id: r.id, nick: r.nick, car: r.car, best: {} });
+      rows.get(r.id).best[c] = r.ms / 1000;
+    }
+    total[c] = res[i * 3 + 1].results[0].n;
+    const m = res[i * 3 + 2].results[0];
+    if (m) mine[c] = m.r;
+  });
+  return { rows: [...rows.values()], total, me: mine };
+}
+
+async function submit(req, env, url) {
+  const origin = req.headers.get('origin');
+  if (origin && origin !== url.origin) return fail(403, 'origin');
+  if (!(req.headers.get('content-type') || '').startsWith('application/json')) return fail(415, 'content-type');
+  const text = await req.text();
+  if (text.length > 2048) return fail(413, 'too large');
+  let b; try { b = JSON.parse(text); } catch { return fail(400, 'json'); }
+  if (!b || !validId(b.id) || typeof b.key !== 'string' || !/^[0-9a-f]{48}$/.test(b.key)) return fail(400, 'player');
+  const nick = cleanNick(b.nick); if (!nick) return fail(400, 'nick');
+  const car = Number.isInteger(b.car) && b.car >= 0 && b.car < 4 ? b.car : 0;
+  const best = Object.entries(b.best && typeof b.best === 'object' ? b.best : {})
+    .filter(([c, t]) => Object.hasOwn(COURSES, c) && typeof t === 'number' && t * 1000 >= minMs(c) && t < 3600)
+    .map(([c, t]) => [c, Math.round(t * 1000)]);
+  if (!best.length) return fail(422, 'no valid record');
+
+  const hash = await sha256(b.key), now = Date.now();
+  const old = await env.DB.prepare('SELECT key_hash FROM players WHERE id = ?').bind(b.id).first();
+  if (old && old.key_hash !== hash) return fail(403, 'not your record');
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO players (id, key_hash, nick, car, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET nick = ?3, car = ?4, updated_at = ?5 WHERE key_hash = ?2').bind(b.id, hash, nick, car, now),
+    // 기존보다 빠를 때만, 그리고 키가 맞는 사람일 때만 갱신한다
+    ...best.map(([c, ms]) => env.DB.prepare('INSERT INTO scores (player_id, course, ms, updated_at) SELECT id, ?2, ?3, ?4 FROM players WHERE id = ?1 AND key_hash = ?5 ON CONFLICT(player_id, course) DO UPDATE SET ms = excluded.ms, updated_at = excluded.updated_at WHERE excluded.ms < scores.ms').bind(b.id, c, ms, now, hash)),
+  ]);
+  return json(await board(env.DB, b.id));
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    try {
+      if (url.pathname === '/api/health') {
+        await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
+        return json({ ok: true, version: env.VERSION || 'dev' });
+      }
+      if (url.pathname === '/api/scores') {
+        if (env.LIMIT) {
+          const { success } = await env.LIMIT.limit({ key: req.method + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
+          if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
+        }
+        if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }
+        if (req.method === 'POST') return await submit(req, env, url);
+        return fail(405, 'method', { allow: 'GET, POST' });
+      }
+      return fail(404, 'not found');
+    } catch (e) {
+      console.error(e);
+      return fail(503, 'unavailable');
+    }
+  },
+};

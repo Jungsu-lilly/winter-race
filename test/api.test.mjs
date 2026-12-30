@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import { Miniflare } from 'miniflare';
+let mf; const O = 'https://race.test';
+before(async () => {
+  mf = new Miniflare({ modules: true, script: readFileSync('worker/index.js', 'utf8'), compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'abc1234' } });
+  const db = await mf.getD1Database('DB');
+  for (const q of readFileSync('migrations/0001_scores.sql', 'utf8').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
+});
+after(() => mf.dispose());
+const P = n => ({ id: 'p-' + String(n).padStart(16, '0'), key: String(n).padStart(48, 'a') });
+const post = (b, h = {}) => mf.dispatchFetch(O + '/api/scores', { method: 'POST', headers: { 'content-type': 'application/json', origin: O, ...h }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+const get = async (id = '') => (await mf.dispatchFetch(O + '/api/scores?id=' + id)).json();
+
+test('상태 확인은 DB와 버전을 본다', async () => assert.deepEqual(await (await mf.dispatchFetch(O + '/api/health')).json(), { ok: true, version: 'abc1234' }));
+test('빠른 순으로 순위를 매기고 내 순위를 돌려준다', async () => {
+  await post({ ...P(1), nick: '눈사람', car: 1, best: { ice: 80.5, dusk: 90 } });
+  const j = await (await post({ ...P(2), nick: '제설차', car: 2, best: { ice: 77.25 } })).json();
+  assert.equal(j.me.ice, 1); assert.equal(j.total.ice, 2);
+  assert.deepEqual(j.rows.find(r => r.id === P(2).id), { id: P(2).id, nick: '제설차', car: 2, best: { ice: 77.25 } });
+  assert.equal((await get(P(1).id)).me.ice, 2);
+});
+test('느린 기록은 무시하고 빠른 기록만 갱신한다', async () => {
+  await post({ ...P(1), nick: '눈사람', best: { ice: 99 } }); assert.equal((await get()).rows.find(r => r.id === P(1).id).best.ice, 80.5);
+  await post({ ...P(1), nick: '눈사람', best: { ice: 70 } }); assert.equal((await get(P(1).id)).me.ice, 1);
+});
+test('다른 사람의 기록은 못 바꾼다', async () => {
+  const r = await post({ id: P(1).id, key: 'b'.repeat(48), nick: '도둑', best: { ice: 60 } });
+  assert.equal(r.status, 403); assert.equal((await get()).rows.find(x => x.id === P(1).id).nick, '눈사람');
+});
+test('불가능하거나 잘못된 입력을 거절한다', async () => {
+  for (const [b, s] of [[{ ...P(3), nick: 'x', best: { ice: 10 } }, 422], [{ ...P(3), nick: 'x', best: { nope: 90, __proto__x: 1 } }, 422], [{ ...P(3), nick: 'x', best: { ice: '80' } }, 422],
+    [{ ...P(3), nick: ' \u202e ', best: { ice: 80 } }, 400], [{ id: 'x', key: 'y' }, 400], ['{', 400], ['"' + 'a'.repeat(3000) + '"', 413]]) assert.equal((await post(b)).status, s, JSON.stringify(b).slice(0, 80));
+  assert.equal((await post({ ...P(3), nick: 'x', best: { ice: 80 } }, { origin: 'https://evil.test' })).status, 403);
+  assert.equal((await mf.dispatchFetch(O + '/api/scores', { method: 'DELETE' })).status, 405);
+});
+test('이름은 12자로 자르고 비밀 키는 내보내지 않는다', async () => {
+  const t = await (await post({ ...P(4), nick: '가나다라마바사아자차카타파하', best: { rain: 95 } })).text();
+  assert.ok(t.includes('"가나다라마바사아자차카타"')); assert.ok(!t.includes(P(4).key)); assert.ok(!t.includes('key'));
+});

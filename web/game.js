@@ -680,7 +680,7 @@ function step(dt){
     me.yaw=damp(me.yaw,me.st*(me.dr?.42:.11)*f+k*(me.dr?11:6),me.dr?5:8,dt);
     const lim=HW-.75;if(Math.abs(me.x)>lim){const sg=Math.sign(me.x),im=Math.abs(me.vx);me.x=sg*lim;if(im>3){me.v*=1-Math.min(.16,im*.011);crash(.25+Math.min(.3,im*.02));spark(me.s,me.x+sg,14)}me.v-=me.v>30?22*dt:0;me.vx=-sg*Math.min(5,im*.4);if(Math.random()<dt*30)spark(me.s,me.x+sg,1)}
     // 드리프트 존
-    if(zones.length){const z=zones[zi];if(z){const ahead=z.a-me.s,T1=$('turn');if(ahead<me.v*2.1&&ahead>-6&&!zok){if(last.turn!==zi){last.turn=zi;T1.classList.toggle('left',z.dir<0);$('tt').textContent=(z.dir<0?'왼쪽':'오른쪽')+' 드리프트';beep(620,.07)}T1.style.opacity=1}else if(ahead<-24||zok)T1.style.opacity=0;
+    if(zones.length){const z=zones[zi];if(z){const ahead=z.a-me.s,T1=$('turn');if(c.star<4&&ahead<me.v*2.1&&ahead>-6&&!zok){if(last.turn!==zi){last.turn=zi;T1.classList.toggle('left',z.dir<0);$('tt').textContent=(z.dir<0?'왼쪽':'오른쪽')+' 드리프트';beep(620,.07)}T1.style.opacity=1}else if(ahead<-24||zok)T1.style.opacity=0;
       if(me.s>z.a-22&&me.dr&&Math.sign(me.st)===z.dir)ztime+=dt;if(!zok&&ztime>.7){zok=true;zdone++;me.nit=Math.min(1,me.nit+.24);say('드리프트 성공!');[784,1175].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*70))}
       if(me.s>z.b+4){if(!zok)say('드리프트 놓침');zi++;ztime=0;zok=false;T1.style.opacity=0}}}
   }

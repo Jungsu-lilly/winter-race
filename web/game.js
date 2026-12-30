@@ -690,7 +690,7 @@ function setKart(i){if(i!==ki){ki=i;const o=me.car;me.k=KARTS[i];me.car=raceCar(
 const RC=['#e9ecf2','#0f938d','#ffae00','#2434c8','#7c828e','#f0661a','#16171d'];
 const RK=[0,3,1,5,2,4,6];const riv=RC.map((c,i)=>{const car=raceCar(c,RK[i]);scene.add(car);return{car,s:0,x:0,v:0,tx:0,i,w:car.userData.w,l:car.userData.l,m:car.userData.m,race:1,yaw:0,dy:0}});
 let traf=[],onc=[];const parts=[];
-const lane=i=>-5.4+i*3.6,key={l:0,r:0,d:0,n:0};
+const lane=i=>-5.4+i*3.6,key={l:0,r:0,d:0,n:0,a:0};
 let hitT=0,shake=0,msgT=0,draft=0,zi=0,ztime=0,zdone=0,zgoal=0,zok=false;
 const say=t=>{$('msg').textContent=t;$('msg').style.opacity=1;msgT=1.1};
 function reset(ci,demo){
@@ -705,7 +705,7 @@ const LAYERS={menu:'menu',hud:'race',end:'end'};
 function goto(m){mode=m;for(const i in LAYERS)$(i).classList.toggle('on',m===LAYERS[i]);$('paused').classList.remove('on');$('rank').classList.remove('on');$('garage').classList.remove('on');garage=false}
 let garage=false;
 let pausedF=false,lastC=0;
-function pause(p){if(mode!=='race')return;pausedF=p;$('paused').classList.toggle('on',p);$('hud').classList.toggle('on',!p);if(S.ac)p?S.ac.suspend():S.ac.resume();key.l=key.r=key.d=key.n=0;document.querySelectorAll('.pad').forEach(b=>b.classList.remove('dn'))}
+function pause(p){if(mode!=='race')return;pausedF=p;$('paused').classList.toggle('on',p);$('hud').classList.toggle('on',!p);if(S.ac)p?S.ac.suspend():S.ac.resume();stick.off();key.l=key.r=key.d=key.n=0;document.querySelectorAll('.pad').forEach(b=>b.classList.remove('dn'))}
 function startRace(){audio();reset(save.course);goto('race');pausedF=false;cd=3.6;lastC=0;$('count').textContent='';if(S.ac)S.ac.resume();if(zgoal)setTimeout(()=>mode==='race'&&say('드리프트 미션 '+zgoal+'번!'),500)}
 const inTun=s=>inZ(course.tun,s);
 function crash(k){shake=Math.max(shake,k);hitT=Math.max(hitT,k*.8);if(S.ac&&S.ac.state==='running'){hit(S.ac.currentTime,.25+.3*k,.9*k,900,'lowpass',S.m);hit(S.ac.currentTime,.12,.4*k,3000,'highpass',S.m)}try{navigator.vibrate&&navigator.vibrate(30+60*k)}catch(e){}}
@@ -727,8 +727,8 @@ function step(dt){
   if(lastC!==-9)$('count').classList.remove('go2');
   const o=sample(me.s),k=o.k,ak=Math.abs(k);const all=[me,...riv,...traf];
   if(!race){me.tx=me.tx??me.x;me.l=me.k.l;const y=me.yaw;ai(me,dt,all,(mode==='end'?50:46)-cornerCut(me.s)*(c.drift?.9:.3),1);me.st=damp(me.st,cl((me.tx-me.x)*.3+k*20,-1,1),5,dt);me.on=me.dr=false;me.vx=0;me.yaw=damp(y,me.st*.1+k*(c.drift?16:8),5,dt)}
-  else{const steer=key.r-key.l,K=me.k;
-    me.st=damp(me.st,steer,steer?7:10,dt);
+  else{const steer=key.r-key.l||key.a,K=me.k;
+    me.st=damp(me.st,steer,key.a?11:steer?7:10,dt);
     me.dr=!!key.d&&me.v>22&&Math.abs(me.st)>.25;
     if(key.n&&!me.on&&me.nit>.12&&go){me.on=true;shake=Math.max(shake,.25);if(S.ac&&S.ac.state==='running')hit(S.ac.currentTime,.5,.5,500,'bandpass',S.m)}
     if(me.nit<=0||!key.n)me.on=false;
@@ -828,7 +828,7 @@ function render(dt){
   // 눈과 비
   const bz=c.id==='blizz',fv=c.rain?[0,-26,0]:bz?[9,-3.4,0]:[2.2,-3.6,0];const F=fallU;F.uOff.value.set(fv[0]*time,fv[1]*time,0);const ex=c.rain?.03:.016;F.uVel.value.set(fx*me.v*ex-fv[0]*ex,-fv[1]*ex+o.g*me.v*ex+(c.rain?.35:.09),fz*me.v*ex);F.uFwd.value.set(cam.matrixWorld.elements[8]*-1,0,cam.matrixWorld.elements[10]*-1);F.uA.value=(c.rain?.42:.85)*(1-tn);fG.setDrawRange(0,2*Math.min(FN,Math.round(750*c.fall)));flake.visible=!c.rain;bk.setDrawRange(0,Math.min(150,Math.round(60*c.fall)));
   headM.uniforms.uTime.value=time;draw(dt,REDUCE?0:nitV,hitT,tn);
-  if(mode==='race'){put('sp',Math.round(me.v*3.6));put('rk',me.rank);put('time',fmt(raceT));$('gauge').firstElementChild.style.transform='scaleX('+me.nit.toFixed(3)+')';$('gauge').classList.toggle('hot',me.on);
+  if(mode==='race'){const a=key.r-key.l||key.a;if(last.kn!==a){last.kn=a;$('knob').style.transform=`translateX(${a*($('stick').offsetWidth/2-37)}px)`}put('sp',Math.round(me.v*3.6));put('rk',me.rank);put('time',fmt(raceT));$('gauge').firstElementChild.style.transform='scaleX('+me.nit.toFixed(3)+')';$('gauge').classList.toggle('hot',me.on);
     if(zgoal){put('mis','드리프트 '+zdone+'/'+zgoal);$('mis').classList.toggle('ok',zdone>=zgoal)}
     dots.forEach((d,i)=>d.style.left=cl((i?riv[i-1].s:me.s)/c.len*100,0,100)+'%')}
   if(S.ac&&S.ac.state==='running'){const t=S.ac.currentTime,g=me.v<1?0:Math.min(5,Math.floor(me.v/14)),rp=me.v<1?(cd<3?.35:.2):.38+.62*((me.v-g*14)/(g===5?26:14)),f=48+rp*112+(me.on?22:0),rc=mode==='race';
@@ -899,13 +899,19 @@ const board=(()=>{
   return{connect,draw,open(id){view=id;draw();$('rank').classList.add('on');if(api&&!busy)call().then(apply,()=>{if(state!=='on')state='off'}).then(draw)},finished(id,t){lastRec={id,t};draw();push();keep()},get debug(){return{state,rows,uid,can}}}})();
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 /* ---------- 입력 ---------- */
-for(const [id,k] of[['bL','l'],['bR','r'],['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.classList.remove('dn')};
+// 조이스틱: 패드 위를 누르면 그 위치가 곧 방향, 패드 밖을 누르면 누른 곳이 중심이 된다.
+// 끝까지 민 뒤에는 중심이 손가락을 따라오므로, 반대로 살짝만 되돌려도 바로 꺾인다.
+const stick={id:null,ox:0,r:50,off(){this.id=null;key.a=0;$('stick').classList.remove('dn')},
+  move(x){const d=x-this.ox;if(Math.abs(d)>this.r)this.ox=x-Math.sign(d)*this.r;const v=cl(d/this.r,-1,1),m=Math.max(0,Math.abs(v)-.07)/.93;key.a=Math.sign(v)*Math.pow(m,1.15)}};
+{const z=$('zone');z.addEventListener('pointerdown',e=>{if(stick.id!==null)return;e.preventDefault();const b=$('stick').getBoundingClientRect(),on=e.clientX>b.left-12&&e.clientX<b.right+12&&e.clientY>b.top-26;stick.id=e.pointerId;stick.r=on?b.width/2-31:46;stick.ox=on?b.left+b.width/2:e.clientX;stick.move(e.clientX);$('stick').classList.add('dn');try{z.setPointerCapture(e.pointerId)}catch(_){}});
+  z.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)stick.move(e.clientX)});for(const n of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(n,e=>{if(e.pointerId===stick.id)stick.off()})}
+for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.classList.remove('dn')};
   b.addEventListener('pointerdown',e=>{e.preventDefault();key[k]=1;b.classList.add('dn');try{b.releasePointerCapture(e.pointerId)}catch(_){}});
   for(const e of['pointerup','pointercancel','pointerleave'])b.addEventListener(e,off);b.addEventListener('pointerenter',e=>{if(e.buttons){key[k]=1;b.classList.add('dn')}})}
 addEventListener('contextmenu',e=>e.preventDefault());
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'d',ArrowDown:'d',KeyS:'d',ShiftLeft:'n',ShiftRight:'n',ArrowUp:'n',KeyW:'n'};
 addEventListener('keydown',e=>{if(mode==='race'){if(e.code==='KeyP'||e.code==='Escape')return e.repeat||pause(!pausedF);if(!pausedF&&KM[e.code]){key[KM[e.code]]=1;e.preventDefault()}}});
-addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener('blur',()=>{key.l=key.r=key.d=key.n=0});
+addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener('blur',()=>{stick.off();key.l=key.r=key.d=key.n=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='race')pause(true);else if(S.ac)S.ac.suspend()}else if(S.ac&&!pausedF)S.ac.resume()});
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 const toMenu=()=>{pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto('menu');menu()};

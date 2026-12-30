@@ -140,8 +140,14 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #bN{width:84px;background:rgba(38,110,255,.62)}
 #bN.dn{background:var(--ice);color:var(--deep)}
 .pads{display:flex;gap:8px}
-@media (min-width:700px){.pad{width:92px}#bN{width:110px}}
-@media (max-height:560px){#end>div{max-width:none!important;grid-template-columns:1fr 1fr;align-items:end;column-gap:20px!important}#end>div>*{grid-column:2}#end>div>:nth-child(1){grid-column:1;grid-row:1/3}#end>div>:nth-child(2){grid-column:1;grid-row:3/6}#eT{font-size:52px!important}#speed{position:absolute;left:0;right:0;top:calc(36px + var(--st));font-size:48px}#msg{top:32%}#gauge{position:absolute;left:0;right:0;bottom:28px;width:30%}#pos{font-size:54px}#count{font-size:120px;top:34%}#mis{top:calc(92px + var(--st))}#turn{top:22%}#turn svg{width:64px}}
+#zone{position:absolute;left:0;bottom:0;width:50%;height:46%;pointer-events:auto;touch-action:none}
+#stick{position:relative;width:152px;height:76px;border-radius:38px;background:rgba(27,15,58,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.38);display:flex;justify-content:space-between;align-items:center;padding:0 10px;flex:none}
+#stick svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(20,8,48,.5),inset 0 -5px 10px rgba(60,40,120,.28)}
+#stick.dn{background:rgba(255,255,255,.22)}#stick.dn #knob{background:var(--ice)}
+@media (max-width:349px){#stick{width:122px}}
+@media (min-width:700px){.pad{width:92px}#bN{width:110px}#stick{width:210px;height:84px;border-radius:42px}}
+@media (max-height:560px){#zone{height:74%;width:46%}#end>div{max-width:none!important;grid-template-columns:1fr 1fr;align-items:end;column-gap:20px!important}#end>div>*{grid-column:2}#end>div>:nth-child(1){grid-column:1;grid-row:1/3}#end>div>:nth-child(2){grid-column:1;grid-row:3/6}#eT{font-size:52px!important}#speed{position:absolute;left:0;right:0;top:calc(36px + var(--st));font-size:48px}#msg{top:32%}#gauge{position:absolute;left:0;right:0;bottom:28px;width:30%}#pos{font-size:54px}#count{font-size:120px;top:34%}#mis{top:calc(92px + var(--st))}#turn{top:22%}#turn svg{width:64px}}
 </style>
 <section id="hud" class="layer">
   <div id="top">
@@ -155,11 +161,12 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
   <div id="turn" aria-hidden="true"><svg viewBox="0 0 64 40"><path d="M4 36c0-16 10-24 28-24h18M40 2l12 10-12 10"/></svg><span id="tt"></span></div>
   <div id="msg" aria-live="polite"></div>
   <div id="count" class="num"></div>
+  <div id="zone" role="slider" aria-label="조향: 누른 채 좌우로 밀기" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div>
   <div id="dash">
     <div id="speed" class="num"><span id="sp">0</span><small>km/h</small></div>
     <div id="gauge"><i></i></div>
     <div class="row">
-      <div class="pads"><button class="pad" id="bL" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pad" id="bR" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div id="stick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><i id="knob"></i></div>
       <div class="pads"><button class="pad" id="bD">드리프트</button><button class="pad" id="bN">니트로</button></div>
     </div>
   </div>
@@ -190,7 +197,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 </div></section>
 <section id="paused" class="layer" style="background:rgba(20,8,48,.72);align-items:center"><div class="pick">
   <h2 style="font:400 48px/1 'Black Han Sans','IBM Plex Sans KR',sans-serif;margin:0">일시정지</h2>
-  <p style="margin:0;word-break:keep-all">키보드는 ← → 조향, Space 드리프트, Shift 니트로, P 일시정지예요.</p>
+  <p style="margin:0;word-break:keep-all">화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 조향, Space 드리프트, Shift 니트로, P 일시정지예요.</p>
   <button class="go" id="resume">계속 달리기</button>
   <div class="two"><button class="alt" id="quit">처음으로</button><button class="alt snd" id="snd2" aria-label="소리 켜기 끄기">소리</button></div><button class="alt" id="gfx2">그래픽 자동</button>
 </div></section>

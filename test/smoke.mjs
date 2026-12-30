@@ -36,6 +36,7 @@ try {
   await p.close(); const h = await phone('방장' + nick.slice(-3), U); await h.click('#duo'); await tap(h, '방 만들기'); await h.waitForFunction(() => game.net.dbg.R); const code = await h.evaluate(() => game.net.dbg.code);
   const g = await phone('친구', `${U}/?room=${code}`); await g.waitForFunction(() => game.net.dbg.R); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2);
   await g.evaluate(() => game.net.dbg.ws.close()); await h.waitForFunction(() => game.net.dbg.R.pl.some(x => !x.on)); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2 && game.net.dbg.R.pl.every(x => x.on));
+  await g.waitForFunction(() => game.net.dbg.ws.readyState === 1); // 친구 화면에서도 다시 연결된 다음에 보낸다
   await g.evaluate(() => { document.getElementById('chB').click(); document.getElementById('chI').value = '<i>안녕</i>'; document.querySelector('#chF button').click(); });
   await h.waitForFunction(() => document.getElementById('chN').textContent === '1' && document.getElementById('chT').textContent === '친구<i>안녕</i>'); await g.waitForFunction(() => document.querySelector('#chL .mine')); await g.evaluate(() => document.getElementById('chX').click());
   await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');

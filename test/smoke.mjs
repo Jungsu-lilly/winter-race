@@ -21,7 +21,7 @@ try {
   await p.waitForFunction(() => game.mode === 'end');
   const nick = 'CI' + Date.now().toString(36).slice(-6); await p.fill('#nick', nick); await p.click('#nickF button');
   await p.waitForFunction(() => /전체 랭킹 \d+위/.test(document.getElementById('eR').textContent), null, { timeout: 20000 });
-  const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk > 56));
+  const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk2 > 39));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
 } finally { await b?.close(); try { process.kill(-srv.pid); } catch { } }

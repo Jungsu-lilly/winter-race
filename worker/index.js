@@ -3,11 +3,11 @@
 //   GET  /api/scores?id=<내 id>      코스별 상위 50명과 내 순위
 //   POST /api/scores                 {id, key, nick, car, best:{코스: 초}, by:{코스: 탄 차}}
 
-// 코스 길이(m). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (최고 속도 92 m/s + 슬립스트림).
-export const COURSES = { dusk: 5200, dawn: 6600, rain: 5900, aurora: 5600, forest: 4300, port: 4600, blizz: 4700, ice: 4800 };
+// 코스 길이(m, 전체 바퀴). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (부스터 최고 속도 약 105 m/s).
+export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863 };
 const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora']);
 const IDS = Object.keys(COURSES), TOP = 50;
-const minMs = id => (COURSES[id] / 92) * 1000;
+const minMs = id => (COURSES[id] / 112) * 1000;
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });

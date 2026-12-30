@@ -1,15 +1,23 @@
 // 배포 전에 Cloudflare 쪽 준비를 끝낸다: workers.dev 주소 확인, D1 생성, 배포용 설정 작성.
 // 여러 번 실행해도 결과가 같다.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
-const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: acc, CUSTOM_DOMAIN, WORKERS_SUBDOMAIN, GITHUB_REPOSITORY_OWNER, GITHUB_SHA, GITHUB_OUTPUT } = process.env;
-if (!token || !acc) { console.error('CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID가 필요합니다.'); process.exit(1); }
+const { CLOUDFLARE_API_TOKEN, ACCOUNT_HINT, CUSTOM_DOMAIN, WORKERS_SUBDOMAIN, GITHUB_REPOSITORY_OWNER, GITHUB_SHA, GITHUB_OUTPUT, GITHUB_ENV } = process.env;
+const token = (CLOUDFLARE_API_TOKEN || '').trim(); let acc = '';
+if (!token) { console.error('CLOUDFLARE_API_TOKEN이 필요합니다.'); process.exit(1); }
 async function cf(method, path, body) {
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}${path}`, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const r = await fetch(`https://api.cloudflare.com/client/v4${acc && '/accounts/' + acc}${path}`, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (r.ok && j.success) return j.result;
   const e = new Error(`${method} ${path}: ${r.status} ${JSON.stringify(j.errors || [])}`); e.status = r.status; throw e;
 }
 const cfg = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+
+// 0. 계정. 토큰으로 볼 수 있는 계정에서 고르고, 여러 개일 때만 CLOUDFLARE_ACCOUNT_ID로 정한다
+const list = await cf('GET', '/accounts?per_page=50'), hint = (ACCOUNT_HINT || '').toLowerCase().match(/[0-9a-f]{32}/)?.[0];
+const mine = list.find(a => a.id === hint) || (list.length === 1 ? list[0] : null);
+if (!mine) { console.error(list.length ? `계정이 ${list.length}개라 CLOUDFLARE_ACCOUNT_ID로 하나를 정해야 합니다.` : '이 토큰으로 볼 수 있는 계정이 없습니다. 토큰의 Account policy에서 계정을 골랐는지 확인하세요.'); process.exit(1); }
+acc = mine.id; if (GITHUB_ENV) { console.log('::add-mask::' + acc); appendFileSync(GITHUB_ENV, `CLOUDFLARE_ACCOUNT_ID=${acc}\n`); }
+if (hint !== acc) console.log('CLOUDFLARE_ACCOUNT_ID가 없거나 맞지 않아, 토큰의 계정을 씁니다.');
 
 // 1. HTTPS 주소. 기본은 <Worker 이름>.<계정>.workers.dev, 도메인이 있으면 CUSTOM_DOMAIN
 const domain = (CUSTOM_DOMAIN || '').trim().toLowerCase();

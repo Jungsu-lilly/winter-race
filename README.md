@@ -17,12 +17,12 @@ push main → 검사 → API 테스트 → 브라우저 완주 테스트 → 마
 
 1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 무료로 가입한다.
 2. 대시보드의 API Tokens에서 **Edit Cloudflare Workers** 템플릿으로 토큰을 만들고, 권한에 **Account · D1 · Edit**를 추가한다.
-3. 이 저장소의 Settings → Secrets and variables → Actions에 시크릿 두 개를 넣는다.
+3. 이 저장소의 Settings → Secrets and variables → Actions에 시크릿을 넣는다. 계정이 하나면 토큰만 있어도 된다.
 
    | 이름 | 값 |
    |---|---|
    | `CLOUDFLARE_API_TOKEN` | 2번에서 만든 토큰 |
-   | `CLOUDFLARE_ACCOUNT_ID` | 대시보드 Workers & Pages 화면에 있는 Account ID |
+   | `CLOUDFLARE_ACCOUNT_ID` | (계정이 여러 개일 때만) 대시보드 Workers & Pages 화면에 있는 Account ID |
 
 4. Actions → CI/CD → Run workflow. 끝나면 실행 요약에 주소가 나온다.
 

@@ -53,6 +53,9 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .dr{font-size:13px;font-weight:700;background:var(--hot);border-radius:6px;padding:2px 7px;margin-top:6px;text-shadow:none}
 .tools{display:flex;gap:8px;align-items:center}.icon.done{background:#12a06a}
 .row>.alt{height:46px;font-size:15px}
+#garageB{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:14px;background:rgba(27,15,58,.62);text-align:left;flex:1;max-width:260px;line-height:1.2}
+#garageB i{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 4px 6px rgba(255,255,255,.5)}
+#garageB b{display:block;font-size:18px}#garageB small{font-size:13px;opacity:.85}
 #colors{display:flex;gap:6px;align-items:center}
 #colors button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 #colors i{width:30px;height:30px;border-radius:50%;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 3px 4px 6px rgba(255,255,255,.55)}
@@ -64,7 +67,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .go:disabled{background:#6a4a80;box-shadow:none;font-size:20px}
 .icon{width:44px;height:44px;border-radius:50%;background:rgba(27,15,58,.5);display:grid;place-items:center;flex:none}
 .icon svg,.pad svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@media (max-height:560px){#menu h1{font-size:60px;margin-top:0}#courses button{height:88px;padding:9px}.dr{position:absolute;right:8px;top:5px;margin:0}.row>.alt{height:40px}.pick{gap:7px}.go{height:50px}}
+@media (max-height:560px){#menu p{display:none}#garageB{height:44px}#menu h1{font-size:60px;margin-top:0}#courses button{height:88px;padding:9px}.dr{position:absolute;right:8px;top:5px;margin:0}.row>.alt{height:40px}.pick{gap:7px}.go{height:50px}}
 </style>
 <section id="menu" class="layer on">
   <header>
@@ -72,10 +75,38 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
     <p>여덟 코스, 라이벌 일곱 대. 드리프트와 아슬아슬한 추월로 니트로를 채우세요.</p>
   </header>
   <div class="pick">
-    <div class="row"><div id="colors" role="group" aria-label="차 색상"></div><div class="tools"><button class="icon" id="share" aria-label="링크 공유"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7"/></svg></button><button class="icon snd" id="snd1" aria-label="소리 켜기 끄기"></button></div></div>
+    <div class="row"><button id="garageB"><i id="gC"></i><span><b id="gN"></b><small id="gT"></small></span></button><div class="tools"><button class="icon" id="share" aria-label="링크 공유"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7"/></svg></button><button class="icon snd" id="snd1" aria-label="소리 켜기 끄기"></button></div></div>
     <div id="courses" role="group" aria-label="코스"></div>
     <div class="row"><button class="alt" id="rankB">랭킹 보기</button><button class="alt" id="gfx1">그래픽 자동</button></div>
     <button class="go" id="start" disabled>코스를 만드는 중</button>
+  </div>
+</section>
+
+<style>
+#garage{flex-direction:column;justify-content:space-between;background:linear-gradient(rgba(20,8,48,.6),rgba(20,8,48,0) 28%,rgba(20,8,48,0) 44%,rgba(20,8,48,.88) 62%)}
+#garage.layer{pointer-events:auto}
+#garage header{display:flex;justify-content:space-between;gap:12px}
+#kN{font:400 clamp(44px,13vw,72px)/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:4px 0 6px;transform:skewX(-8deg);transform-origin:0 100%}
+#kT{font-weight:700;font-size:17px}
+#garage .pick{gap:11px}
+#garage p{margin:0;word-break:keep-all}
+#kB{display:grid;gap:7px}#kB div{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;font-size:15px;font-weight:700;line-height:1.1}
+#kB u{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}#kB i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3f8cff,var(--ice));transition:width .25s}
+#kL{font-weight:700;background:rgba(255,210,60,.2);color:#ffe27a;border-radius:11px;padding:10px 14px}#kL[hidden]{display:none}
+#kD{display:flex;justify-content:center;flex:1}#kD button{width:22px;height:44px;display:grid;place-items:center}#kD button::before{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75)}#kD .lk::before{background:none;box-shadow:inset 0 0 0 2px rgba(255,210,60,.9)}#kD button[aria-pressed=true]::before{background:var(--hot);transform:scale(1.35);box-shadow:none}
+#eU{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden]{display:none}
+.rr small{font-size:13px;opacity:.75;flex:none}
+@media (max-height:560px){#garage{background:linear-gradient(90deg,rgba(20,8,48,.1) 45%,rgba(20,8,48,.85) 62%)}#garage .pick{position:absolute;right:16px;bottom:12px;width:46%;gap:7px}#kB{gap:4px}#kN{font-size:44px}#garage .go{height:44px;font-size:21px}#kS{font-size:14px}}
+</style>
+<section id="garage" class="layer" role="dialog" aria-label="차고">
+  <header><div><h2 id="kN"></h2><span id="kT"></span></div><button class="icon" id="kC" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="pick">
+    <div class="row"><button class="icon" id="kP" aria-label="이전 차"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="kD" role="group" aria-label="차 목록"></div><button class="icon" id="kX" aria-label="다음 차"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <p id="kS"></p>
+    <div id="kB"></div>
+    <p id="kL" hidden></p>
+    <div id="colors" role="group" aria-label="차 색상"></div>
+    <button class="go" id="kGo">이 차로 결정</button>
   </div>
 </section>
 
@@ -152,6 +183,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 <section id="end" class="layer"><div>
   <div><h2 id="eT"></h2><p id="eB"></p></div>
   <div id="stats"></div>
+  <button id="eU" hidden></button>
   <div class="rb"><p id="eR" aria-live="polite"></p><form id="nickF" class="nf" hidden><input id="nick" maxlength="12" placeholder="랭킹에 표시할 이름" autocomplete="off" aria-label="랭킹에 표시할 이름"><button>올리기</button></form></div>
   <button class="go" id="again">다시 달리기</button>
   <div class="two"><button class="alt" id="next">다음 코스</button><button class="alt" id="rankE">랭킹 보기</button></div><button class="alt" id="home">처음으로</button>

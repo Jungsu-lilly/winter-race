@@ -10,6 +10,7 @@ CREATE TABLE scores (
   player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   course TEXT NOT NULL,
   ms INTEGER NOT NULL,
+  kart TEXT NOT NULL DEFAULT 'rudolph',
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (player_id, course)
 );

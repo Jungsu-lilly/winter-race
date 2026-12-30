@@ -1,10 +1,11 @@
 // 랭킹 API. 정적 파일은 Cloudflare가 바로 내보내고, /api/* 만 이 코드로 온다.
 //   GET  /api/health
 //   GET  /api/scores?id=<내 id>      코스별 상위 50명과 내 순위
-//   POST /api/scores                 {id, key, nick, car, best:{코스: 초}}
+//   POST /api/scores                 {id, key, nick, car, best:{코스: 초}, by:{코스: 탄 차}}
 
 // 코스 길이(m). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (최고 속도 92 m/s + 슬립스트림).
 export const COURSES = { dusk: 5200, dawn: 6600, rain: 5900, aurora: 5600, forest: 4300, port: 4600, blizz: 4700, ice: 4800 };
+const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora']);
 const IDS = Object.keys(COURSES), TOP = 50;
 const minMs = id => (COURSES[id] / 92) * 1000;
 
@@ -21,15 +22,15 @@ export const cleanNick = v => typeof v === 'string'
 async function board(db, me) {
   const q = [];
   for (const c of IDS) {
-    q.push(db.prepare('SELECT s.player_id AS id, p.nick, p.car, s.ms FROM scores s JOIN players p ON p.id = s.player_id WHERE s.course = ? ORDER BY s.ms, s.updated_at LIMIT ?').bind(c, TOP));
+    q.push(db.prepare('SELECT s.player_id AS id, p.nick, p.car, s.ms, s.kart FROM scores s JOIN players p ON p.id = s.player_id WHERE s.course = ? ORDER BY s.ms, s.updated_at LIMIT ?').bind(c, TOP));
     q.push(db.prepare('SELECT COUNT(*) AS n FROM scores WHERE course = ?').bind(c));
     q.push(db.prepare('SELECT (SELECT COUNT(*) FROM scores o WHERE o.course = m.course AND (o.ms < m.ms OR (o.ms = m.ms AND o.updated_at < m.updated_at))) + 1 AS r FROM scores m WHERE m.course = ? AND m.player_id = ?').bind(c, me || ''));
   }
   const res = await db.batch(q), rows = new Map(), total = {}, mine = {};
   IDS.forEach((c, i) => {
     for (const r of res[i * 3].results) {
-      if (!rows.has(r.id)) rows.set(r.id, { id: r.id, nick: r.nick, car: r.car, best: {} });
-      rows.get(r.id).best[c] = r.ms / 1000;
+      if (!rows.has(r.id)) rows.set(r.id, { id: r.id, nick: r.nick, car: r.car, best: {}, by: {} });
+      rows.get(r.id).best[c] = r.ms / 1000; rows.get(r.id).by[c] = r.kart;
     }
     total[c] = res[i * 3 + 1].results[0].n;
     const m = res[i * 3 + 2].results[0];
@@ -50,7 +51,7 @@ async function submit(req, env, url) {
   const car = Number.isInteger(b.car) && b.car >= 0 && b.car < 4 ? b.car : 0;
   const best = Object.entries(b.best && typeof b.best === 'object' ? b.best : {})
     .filter(([c, t]) => Object.hasOwn(COURSES, c) && typeof t === 'number' && t * 1000 >= minMs(c) && t < 3600)
-    .map(([c, t]) => [c, Math.round(t * 1000)]);
+    .map(([c, t]) => [c, Math.round(t * 1000), KARTS.has(b.by?.[c]) ? b.by[c] : 'rudolph']);
   if (!best.length) return fail(422, 'no valid record');
 
   const hash = await sha256(b.key), now = Date.now();
@@ -59,7 +60,7 @@ async function submit(req, env, url) {
   await env.DB.batch([
     env.DB.prepare('INSERT INTO players (id, key_hash, nick, car, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET nick = ?3, car = ?4, updated_at = ?5 WHERE key_hash = ?2').bind(b.id, hash, nick, car, now),
     // 기존보다 빠를 때만, 그리고 키가 맞는 사람일 때만 갱신한다
-    ...best.map(([c, ms]) => env.DB.prepare('INSERT INTO scores (player_id, course, ms, updated_at) SELECT id, ?2, ?3, ?4 FROM players WHERE id = ?1 AND key_hash = ?5 ON CONFLICT(player_id, course) DO UPDATE SET ms = excluded.ms, updated_at = excluded.updated_at WHERE excluded.ms < scores.ms').bind(b.id, c, ms, now, hash)),
+    ...best.map(([c, ms, kart]) => env.DB.prepare('INSERT INTO scores (player_id, course, ms, updated_at, kart) SELECT id, ?2, ?3, ?4, ?6 FROM players WHERE id = ?1 AND key_hash = ?5 ON CONFLICT(player_id, course) DO UPDATE SET ms = excluded.ms, kart = excluded.kart, updated_at = excluded.updated_at WHERE excluded.ms < scores.ms').bind(b.id, c, ms, now, hash, kart)),
   ]);
   return json(await board(env.DB, b.id));
 }

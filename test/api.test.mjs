@@ -15,11 +15,11 @@ const get = async (id = '') => (await mf.dispatchFetch(O + '/api/scores?id=' + i
 
 test('상태 확인은 DB와 버전을 본다', async () => assert.deepEqual(await (await mf.dispatchFetch(O + '/api/health')).json(), { ok: true, version: 'abc1234' }));
 test('빠른 순으로 순위를 매기고 내 순위를 돌려준다', async () => {
-  await post({ ...P(1), nick: '눈사람', car: 1, best: { ice: 80.5, dusk: 90 } });
-  const j = await (await post({ ...P(2), nick: '제설차', car: 2, best: { ice: 77.25 } })).json();
+  await post({ ...P(1), nick: '눈사람', car: 1, best: { ice: 80.5, dusk: 90 }, by: { ice: '<b>' } });
+  const j = await (await post({ ...P(2), nick: '제설차', car: 2, best: { ice: 77.25 }, by: { ice: 'comet' } })).json();
   assert.equal(j.me.ice, 1); assert.equal(j.total.ice, 2);
-  assert.deepEqual(j.rows.find(r => r.id === P(2).id), { id: P(2).id, nick: '제설차', car: 2, best: { ice: 77.25 } });
-  assert.equal((await get(P(1).id)).me.ice, 2);
+  assert.deepEqual(j.rows.find(r => r.id === P(2).id), { id: P(2).id, nick: '제설차', car: 2, best: { ice: 77.25 }, by: { ice: 'comet' } });
+  assert.equal((await get(P(1).id)).me.ice, 2); assert.equal((await get()).rows.find(r => r.id === P(1).id).by.ice, 'rudolph');
 });
 test('느린 기록은 무시하고 빠른 기록만 갱신한다', async () => {
   await post({ ...P(1), nick: '눈사람', best: { ice: 99 } }); assert.equal((await get()).rows.find(r => r.id === P(1).id).best.ice, 80.5);

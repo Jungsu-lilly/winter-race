@@ -1152,7 +1152,7 @@ addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener(
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='race')pause(true);else if(S.ac)S.ac.suspend()}else if(S.ac&&!pausedF)S.ac.resume()});
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 const toMenu=()=>{pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto('menu');menu()};
-$('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=startRace;
+$('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=()=>{if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{save.course=(save.course+1)%COURSES.length;store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
 const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:location.origin+'/'};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
@@ -1164,6 +1164,12 @@ function viewTxt(){for(const i of['view1','view2'])$(i).textContent=VIEW[save.vi
 for(const i of['view1','view2'])$(i).onclick=()=>{save.view=save.view==='land'?'port':'land';store();size();viewTxt();camI=true};viewTxt();
 // 글자를 칠 때만 화면을 바로 세워 키보드 방향과 맞춘다
 for(const i of['nick','nick2']){$(i).addEventListener('focus',()=>{typing=true;size()});$(i).addEventListener('blur',()=>{typing=false;setTimeout(size,60)})}
+// 전체 화면: 되는 환경에서만 버튼을 보이고, 출발할 때도 한 번 시도한다
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),fsCan=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+async function fsGo(on){try{const d=document,e=d.documentElement;if(on){await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen());if(save.view==='land')try{await screen.orientation.lock('landscape')}catch(_){}}else await(d.exitFullscreen?d.exitFullscreen():d.webkitExitFullscreen());return true}catch(e){return false}}
+function fsTxt(){document.querySelectorAll('.fs').forEach(b=>{b.hidden=!fsCan();b.setAttribute('aria-label',fsOn()?'전체 화면 끄기':'전체 화면')});$('fs2').textContent=fsOn()?'전체 화면 끄기':'전체 화면'}
+document.querySelectorAll('.fs').forEach(b=>b.onclick=async()=>{const on=!fsOn();if(await fsGo(on)){save.fs=on?1:0;store()}else if(on)document.querySelectorAll('.fs').forEach(x=>x.hidden=true)});
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fsTxt();setTimeout(size,60);setTimeout(size,400)});fsTxt();
 let building=0;
 function pick(i,scroll){if(i===save.course)return;save.course=i;store();menu();$('course-'+i).scrollIntoView({behavior:REDUCE?'auto':'smooth',inline:'center',block:'nearest'});clearTimeout(building);building=setTimeout(()=>reset(save.course,1),180)}
 function menu(){$('courses').innerHTML=COURSES.map((c,i)=>`<button id="course-${i}" aria-pressed="${i===save.course}" style="background:${c.css}"><span class="st" aria-label="난이도 별 ${c.star}개">${stars(c.star)}</span><span class="dr">${c.tag}</span><b>${c.name}</b><small class="num">${save.best[c.id]?fmt(save.best[c.id]):(c.len/1000).toFixed(1)+' km'+(c.laps>1?' · '+c.laps+'바퀴':'')}</small></button>`).join('');

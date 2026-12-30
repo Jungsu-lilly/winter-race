@@ -2,7 +2,7 @@
 {
 /* 트랙 조각: ['s',길이,옵션] 직선, ['l'|'r',각도,반지름,옵션] 코너.
    옵션: dy 높이 변화, w 반폭, el 고가, adj 닫힐 때 길이를 맞추는 직선, F 장치(위치는 조각 안의 비율)
-   장치: pad 부스터, ramp 점프대, gap 끊긴 길, fork 갈림길, slick 미끄러운 곳, haz 움직이는 장애물, open 난간 없음, wind 돌풍 */
+   장치: hop 징검다리, maze 구멍 뚫린 길, pad 부스터, ramp 점프대, gap 끊긴 길, fork 갈림길, slick 미끄러운 곳, haz 움직이는 장애물, open 난간 없음, wind 돌풍 */
 const PATHS={
  // 섬 한 바퀴: 바다를 오른쪽에 두고 도는 넓은 스위퍼, 끊어진 다리, 등대 갈림길
  aurora:[['s',150,{w:11}],['l',60,110,{w:11,dy:5}],['s',110,{F:[['pad',.2,-4],['pad',.2,4],['ramp',.62,-4,4,9]]}],['r',45,120,{dy:6}],['s',60],
@@ -39,14 +39,15 @@ const PATHS={
   ['s',70,{dy:4,w:9}],['s',170,{w:9.5,F:[['say',0,'고래다!!'],['pad',0.25,0],['pad',0.6,0]]}],['s',350,{dy:-46,w:13,F:[['can',0,1,86,62,'spout',[[0.14,0],[0.25,4],[0.36,0],[0.47,-4],[0.58,0],[0.69,4],[0.8,0]]]]}],['s',80,{w:12,F:[['pad',0.6,0]]}],
   ['r',121.5,70,{bk:28,w:9,dy:6,F:[['open',0.2,0.85,-1],['wind',0.1,0.9,-6]]}],['s',128,{w:10,dy:-2,F:[['ramp',0.3,-10,10,9.5],['gap',0.3,0.46],['ramp',0.72,-10,10,9.5],['gap',0.72,0.88]]}],['l',63.6,60,{bk:28}],['loop',19,{sh:21,w:8.5}],
   ['s',99,{w:9,F:[['pad',0.3,0]]}],['r',145.8,52,{bk:52,dy:14,w:9}],['s',190,{adj:1,w:9,F:[['pad',0.15,0],['haz',0.5,'bolt',5,2.4,0.2],['haz',0.8,'bolt',5,2.4,0.6]]}],['l',107.4,60,{bk:34,ady:1,w:9,dy:7}]],
- // 폭주 놀이공원: 끌어올려졌다가 곤두박질, 루프, 권투 장갑 골목, 대관람차를 뚫는 대포, 천장 달리기, 바이킹
- carnival:[['s',143,{w:8.5,F:[['pad',0.6,-3],['pad',0.6,3]]}],['s',123,{dy:46,st:1,w:8,F:[['pad',0.1,0],['pad',0.4,0],['pad',0.7,0]]}],['l',111.3,44,{bk:18,st:1,dy:2,w:8}],['dive',150,{a:72,w:8}],
-  ['s',50,{w:8.5,st:1}],['loop',21,{sh:20,w:8.5}],['s',40,{w:8.5,st:1}],['r',101.4,56,{bk:56,w:8.5}],
-  ['s',194,{w:9,F:[['say',0,'캥펀치 골목!'],['haz',0.2,'glove',7,2.6,0,-1],['haz',0.42,'glove',7,2.6,0.35,1],['haz',0.64,'glove',7,2.6,0.7,-1],['haz',0.86,'glove',7,2.6,0.15,1]]}],['r',80,60,{bk:44,w:9}],['roll',130,{n:1,rr:8,w:8.5}],['s',70,{F:[['pad',0.3,0],['pad',0.7,0]],w:9}],
-  ['s',300,{w:12,F:[['can',0,1,88,44,'cannon',[[0.12,0],[0.24,-4],[0.36,0],[0.5,0],[0.64,0],[0.76,4],[0.88,0]]]]}],['s',80,{w:12}],['r',151.5,52,{bk:58,w:9}],['s',190,{adj:1,w:9,F:[['haz',0.35,'ship',8,4,0],['haz',0.72,'ship',8,4,2.4],['pad',0.55,0]]}],
-  ['l',84.5,60,{bk:36}],['s',30],['roll',100,{n:0.5,rr:9,w:8.5}],['s',203,{st:1,w:8.5,F:[['say',0,'천장이다!'],['tube',0,1,'neon'],['pad',0.3,-3],['pad',0.6,3]]}],
-  ['roll',100,{n:0.5,rr:9,w:8.5}],['r',105.6,58,{bk:46,w:9}],['s',160,{adj:1,ady:1,el:1,w:9,F:[['pad',0.3,0]],dy:52}],['r',51.4,70,{bk:20,w:8.5}],
-  ['loop',17,{sh:-19,w:8.5}],['s',60,{st:1}],['r',65.9,60,{bk:30,w:9}]]
+ // 폭주 놀이공원: 곤두박질과 루프, 캥펀치 골목, 대포로 날아가 허공 징검다리, 풍차와 쿵쿵이, 구멍 뚫린 천장, 하늘 계단, 외줄 다리
+ carnival:[['s',128,{w:8.5,F:[['pad',0.6,-3],['pad',0.6,3]]}],['s',126,{dy:46,st:1,w:8,F:[['pad',0.1,0],['pad',0.4,0],['pad',0.7,0]]}],['l',79.6,44,{bk:18,st:1,dy:2,w:8}],['dive',150,{a:72,w:8}],
+  ['s',50,{w:8.5,st:1}],['loop',21,{sh:20,w:8.5}],['s',40,{w:8.5,st:1}],['r',101.5,56,{bk:56,w:8.5}],
+  ['s',224,{w:9,F:[['say',0,'캥펀치 골목!'],['haz',0.14,'glove',8.6,1.9,0,-1],['haz',0.29,'glove',8.6,1.9,0.5,1],['haz',0.44,'glove',8.6,1.9,0.15,-1],['haz',0.59,'glove',8.6,1.9,0.65,1],['haz',0.74,'glove',8.6,1.9,0.3,-1],['haz',0.89,'glove',8.6,1.9,0.8,1]]}],['r',51.8,60,{bk:30,w:9,F:[['open',0.15,0.85,-1]]}],['s',60,{F:[['pad',0.3,0],['pad',0.8,0]],w:9}],['s',197,{w:13,dy:42,F:[['can',0,1,88,44,'cannon',[[0.12,0],[0.24,-4],[0.36,0],[0.5,0],[0.64,0],[0.76,4],[0.88,0]]]]}],
+  ['s',378,{w:13,el:1,F:[['hop',0,1,60,7.5,1.55,0]]}],['s',60,{w:12,F:[['pad',0.5,0]]}],['r',148.9,52,{bk:50,w:9,dy:-42,el:1}],['s',230,{adj:1,w:9,F:[['say',0,'쿵쿵이 조심!'],['haz',0.14,'crush',0,2.4,0,-5.6],['haz',0.14,'crush',0,2.4,0.33,0],['haz',0.14,'crush',0,2.4,0.66,5.6],['haz',0.36,'mill',0,3.1,0,-4.6],['haz',0.36,'mill',0,3.1,0.5,4.6],['haz',0.58,'crush',0,2.1,0.5,-5.6],['haz',0.58,'crush',0,2.1,0,0],['haz',0.58,'crush',0,2.1,0.5,5.6],['haz',0.82,'mill',0,2.6,0.2,-4.6],['haz',0.82,'mill',0,2.6,0.7,4.6]]}],
+  ['l',93.7,60,{bk:36}],['s',30],['roll',100,{n:0.5,rr:9,w:8.5}],['s',193,{st:1,w:9,F:[['say',0,'천장에 구멍!'],['maze',0,1],['tube',0,1,'neon']]}],
+  ['roll',100,{n:0.5,rr:9,w:8.5}],['r',103.2,58,{bk:46,w:9}],['s',440,{ady:1,el:1,w:13,F:[['hop',0,1,62,7.5,1.22,2.4]],dy:52}],['s',50,{w:11,F:[['pad',0.5,0]]}],
+  ['r',62.8,70,{bk:20,w:8.5}],['loop',17,{sh:-19,w:8.5}],['s',50,{st:1,w:8}],['s',160,{adj:1,w:4.3,F:[['say',0,'외줄 다리!'],['open',0.06,0.94],['haz',0.35,'ship',6.5,3.2,0],['haz',0.72,'ship',6.5,3.2,1.7]]}],
+  ['r',65.1,60,{bk:26,w:8.5}]]
 };
 /* 조각을 이어 중심선을 만든다. 닫힌 길이면 adj 직선 두 개의 길이를 풀어 끝을 처음에 맞춘다 */
 // 극한 코스 전용 조각: ['loop',반지름,{sh 옆으로 비키는 거리}] 수직 루프, ['dive',길이,{a 각도}] 곤두박질, ['roll',길이,{n 바퀴 수,rr 축 높이}] 비틀기
@@ -100,7 +101,7 @@ const COURSES=[
   css:'radial-gradient(120% 90% at 70% 0,#ffb23c,#e23a12 38%,#5c1218 68%,#1c0a14)',zen:'#120c26',mid:'#3c1c48',hor:'#e8581e',sun:'#ff9a4c',fog:'#432444',fogSun:'#d8541e',fd:.0022,amb:'#8a80b8',key:'#ffb27a',ground:'#322c3e',wall:'#5a4a58',road:'#b08a66',star0:.25,cloud:'#a83c3a',el:.14,disc:.6,god:.5,bloom:.6,rock:'#5c5068',grade:[[.01,0,.03],[1.05,1,.96],1.14,.2,1.14]},
  {id:'whale',name:'하늘고래',tag:'숨구멍 발사',star:4,x:1,air:1,theme:'whale',path:'whale',laps:2,seed:93,w:9,pace:[65,77.5],cars:0,snow:0,wet:0,fall:.0,lit:.2,grip:.95,slab:'#a8928c',leg:'#b8a49c',gl:'#ffb0c8',puff:[1.05,1,1.08],
   css:'linear-gradient(#2a5fd0,#6fb4f2 40%,#ffd0dc 66%,#ffeecb)',zen:'#1f56c4',mid:'#5fa6ee',hor:'#ffc6cc',sun:'#e8a878',fog:'#b4c4ec',fogSun:'#f6c4c4',fd:.001,amb:'#a8bce6',key:'#ffe2bc',ground:'#8fbf6a',wall:'#d8cfe0',road:'#c8c0c4',star0:0,cloud:'#fff3f0',el:.34,disc:.45,god:.28,bloom:.3,rock:'#9a8078',grade:[[.01,.01,.04],[1.03,1,1.02],1.24,.24,.9]},
- {id:'carnival',name:'폭주 놀이공원',tag:'360도 루프',star:5,x:1,theme:'carnival',path:'carnival',laps:2,seed:19,w:8.5,pace:[67.5,82],cars:0,snow:0,wet:0,fall:0,lit:.7,grip:1,slab:'#4b2f8a',leg:'#e4e0f4',gl:'#ff4fb0',puff:[.9,.8,1.1],
+ {id:'carnival2',name:'폭주 놀이공원',tag:'발판 찾기',star:5,x:1,theme:'carnival',path:'carnival',laps:2,seed:19,w:8.5,pace:[67.5,82],cars:0,snow:0,wet:0,fall:0,lit:.7,grip:1,slab:'#4b2f8a',leg:'#e4e0f4',gl:'#ff4fb0',puff:[.9,.8,1.1],
   css:'conic-gradient(from 210deg at 50% 120%,#ff3b8a,#ffb52e,#3be0c8,#4b6bff,#b04bff,#ff3b8a)',zen:'#0a0824',mid:'#1f1250',hor:'#7a2a86',sun:'#ff7ac8',fog:'#2a1650',fogSun:'#8a3290',fd:.0021,amb:'#8a78c8',key:'#ffc0e4',ground:'#2c2348',wall:'#6a5aa0',road:'#2b2546',star0:.8,cloud:'#6a2a80',el:.2,disc:.3,god:.2,bloom:.74,rock:'#3a2e5c',grade:[[.01,0,.05],[1.04,.98,1.06],1.2,.2,1.12]}];
 // 도심 코스의 장치. 위치는 출발선에서 잰 거리(m)
 const F1={dusk2:[['pad',420,-1.8],['ramp',760,0,7.2,8.8],['pad',1120,5.4],['pad',1290,-5.4],['ramp',1560,-7.2,0,8.8],['pad',2320,-1.8],['pad',2420,1.8],['ramp',2680,-3.6,3.6,9.4],['pad',3300,1.8],['ramp',3560,-7.4,7.4,10],['pad',3980,-1.8],['pad',4060,1.8]],
@@ -517,12 +518,15 @@ function makeTrack(c){X3=!!c.x;if(X3)twistTrack(c);else if(c.path)pathTrack(c);e
   zones=[];let z=null;for(let i=0;i<trk.n;i++){const k=trk.k[i],s=S0+i*DS,on=!c.city&&!X3&&Math.abs(k)>.0085;if(on&&z&&z.dir===Math.sign(k)&&s-z.b<12)z.b=s;else if(on){z={a:s,b:s,dir:Math.sign(k)};zones.push(z)}}zones=zones.filter(z=>z.b-z.a>12&&z.b<S0+trk.n*DS-(LAP?0:700));
   for(const q of zones)for(let s=q.a-10;s<q.b+6;s+=DS){const j=Math.round((s-S0)/DS);if(j>=0&&j<trk.n)trk.zn[j]=q.dir}
   // 장치
-  feat={pads:[],ramps:[],gaps:[],forks:[],slicks:[],haz:[],opens:[],winds:[],cans:[],rings:[],crums:[],tubes:[],says:[]};for(const f of c.path?c.lay.F:F1[c.id]||[]){const [t,a]=f;
+  feat={pads:[],ramps:[],gaps:[],forks:[],slicks:[],haz:[],opens:[],winds:[],cans:[],rings:[],crums:[],tubes:[],says:[],hops:[],mazes:[]};for(const f of c.path?c.lay.F:F1[c.id]||[]){const [t,a]=f;
     if(t==='pad')feat.pads.push({a,b:a+9,x:f[2]});if(t==='ramp'){const vy=f[4],L=vy>=10?19:15;feat.ramps.push({a:a-L,b:a,l0:f[2],l1:f[3],h:vy>=10?2.5:1.7,vy})}
     if(t==='gap')feat.gaps.push({a,b:f[2]});if(t==='fork')feat.forks.push({a,b:f[2],l:f[3],r:f[4]});if(t==='slick')feat.slicks.push({a,b:f[2],l:f[3],r:f[4]});
     if(t==='haz')feat.haz.push({s:a,kind:f[2],amp:f[3],per:f[4],ph:f[5]||0,x0:f[6]||0,x:0,h:0});if(t==='open')feat.opens.push({a,b:f[2],sd:f[3]});if(t==='wind')feat.winds.push({a,b:f[2],f:f[3]});
     // 발사대: a에서 b까지 길 없이 날아간다. v 속도, H 꼭대기 높이. 하늘에는 링이 놓인다
     if(t==='can'){const q={a,b:f[2],v:f[3],H:f[4],kind:f[5]};feat.cans.push(q);feat.gaps.push({a:a+1,b:f[2]-1,can:1});(f[6]||[]).forEach(([u,x])=>feat.rings.push({s:lerp(a,f[2],u),x,h:4*f[4]*u*(1-u)+.4,lap:-1,t:0}))}
+    // 허공 징검다리: v 속도, H 뛰는 높이, rev 몇 칸 앞에서 정답이 보이나, mv 발판이 좌우로 움직이는 폭
+    if(t==='hop'){const b=f[2],n=Math.round((b-a)/54);feat.hops.push({a,b,n,L:(b-a)/n,v:f[3],H:f[4],rev:f[5],mv:f[6],id:feat.hops.length,c:{},hit:{}});feat.gaps.push({a:a+1,b:b-1,can:1,hop:1})}
+    if(t==='maze'){const b=f[2],n=Math.round((b-a)/34);feat.mazes.push({a,b,n,L:(b-a)/n,id:feat.mazes.length,c:{}});feat.gaps.push({a:a+1,b:b-1,can:1,maze:1})}
     if(t==='crum')feat.crums.push({a,b:f[2]});if(t==='tube')feat.tubes.push({a,b:f[2],kind:f[3]});if(t==='say')feat.says.push({s:a,t:f[2],lap:-1})}
   // 끊긴 길은 양쪽 끝이 붙어 있으면 하나로
   feat.gaps.sort((a,b)=>a.a-b.a);feat.gaps=feat.gaps.reduce((r,g)=>{const p=r[r.length-1];if(p&&!g.can&&!p.can&&g.a-p.b<3)p.b=g.b;else r.push(g);return r},[])}
@@ -748,7 +752,16 @@ const lavaF=lavaM.clone();lavaF.uniforms=Object.assign({},U,{uF:val(1)});
 const caveM=mat(RV,RF+`void main(){vec3 V=normalize(uCam-vW);float D=length(uCam-vW);vec4 a=texture2D(uRockT,vU*vec2(.07,.05)),b=texture2D(uRockT,vU*vec2(.24,.2)),i=texture2D(uIceT,vU*vec2(.045,.03));vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;N=normalize(N+(a.rgb-.5)*1.8+(b.rgb-.5));float pl=.5+.5*sin(uTime*1.7+vU.y*.05);
 vec3 al=uRock*(.35+.8*a.b);vec3 c=al*(vec3(1.3,.42,.14)*(.35+.5*max(-N.y,0.)+.25*pl)+.06);float ck=smoothstep(.3,.8,i.a)*smoothstep(.4,.6,a.b+.15);c+=mix(vec3(2.4,.34,.03),vec3(3.,1.3,.25),ck)*ck*(.6+.5*pl);gl_FragColor=vec4(mix(c,vec3(.5,.1,.03),1.-exp(-D*.0045)),1.);}`,{side:T.DoubleSide});
 const kalM=mat(RV,HUE+RF+`void main(){float u=vU.x,s=vU.y,a=fract(u*12.)-.5,D=length(uCam-vW);float r=smoothstep(.12,.02,abs(fract(s/11.)-.5)-.36),l=smoothstep(.07,.02,abs(a)),z=smoothstep(.1,.02,abs(fract(s/22.+abs(a)*1.6-uTime*.8)-.5));vec3 h=hue(s*.003+u*.5+uTime*.12);
-float nr=smoothstep(3.,26.,D);vec3 c=mix(uZen*.25,h*.12,.5)+h*l*(.25+.6*nr)+hue(s*.003+uTime*.12+.45)*z*(.35+.95*nr);float rg=smoothstep(.06,.03,abs(fract(s/33.)-.5));c+=mix(vec3(1.),h,.5)*rg*2.;gl_FragColor=vec4(mix(c,hue(uTime*.12)*.35,1.-exp(-D*.005)),1.);}`,{side:T.DoubleSide});
+float nr=smoothstep(3.,26.,D);vec3 c=mix(uZen*.25,h*.12,.5)+h*l*(.25+.6*nr)+hue(s*.003+uTime*.12+.45)*z*(.35+.95*nr);float rg=smoothstep(.06,.03,abs(fract(s/33.)-.5));c+=mix(vec3(1.),h,.5)*rg*(.5+1.5*nr);gl_FragColor=vec4(mix(c,hue(uTime*.12)*.35,1.-exp(-D*.005)),1.);}`,{side:T.DoubleSide});
+// 징검다리 발판: 다가가면 물음표가 정답(초록)과 가짜(빨강)로 바뀐다
+const podT=canvasTex2(768,256,(x,w,h)=>{x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='#fff';x.lineCap='round';x.font='700 210px '+KR;x.fillText('?',128,140);x.lineWidth=30;x.beginPath();x.arc(384,128,82,0,7);x.stroke();x.beginPath();x.arc(384,128,26,0,7);x.fill();x.lineWidth=36;x.beginPath();x.moveTo(572,60);x.lineTo(708,196);x.moveTo(708,60);x.lineTo(572,196);x.stroke()});
+const podM=mat(`attribute vec4 a;varying vec3 vO,vN,vW;varying vec4 vA;void main(){vA=a;vO=position;vec4 p=instanceMatrix*vec4(position,1.);vW=p.xyz;vN=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}`,
+`uniform sampler2D m;varying vec3 vO,vN,vW;varying vec4 vA;void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);float s=vA.x,r=length(vO.xz)/4.,pu=.6+.4*sin(uTime*(s>1.5?22.:6.)+vA.z);vec3 hc=s<.5?vec3(2.6,1.7,.3):s<1.5?vec3(.25,3.,1.2):vec3(3.2,.22,.3);vec3 c;
+if(vO.y>-.02){float t=texture2D(m,vec2((s+clamp(vO.x/6.2+.5,0.,1.))/3.,clamp(.5-vO.z/6.2,0.,1.))).a*step(max(abs(vO.x),abs(vO.z)),3.1);vec3 b=s<.5?vec3(.42,.2,.75):s<1.5?vec3(.03,.6,.3):vec3(.62,.03,.1);c=b*(.8+.4*(1.-r))+hc*(smoothstep(.8,.88,r)*smoothstep(1.,.95,r)*1.4*pu+t*(s<.5?.95:1.25)+vA.y*1.6);}
+else{float k=step(.5,fract(atan(vO.z,vO.x)*2.5465));c=mix(vec3(.95,.92,.98),s<.5?vec3(.55,.2,.95):s<1.5?vec3(.05,.75,.4):vec3(.9,.08,.15),k)*(.3+.5*max(dot(N,uL),0.)+.25);c+=hc*smoothstep(.5,.05,-vO.y)*1.1;}
+gl_FragColor=vec4(fog(c,vW),1.);}`,{u:{m:val(podT)}});
+const tileM=mat(`varying vec3 vO,vN,vW;varying vec2 vS;void main(){vS=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));vO=position*vec3(vS.x,1.,vS.y);vec4 p=instanceMatrix*vec4(position,1.);vW=p.xyz;vN=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}`,
+HUE+`varying vec3 vO,vN,vW;varying vec2 vS;void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);vec2 e=vS*.5-abs(vO.xz);float d=min(e.x,e.y);vec4 t=texture2D(uRockT,vO.xz*.12);vec3 h=hue(vW.x*.002+uTime*.08);vec3 c=mix(vec3(.16,.09,.3),vec3(.3,.18,.5),t.b)*(.5+.4*step(.08,abs(fract(vO.z/2.)-.5)*.5));float ch=smoothstep(.5,.35,abs(fract((-vO.z-abs(vO.x)*1.1)/8.-uTime*1.2)-.5)*2.)*step(abs(vO.x),1.3);c+=vec3(.2,1.1,.9)*ch*.45+mix(h,vec3(1.),.35)*smoothstep(.42,.2,d)*(.55+1.3*smoothstep(6.,30.,length(uCam-vW)));gl_FragColor=vec4(fog(c,vW),1.);}`);
 // 바닥 경고 원 (r: 0~1 진행)
 const warnM=mat(RV,`uniform vec3 uC;uniform float uP;`+RF+`void main(){vec2 p=vU*2.-1.;float r=length(p),a=atan(p.y,p.x);float k=smoothstep(.06,.02,abs(r-.92))+smoothstep(.05,.0,abs(r-mix(.9,.05,uP)))*.8+step(r,.9)*(.12+.2*uP)*(.6+.4*sin(uTime*18.))+smoothstep(.05,.02,abs(r-.72))*step(.5,fract(a*1.27+uTime));gl_FragColor=vec4(uC*k,min(k,1.));}`,Object.assign({u:{uC:val(C('#f00')),uP:val(0)}},DEC0(),ADD));
 function DEC0(){return{polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,side:T.DoubleSide,transparent:true}}
@@ -801,6 +814,15 @@ function extreme(c,add){const r=rng(c.seed*13),E=LAP,v=new V3,Q=new T.Quaternion
   // 링
   const rg=new T.TorusGeometry(3.1,.3,8,28);for(const q of feat.rings){const m=put(rg,goldM.clone(),q.s,q.x,q.h);m.material.uniforms=Object.assign({},U,{uK:val(q.s*.01)});const cn=canAt(q.s);if(cn){const u=(q.s-cn.a)/(cn.b-cn.a);m.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.atan(4*cn.H*(1-2*u)/(cn.b-cn.a)),0,0)))}q.m=m}
   ticks.push((t,dt)=>{for(const q of feat.rings){const hit=q.lap===me.lap&&mode==='race';q.t=hit?q.t+dt:0;const k=hit?1+q.t*7:1+.05*Math.sin(t*4+q.s);q.m.scale.setScalar(k);q.m.visible=!hit||q.t<.35;q.m.rotateZ(dt*1.5)}});
+  // 허공 징검다리
+  for(const h of feat.hops){const g=new T.CylinderGeometry(4,3.4,1.5,28).translate(0,-.75,0),n=h.n*3,A=new Float32Array(n*4),aa=new T.InstancedBufferAttribute(A,4);aa.setUsage(T.DynamicDrawUsage);g.setAttribute('a',aa);const m=new T.InstancedMesh(g,podM,n),q=new T.Object3D;m.frustumCulled=false;m.renderOrder=1;world.add(tag(m,LS));
+    ticks.push(t=>{const S0=lapS(me.s);for(let i=0;i<h.n;i++){const s=h.a+i*h.L;let d=s-S0;if(d<-LAP/2)d+=LAP;if(d>LAP/2)d-=LAP;const lp=lapOf(me.s+d),see=mode!=='race'||d<h.rev*h.L*(lp?.9:1),real=chain(h,lp,1)[i],o=o3(s);for(let l=0;l<3;l++){const k=i*3+l,x=hopX(h,i,lp,l),big=i===0;let y=.0,z=1,st=big?1:see?(l===real?1:2):0,hot=0;
+        if(big&&l!==1||d<-130||d>460)z=0;else if(l===real){const e=t-(h.hit[i]??-9);if(e<.6){y=-1.3*Math.exp(-e*7)*Math.cos(e*22);hot=Math.exp(-e*6)}}else{const e=t-(h.hit['x'+i]??-9);if(e<2.4){y=-22*e*e;q.userData.f=e}if(st===2)y+=Math.sin(t*43+l*2+i)*.05}
+        at(s,x,y,q.position);frameQ(o,q.quaternion);q.scale.setScalar(z*(big?1.9:1));q.updateMatrix();m.setMatrixAt(k,q.matrix);A[k*4]=st;A[k*4+1]=hot;A[k*4+2]=i+l*2;
+        if(z&&see&&l===real&&!big&&d>4&&d<260&&mode==='race'){for(let j=0;j<5;j++)addG(q.position.x,q.position.y+1+j*1.9,q.position.z,0,.12*(5-j)*.35,1.1*(5-j)*.2,.5*(5-j)*.2,1.7,1.7,0)}}}m.instanceMatrix.needsUpdate=true;aa.needsUpdate=true})}
+  // 구멍 뚫린 길
+  for(const h of feat.mazes){const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),tileM,h.n*3),q=new T.Object3D;m.frustumCulled=false;world.add(tag(m,LS));let key='';
+    ticks.push(()=>{let d=h.a-lapS(me.s);if(d<-LAP/2)d+=LAP;const lp=lapOf(me.s+d+h.L),k=xSeed+'/'+lp;if(k===key)return;key=k;for(let i=0;i<h.n;i++){const s=h.a+(i+.5)*h.L,o=o3(s),W3=o.w*2/3;for(let l=0;l<3;l++){at(s,(l-1)*W3,-.5,q.position);frameQ(o,q.quaternion);mazeOn(h,i,l,lp)?q.scale.set(W3-.3,1,h.L-.5):q.scale.setScalar(0);q.updateMatrix();m.setMatrixAt(i*3+l,q.matrix)}}m.instanceMatrix.needsUpdate=true})}
   if(th==='volcano')volcanoW();if(th==='whale')skyW();if(th==='carnival')parkW();
 
   function launcher(cn){return{a:Math.atan(4*cn.H/(cn.b-cn.a)),o:o3(cn.a)}}
@@ -890,7 +912,7 @@ vec3 V=normalize(uCam-vW);vec4 t=texture2D(uIceT,vW.xz*.07);vec2 w=texture2D(uSn
 const edgeM=mat(RV,RF+`void main(){vec3 c=mix(vec3(1.5,.12,.1),vec3(1.4),step(.5,fract(vU.y/4.)));gl_FragColor=vec4(fog(c*(.55+.45*sin(uTime*5.-vU.y*.12)*.5+.2),vW),1.);}`,DEC);
 const iceTM=mat(`varying vec3 vN,vW,vO;void main(){vec4 p=modelMatrix*vec4(position,1.);vO=vec3(0.,uv.y,0.);vW=p.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}`,iceM.fragmentShader.split(COMMON)[1],{side:T.DoubleSide});
 let hazT=[];
-const HZ={ball:[1.9,1.9,2.5],log:[1.1,2.9,1.5],cargo:[1.6,3.2,3.4],hammer:[1.7,1.4,3.6],met:[2.6,2.8,3.4],bolt:[2.4,2.6,40],glove:[2.5,2.3,4.6],ship:[4.4,2.4,4.6]}; // 반폭, 반길이, 뛰어넘을 높이
+const HZ={ball:[1.9,1.9,2.5],log:[1.1,2.9,1.5],cargo:[1.6,3.2,3.4],hammer:[1.7,1.4,3.6],met:[2.6,2.8,3.4],bolt:[2.4,2.6,40],glove:[2.5,2.3,4.6],ship:[4.4,2.4,4.6],crush:[2.5,2.9,9],mill:[1.35,1.3,5]}; // 반폭, 반길이, 뛰어넘을 높이
 function gadgets(c,add){hazT=[];
   for(const p of feat.pads)add(ribbon(p.a,p.b,()=>[[p.x-1.55,.045,-1.55],[p.x,.045,0],[p.x+1.55,.045,1.55]]),padM,2);
   for(const r of feat.ramps){const n=8,P=[],U2=[],Tt=[],I=[],v=new V3,prof=u=>r.h*Math.pow(u,1.35);
@@ -914,6 +936,9 @@ function gadgets(c,add){hazT=[];
   for(const h of feat.haz){const o=Object.assign({},sample(h.s)),g=new T.Group;at(h.s,0,0,g.position);if(X3)frameQ(o,g.quaternion);else g.rotation.y=-o.h;h.w=o.w;g.userData.o=o;let mv;
     if(h.kind==='ball')mv=new T.Mesh(c.theme==='volcano'?sbL:sb,solid);
     if(h.kind==='met'||h.kind==='bolt'){mv=new T.Group;const bo=h.kind==='bolt',ro=bo?new T.Mesh(new T.CylinderGeometry(.55,.9,150,7,1,true).translate(0,75,0),solidC('#dff2ff',0)):new T.Mesh(sbL,solid);if(bo)ro.material=new T.MeshBasicMaterial({color:new T.Color(3,4.2,6)});const wm=warnM.clone();wm.uniforms=Object.assign({},U,{uC:val(bo?new T.Color(.5,1.3,2.4):new T.Color(2.4,.5,.08)),uP:val(0)});const rn=new T.Mesh(new T.PlaneGeometry(8.4,8.4).rotateX(-Math.PI/2),wm);rn.position.y=.12;rn.renderOrder=2;mv.add(ro,rn);h.ro=ro;h.rn=rn}
+    if(h.kind==='crush'){mv=new T.Group;mv.add(new T.Mesh(merge([{g:new T.CylinderGeometry(2.6,2.6,4.4,20),p:[0,2.3,0],c:'#ff2f6a',e:.18},{g:new T.TorusGeometry(2.6,.28,8,26).rotateX(Math.PI/2),p:[0,.4,0],c:'#ffd23c',e:1.2},{g:new T.TorusGeometry(2.6,.28,8,26).rotateX(Math.PI/2),p:[0,4.3,0],c:'#ffd23c',e:1.2},...[...Array(8)].map((_,i)=>box(.7,2.6,.3,Math.sin(i*.785)*2.55,2.35,Math.cos(i*.785)*2.55,'#fff4e0',.5,[0,i*.785,0])),{g:new T.CylinderGeometry(.55,.55,16,10),p:[0,12,0],c:'#cfc9e6'}]),solid));const wm=warnM.clone();wm.uniforms=Object.assign({},U,{uC:val(new T.Color(2.6,.25,.6)),uP:val(0)});const rn=new T.Mesh(new T.PlaneGeometry(6,6).rotateX(-Math.PI/2),wm);rn.position.set(h.x0,.12,0);rn.renderOrder=2;g.add(rn);h.rn=rn;
+      if(h.x0<0){const w=o.w+1.4;g.add(new T.Mesh(merge([box(1.1,15,1.6,-w,7.2,0,'#5b35b0'),box(1.1,15,1.6,w,7.2,0,'#5b35b0'),box(w*2+1.4,1.6,2.4,0,14.6,0,'#5b35b0'),...[...Array(9)].map((_,i)=>({g:new T.SphereGeometry(.34,8,6),p:[(i-4)*w/4.4,14.6,1.4],c:hue(i*.11),e:2.2}))]),solid))}}
+    if(h.kind==='mill'){mv=new T.Group;mv.position.set(h.x0,6,0);mv.add(new T.Mesh(merge([{g:new T.CylinderGeometry(.9,.9,1.3,14).rotateX(Math.PI/2),p:[0,0,0],c:'#ffd23c',e:1.2},...[0,1,2].flatMap(i=>{const a=i*2.0944;return[{g:new T.BoxGeometry(1.5,4.9,.4),p:[Math.sin(a)*3.1,-Math.cos(a)*3.1,0],r:[0,0,a],c:i?'#3be0c8':'#ff4f8a',e:.75},{g:new T.BoxGeometry(1.9,.5,.6),p:[Math.sin(a)*5.4,-Math.cos(a)*5.4,0],r:[0,0,a],c:'#ffffff',e:1.6}]})]),solid));const w=o.w+1.5,s=Math.sign(h.x0);g.add(new T.Mesh(merge([box(.8,13,.8,s*w,6,.9,'#e4e0f4'),box(w-Math.abs(h.x0),.6,.5,s*(w+Math.abs(h.x0))/2,6,.9,'#e4e0f4')]),solid))}
     if(h.kind==='glove'){mv=new T.Group;const s=h.x0,gl=new T.Mesh(merge([{g:new T.SphereGeometry(2.1,18,14),s:[1.12,1,1],c:'#e0122c',e:.12},{g:new T.SphereGeometry(.85,12,10),p:[s*-.2,1.5,1.4],s:[1.4,.8,.9],c:'#e0122c',e:.12},{g:new T.CylinderGeometry(1.35,1.5,1.7,16).rotateZ(Math.PI/2),p:[s*2.5,0,0],c:'#ffffff',e:.25},{g:new T.TorusGeometry(1.5,.2,6,18).rotateY(Math.PI/2),p:[s*1.8,0,0],c:'#ffc93c',e:.6}]),solid),
         sp=new T.Mesh(merge([...Array(13)].map((_,i)=>({g:new T.TorusGeometry(.62,.13,6,14).rotateY(Math.PI/2),p:[(i+.5)/13,0,0],s:[.09,1,1],c:'#dfe4f2',e:.3}))),solid);mv.add(gl);g.add(sp);h.sp=sp;const k=HK(),G0=kartGeo(k),kg=new T.Group;kg.add(new T.Mesh(G0.body.clone(),new T.MeshPhysicalMaterial({color:C('#ffb400'),roughness:.35})),new T.Mesh(G0.dark.clone(),darkM),new T.Mesh(G0.light.clone(),glowM));kg.scale.setScalar(1.7);kg.position.set(s*(o.w+8.2),1.2,0);kg.rotation.y=s*Math.PI/2;g.add(kg,new T.Mesh(merge([box(8,1.4,7,s*(o.w+8),.4,0,'#5b35b0'),box(8.2,.25,7.2,s*(o.w+8),1.15,0,'#ffc93c',1.2),box(.5,.5,.5,s*(o.w+4.4),1.5,3,'#ff2a4a',2.4),box(.5,.5,.5,s*(o.w+4.4),1.5,-3,'#ff2a4a',2.4)]),solid));h.kg=kg}
     if(h.kind==='ship'){mv=new T.Group;const hull=loft([[-7.5,.5,1.4,2.4,2.6],[-6,1.7,.2,1.7,1.8],[-2,2.3,-.5,1.1,1.15],[2,2.3,-.5,1.1,1.15],[6,1.7,.2,1.7,1.8],[7.5,.5,1.4,2.4,2.6]],.95).rotateY(Math.PI/2),b=new T.Mesh(merge([{g:hull,c:'#7a3a1e'},box(13,.35,4.7,0,1.35,0,'#ffc93c',.9),...[-4,-1.4,1.4,4].flatMap(x=>[-1,1].map(z=>box(.9,1.3,.7,x,2,z*1,z>0?'#ff4f8a':'#3be0c8',.4))),{g:new T.ConeGeometry(.9,2.6,8),p:[7.4,3.4,0],r:[0,0,-.5],c:'#ffc93c',e:.6},{g:new T.ConeGeometry(.9,2.6,8),p:[-7.4,3.4,0],r:[0,0,.5],c:'#ffc93c',e:.6}]),solid),a=new T.Mesh(merge([-1,1].flatMap(z=>[-1,1].map(x=>({g:new T.CylinderGeometry(.2,.2,17.4,6),p:[x*2.4,-8.4,z*2.7],r:[0,0,x*.28],c:'#e8e4f6',e:.2})))),solid);b.position.y=-17.4;mv.add(b,a);mv.position.y=19.6;const w=o.w+5;
@@ -924,10 +949,14 @@ function gadgets(c,add){hazT=[];
     g.add(mv);g.traverse(x=>x.frustumCulled=false);world.add(tag(g,LS,LR));hazT.push({h,g,mv})}
   hazTick(0)}
 // 시각 t에 장애물이 어디 있는지 [옆 위치, 닿지 않는 때인지, 주기 안 진행]. 모든 폰에서 같은 값이 나온다
-function hazAt(h,t){const K=h.kind;if(K!=='met'&&K!=='bolt'&&K!=='glove')return[h.x0+h.amp*Math.sin(t/h.per*6.2832+h.ph),false,0];const c=t/h.per+h.ph,n=Math.floor(c),p=c-n;
+const XK={met:1,bolt:1,glove:1,crush:1,mill:1};
+function hazAt(h,t){const K=h.kind;if(K==='mill'){const a=((t/h.per+h.ph)*Math.sign(h.x0)*6.2832)%2.0944,q=(a+2.0944)%2.0944-1.0472;return[h.x0+6*Math.tan(q),Math.abs(q)>.5,q]}if(K!=='met'&&K!=='bolt'&&K!=='glove'&&K!=='crush')return[h.x0+h.amp*Math.sin(t/h.per*6.2832+h.ph),false,0];const c=t/h.per+h.ph,n=Math.floor(c),p=c-n;
   if(K==='glove'){const s=h.x0,e=p<.4?0:p<.47?1-(1-(p-.4)/.07)**3:p<.62?1:1-ss(.62,.95,p);return[s*(h.w+3.2)-s*e*(h.w+3.2-(h.w-h.amp)),e<.12,p,e]}
+  if(K==='crush')return[h.x0,!(p>.47&&p<.8),p];
   return[h.x0+h.amp*(h1(n*1.37+h.s)*2-1),K==='met'?!(p>.6&&p<.92):!(p>.6&&p<.75),p]}
 function xHaz(q,t){const {h,g,mv}=q,[x,off,p,e]=hazAt(h,t),near=Math.abs(lapS(h.s)-lapS(me.s))<170;h.vx=(x-(h.lx??x))*60;h.lx=x;h.x=x;h.off=off;
+  if(h.kind==='mill'){mv.rotation.z=(t/h.per+h.ph)*Math.sign(h.x0)*6.2832;return}
+  if(h.kind==='crush'){const y=p<.42?8.4+Math.sin(p*60)*.05*(p>.3?1:0):p<.5?8.4*(1-((p-.42)/.08)**2):p<.74?0:8.4*ss(.74,.98,p);mv.position.set(h.x0,y+.1,0);h.rn.visible=p>.1&&p<.55;h.rn.material.uniforms.uP.value=cl((p-.1)/.38,0,1);if(h.pp<.5&&p>=.5&&p<.7&&near&&mode==='race'){const d=Math.abs(lapS(h.s)-lapS(me.s)),k=cl(1-d/110,0,1),P0=at(h.s,h.x0,.4,new V3);ring(P0,6,.4,[2.4,.6,1.2],1);for(let i=0;i<5;i++)puff(P0.clone(),new V3((Math.random()-.5)*14,2+Math.random()*3,(Math.random()-.5)*14),.7+Math.random()*.5,.5,.6,4);jolt(0,-3.4*k,0,0,-4*k);if(k>.4)buzz(24);if(on()){tone('sine',110,30,.3,.9*k+.02);hit(S.ac.currentTime,.16,.7*k+.02,600,'lowpass',S.m)}}h.pp=p;return}
   if(h.kind==='glove'){const k=p>.22&&p<.4?Math.sin(t*70)*.12:0,s=h.x0,b=s*(h.w+5.4);mv.position.set(x+k+s*(p>.25&&p<.4?(p-.25)*5:0),2.5,0);mv.scale.setScalar(1+.18*(e||0));h.sp.position.set(mv.position.x+s*3,2.5,0);h.sp.scale.x=Math.max(.2,Math.abs(b-mv.position.x)-3)*s;h.kg.rotation.z=-s*.12*(e||0);if(h.pe<.5&&e>=.5&&near&&mode==='race'&&on()){tone('sine',190,60,.16,.5);hit(S.ac.currentTime,.1,.3,500,'bandpass',S.m)}h.pe=e;return}
   mv.position.set(x,0,0);h.rn.visible=p>.12&&p<.62;h.rn.material.uniforms.uP.value=cl((p-.12)/.48,0,1);
   if(h.kind==='met'){const f=ss(.47,.6,p),y=p<.6?lerp(150,1.3,(p-.44)/.16):p>.92?1.3-(p-.92)*60:1.3;h.ro.visible=p>.44&&p<.97;h.ro.position.set(p<.6?(1-(p-.44)/.16)*46:0,y,p<.6?-(1-(p-.44)/.16)*70:0);if(p<.6)h.ro.rotation.set(t*7,t*5,0)}
@@ -937,7 +966,7 @@ function xHaz(q,t){const {h,g,mv}=q,[x,off,p,e]=hazAt(h,t),near=Math.abs(lapS(h.
 // 떨어지는 운석의 꼬리와 불
 function hazGlow(t){for(const {h,g,mv} of hazT){if(h.kind==='ship'){const d=lapS(h.s)-lapS(me.s);mv.visible=!(mode==='race'&&d<1&&d>-18);continue}if(h.kind!=='met'||!h.ro.visible)continue;h.ro.getWorldPosition(tv);const q=h.pp<.6;if(q){const a=tv.clone();for(let i=0;i<16;i++){const k=i/16;const b=tv2.set(46,146,-70).applyQuaternion(g.quaternion).multiplyScalar(k*.2);addG(a.x+b.x,a.y+b.y,a.z+b.z,0,3*(1-k),1.1*(1-k),.18*(1-k),3.4-2*k,3.4-2*k,0)}}else for(let i=0;i<8;i++){const p=(t*1.4+h1(i))%1;addG(tv.x+(h1(i+4)-.5)*3,tv.y+1+p*3.4,tv.z+(h1(i+9)-.5)*3,0,2.3*(1-p),.7*(1-p),.1,1.5-p,1.5-p,0)}}}
 const tv2=new V3;
-function hazTick(t){for(const q of hazT)if(q.h.kind==='met'||q.h.kind==='bolt'||q.h.kind==='glove')xHaz(q,t);for(const {h,mv} of hazT){if(h.kind==='met'||h.kind==='bolt'||h.kind==='glove')continue;const a=t/h.per*6.2832+h.ph;h.x=h.x0+h.amp*Math.sin(a);h.vx=h.amp*6.2832/h.per*Math.cos(a);if(h.hit>0)h.hit-=.016;
+function hazTick(t){for(const q of hazT)if(XK[q.h.kind])xHaz(q,t);for(const {h,mv} of hazT){if(XK[h.kind])continue;const a=t/h.per*6.2832+h.ph;h.x=h.x0+h.amp*Math.sin(a);h.vx=h.amp*6.2832/h.per*Math.cos(a);if(h.hit>0)h.hit-=.016;
   if(h.kind==='ball'){mv.position.set(h.x,1.75,0);mv.rotation.set(0,0,-h.x/1.75)}else if(h.kind==='log'){mv.position.set(h.x,1.08,0);mv.rotation.set(0,0,-h.x/1.08)}
   else if(h.kind==='cargo'){mv.position.set(h.x,2.05,0);mv.rotation.set(0,Math.sin(a*.5)*.1,-h.x*.022)}else if(h.kind==='ship')mv.rotation.z=Math.asin(cl(h.x/17.4,-.95,.95));else{const d=h.x-h.x0;mv.position.x=h.x0;mv.rotation.z=Math.asin(cl(d/10.1,-.95,.95))}}}
 
@@ -950,11 +979,26 @@ const slickAt=(s,x)=>{s=lapS(s);for(const p of feat.slicks)if(s>p.a&&s<p.b&&x>p.
 // 높이: q.h는 길 위로 뜬 높이. 점프대 끝에서 솟고, 길이 갑자기 꺼지면 저절로 뜬다
 const GR=19;
 const canAt=s=>{if(!feat.cans.length)return null;s=lapS(s);for(const c of feat.cans)if(s>=c.a&&s<=c.b)return c;return null};
+/* 허공 징검다리와 구멍 뚫린 길. 정답 칸은 판마다(xSeed), 바퀴마다 다르고 팀전에서는 모두에게 같다 */
+let xSeed=1;const hopAt=s=>{if(!feat.hops.length)return null;s=lapS(s);for(const h of feat.hops)if(s>=h.a&&s<h.b)return h;return null},mazeAt=s=>{if(!feat.mazes.length)return null;s=lapS(s);for(const h of feat.mazes)if(s>=h.a&&s<h.b)return h;return null};
+const lapOf=s=>LAP?Math.max(0,Math.floor(s/LAP+1e-6)):0;
+// 이어지는 칸은 반드시 바로 옆이거나 같은 줄이라 항상 갈 수 있다
+const chain=(h,lp,k)=>h.c[lp]||(h.c[lp]=(()=>{const L=[1];for(let i=1;i<=h.n;i++){if(i===1){L.push(1);continue}const p=L[i-1],r=h1(xSeed*.731+i*3.17+lp*29.3+k*11.9+h.id*53.1);L.push(p===1?(r<.44?0:r<.88?2:1):r<.86?1:p)}return L})());
+const hopT=()=>mode==='race'?raceT:time;
+const hopX=(h,i,lp,ln=chain(h,lp,1)[i])=>(ln-1)*8.6+(h.mv&&i>0&&i<h.n?Math.sin(hopT()*1.9+i*2.3)*h.mv*(1+.35*lp):0);
+const mazeOn=(h,i,ln,lp)=>i<=0||i>=h.n-0||chain(h,lp,2)[i]===ln||h1(xSeed*.317+i*7.7+ln*2.9+lp*17.1+h.id)<.2;
+function mazeHole(s,x){const h=mazeAt(s);if(!h)return false;const r=(lapS(s)-h.a)/h.L,i=Math.floor(r),u=(r-i)*h.L,W3=HWs(s)*2/3,lp=lapOf(s),ln=q=>cl(Math.floor((q+W3*1.5)/W3),0,2);
+  for(const dx of[0,-.55,.55])for(const k of u<1.2?[i-1,i]:u>h.L-1.2?[i,i+1]:[i])if(mazeOn(h,k,ln(x+dx),lp))return false;return true}
+const newSeed=v=>{xSeed=v;for(const h of feat.hops){h.c={};h.hit={}}for(const h of feat.mazes)h.c={}};
+function hopAir(q,dt,hp){const r=(lapS(q.s)-hp.a)/hp.L,i=cl(Math.floor(r),0,hp.n-1),u=cl(r-i,0,1),lp=lapOf(q.s);let ev;q.can=null;
+  if(q.hp!==hp||q.hi!==i){const first=q.hp!==hp;q.hp=hp;q.hi=i;ev=first&&i===0?'hop0':'hop';if(i>0){const X=hopX(hp,i,lp);if(q===me){if(Math.abs(q.x-X)>4.2){q.hb=[hp,i,lp,[0,1,2].some(l=>Math.abs(q.x-hopX(hp,i,lp,l))<4.2)];return'miss'}}else if(q.race&&h1(xSeed+i*5.1+lp*3.3+q.i*17.7+hp.id*7.1)<.1){q.slow=1.1;ev='amiss'}}}
+  q.slow=Math.max(0,(q.slow||0)-dt);q.v=damp(q.v,(hp.v+lp*3)*(q.slow>0?.3:1),q.slow>0?9:7,dt);q.h=4*hp.H*u*(1-u);q.vy=4*hp.H*(1-2*u)/hp.L*q.v;q.air=true;q.at=.1;return ev}
 // 발사 구간은 정해진 포물선을 그린다. 뒤집힌 길에서는 노면에 붙어 달린다
 function air(q,dt){const cn=canAt(q.s);
   if(cn){const L=cn.b-cn.a,u=cl((lapS(q.s)-cn.a)/L,0,1),was=q.can;q.can=cn;q.cu=u;q.v=damp(q.v,cn.v,was?6:20,dt);q.h=4*cn.H*u*(1-u);q.vy=4*cn.H*(1-2*u)/L*q.v;q.air=true;q.at=(was?q.at:0)+dt;return was?undefined:'launch'}
+  const hp=hopAt(q.s);if(hp)return hopAir(q,dt,hp);if(q.hp){q.hp=null;q.h=0;q.vy=0;q.air=false;q.imp=9;return'land'}
   if(q.can){q.can=null;q.h=0;q.vy=0;q.air=false;q.imp=14;return'land'}
-  if(X3&&sample(q.s).st>.4){q.h=q.h||0;q.vy=q.vy||0;q.rp=null;if(!q.air){q.h=damp(q.h,0,18,dt);return}q.at+=dt;q.vy-=GR*1.3*dt;q.h+=q.vy*dt;if(q.h<=0){q.imp=-q.vy;q.h=q.vy=0;q.air=false;return'land'}return}
+  if(X3&&sample(q.s).st>.4){q.h=q.h||0;q.vy=q.vy||0;q.rp=null;const ho=q===me&&feat.mazes.length&&mazeHole(q.s,q.x);if(ho&&!q.air){q.air=true;q.at=0;q.vy=0}if(!q.air){q.h=damp(q.h,0,18,dt);return}q.at+=dt;q.vy-=GR*1.3*dt;q.h+=q.vy*dt;if(q.h<-5)return'fall';if(q.h<=0&&!ho&&q.h>-1.7){q.imp=-q.vy;q.h=q.vy=0;q.air=false;return'land'}return}
   const r=rampAt(q.s,q.x),v0=gapAt(q.s),s=lapS(q.s);let gy=0;q.h=q.h||0;q.vy=q.vy||0;
   if(r)gy=r.h*Math.pow((s-r.a)/(r.b-r.a),1.35);
   if(q.rp&&!r&&q.h>q.rp.h*.6&&q.v>12){q.vy=q.rp.vy*(.8+.2*Math.min(1,q.v/60));q.air=true;q.at=0;q.rp=null;return'jump'}
@@ -1164,7 +1208,7 @@ function reset(ci,demo){
   traf.concat(onc).forEach(t=>scene.remove(t.car));const c=course,r=Math.random;
   traf=Array.from({length:c.cars},(_,i)=>{const car=traffic(i);scene.add(car);return{car,w:car.userData.w,l:car.userData.l,m:car.userData.m,s:260+i*(620/c.cars)+r()*20,x:0,ln:0,v:20+r()*8,vx:0,spin:0}});traf.forEach(t=>{t.ln=Math.floor(r()*4);t.x=lane(t.ln)});
   onc=c.city?Array.from({length:9},(_,i)=>{const car=traffic(i+1);scene.add(car);return{car,s:i*85,x:-13-3.6*Math.floor(r()*3.99),v:24+r()*10}}):[];
-  Object.assign(me,{s:demo?320:0,x:demo?1.8:lane(1,HWs(0)),v:demo?40:0,vx:0,st:0,yaw:0,nit:.35,on:false,dr:false,inv:0,near:0,best:0,rank:8,h:0,vy:0,air:false,sq:1,sv:0,dt:0,dg:0,tb:0,ts:0,pb:0,turbos:0,fall:0,rp:null,lap:0,tum:0,roll:0,can:undefined,rc:0,pf:0});canV=0;for(const q of feat.rings.concat(feat.says))q.lap=-1;
+  Object.assign(me,{s:demo?320:0,x:demo?1.8:lane(1,HWs(0)),v:demo?40:0,vx:0,st:0,yaw:0,nit:.35,on:false,dr:false,inv:0,near:0,best:0,rank:8,h:0,vy:0,air:false,sq:1,sv:0,dt:0,dg:0,tb:0,ts:0,pb:0,turbos:0,fall:0,rp:null,lap:0,tum:0,roll:0,can:undefined,rc:0,pf:0,hp:null,hi:0,hb:null,cb:0});newSeed(Math.floor(Math.random()*9973)+1);riv.forEach(q=>{q.can=q.hp=null;q.slow=0});canV=0;for(const q of feat.rings.concat(feat.says))q.lap=-1;
   riv.forEach((q,i)=>{q.s=(demo?-400:0)+9*(i+1);q.x=q.tx=lane([3,0,2,1,3,0,2][i],HWs(q.s));q.v=0;q.dy=0;q.h=q.vy=q.tum=q.spin=0;q.air=false;q.rp=null;q.pace=lerp(c.pace[0],c.pace[1],i/6)+r()*.6;q.done=0;q.pd=undefined});traf.forEach(q=>q.pd=undefined);
   parts.length=puffs.length=0;raceT=0;hitT=shake=hs=flash=scr=0;rings.length=bits.length=0;for(const k in kv)kv[k]=0;camI=first=true;last.mis=last.turn=null;$('mis').hidden=c.laps<2;$('turn').style.opacity=0}
 const PRICE=3000,LAYERS={menu:'menu',hud:'race',end:'end'};if($('room'))LAYERS.room='room';
@@ -1203,7 +1247,9 @@ function step(dt){
   const o=Object.assign({},sample(me.s)),k=o.k,ak=Math.abs(k);const all=[me,...riv,...traf];
   if(!race){me.tx=me.tx??me.x;me.l=me.k.l;const y=me.yaw;ai(me,dt,all,(mode==='end'?46:40)-cornerCut(me.s)*(c.city?.3:.7),1);me.st=damp(me.st,cl((me.tx-me.x)*.3+k*20,-1,1),5,dt);me.on=me.dr=false;me.vx=0;me.dt=me.tb=me.pb=0;me.yaw=damp(y,me.st*.1+k*(c.city?8:14),5,dt);const e=air(me,dt);if(e==='fall'){me.h=0;me.vy=0;me.air=false;me.s+=20}}
   else if(me.fall>0){me.fall-=dt;me.vy-=GR*dt;me.h+=me.vy*dt;me.s+=me.v*dt*.5;me.x+=me.vx*dt;me.tum+=dt*2.6;if(go)raceT+=0;
-    if(me.fall<=0){const g=gapAt(me.s)||gapAt(me.s-12)||gapAt(me.s-30);let s=me.s;if(g)s+=g.b-lapS(s)+8;while(forkAt(s,6))s+=5;me.s=s;me.x=0;me.vx=0;me.v=24;me.h=2.2;me.vy=0;me.air=true;me.at=0;me.tum=0;me.yaw=0;me.inv=1.6;me.st=0;camI=true;ring(at(s,0,1,new V3),4,.5,[.6,1.6,2]);if(on())tone('sine',300,900,.25,.4)}}
+    if(me.fall<=0&&me.hb){const [h,i,lp]=me.hb;me.hb=null;me.s=lp*LAP+h.a+i*h.L+.05;me.x=hopX(h,i,lp);me.vx=0;me.v=h.v;me.h=0;me.hp=h;me.hi=i;h.hit[i]=time;me.tum=0;me.yaw=0;me.inv=1;me.st=0;me.fall=0;camI=true;ring(at(me.s,me.x,.5,new V3),5,.5,[.6,1.6,2]);if(on())tone('sine',300,900,.25,.4)}
+    else if(me.fall<=0&&mazeAt(me.s)){const h=mazeAt(me.s),lp=lapOf(me.s),i=Math.min(h.n,Math.floor((lapS(me.s)-h.a)/h.L)+1);me.s=lp*LAP+h.a+i*h.L+1;me.x=i<h.n?(chain(h,lp,2)[i]-1)*HWs(me.s)*2/3:0;me.vx=0;me.v=34;me.h=1.6;me.vy=0;me.air=true;me.at=0;me.tum=0;me.yaw=0;me.inv=1.4;me.st=0;camI=true;ring(at(me.s,me.x,1,new V3),4,.5,[.6,1.6,2]);if(on())tone('sine',300,900,.25,.4)}
+    else if(me.fall<=0){const g=gapAt(me.s)||gapAt(me.s-12)||gapAt(me.s-30);let s=me.s;if(g)s+=g.b-lapS(s)+8;while(forkAt(s,6))s+=5;me.s=s;me.x=0;me.vx=0;me.v=24;me.h=2.2;me.vy=0;me.air=true;me.at=0;me.tum=0;me.yaw=0;me.inv=1.6;me.st=0;camI=true;ring(at(s,0,1,new V3),4,.5,[.6,1.6,2]);if(on())tone('sine',300,900,.25,.4)}}
   else{const steer=key.r-key.l||key.a,K=me.k,sl=!me.air&&slickAt(me.s,me.x),gr=c.grip*(sl?.28:1);
     me.st=damp(me.st,steer,key.a?11:steer?7:10,dt);
     me.dr=!!key.d&&me.v>20&&Math.abs(me.st)>.2&&!me.air;
@@ -1220,16 +1266,21 @@ function step(dt){
     me.v=Math.max(0,me.v+(me.air?-1.5*dt:(acc-o.g*7-Math.max(0,ak-.007)*me.v*me.v*(me.dr?me.k.scrub:.4))*dt));if(key.d&&!me.dr&&go&&!me.air&&me.dt<=0)me.v=Math.max(18,me.v-26*dt);
     const f=Math.min(1,me.v/28);let tvx=me.st*(me.dr?K.dl:14)*f-k*me.v*me.v*(me.dr?K.dp:.47);
     for(const w of feat.winds){const s=lapS(me.s);if(s>w.a&&s<w.b)tvx+=w.f*(.45+.55*Math.sin(raceT*1.7))}
-    if(me.can)me.vx=damp(me.vx,me.st*15,5,dt);else if(me.air)me.vx=damp(me.vx,me.st*9,2.2,dt);else me.vx=damp(me.vx,tvx,(me.dr?4.5:9)*gr,dt);
+    if(me.hp)me.vx=damp(me.vx,me.st*22,8,dt);else if(me.can)me.vx=damp(me.vx,me.st*15,5,dt);else if(me.air)me.vx=damp(me.vx,me.st*9,2.2,dt);else me.vx=damp(me.vx,tvx,(me.dr?4.5:9)*gr,dt);
     me.x+=me.vx*dt;me.s+=me.v*dt/cl(1-k*me.x,.6,1.6);
     me.yaw=damp(me.yaw,me.st*(me.dr?.46:.11)*f+k*(me.dr?11:6)+(sl?Math.sin(time*9)*.12:0),me.dr?6:8,dt);
     const e=air(me,dt);
     if(e==='launch'){const er=me.can.kind;pop(er==='cannon'?'발사!!!':er==='erupt'?'화산 폭발!!!':'푸슈우우우!!!','b3');flash=Math.max(flash,.5);jolt(0,-3,0,0,60);buzz([40,30,80]);const p=me.car.position.clone();ring(p,9,.5,er==='spout'?[.8,1.8,2.6]:[2.6,1,.2]);ring(p,14,.7,er==='spout'?[.6,1.2,2]:[2.2,.6,.1]);for(let i=0;i<26;i++)puff(p.clone(),new V3((Math.random()-.5)*20,Math.random()*12,(Math.random()-.5)*20).addScaledVector(U.uCarD.value,me.v*.3),1.4+Math.random()*1.4,1+Math.random()*.6,.75,6);me.rc=0;if(on()){boom(1,0,0);tone('sawtooth',90,700,1.1,.35);tone('sine',60,30,.7,1.2);hit(S.ac.currentTime,1.6,.9,900,'bandpass',S.m)}}
+    // 징검다리: 밟을 때마다 음이 올라가고, 가짜를 밟거나 빗나가면 떨어진다
+    if(e==='hop0'){me.cb=0;me.hn=me.hp.n;pop(me.hp.id?'하늘 계단!':'진짜 발판을 찾아라!','b2');me.sq=1.2;jolt(0,-2,0,0,14);if(on())tone('sine',200,700,.25,.5)}
+    if(e==='hop'){const i=me.hi,p=me.car.position.clone();me.hp.hit[i]=time;me.cb++;me.nit=Math.min(1,me.nit+.06);me.sq=.72;ring(p,5.5,.36,[.4,2.2,1.1],1);ring(p,3,.25,[1.2,2.4,1.4]);jolt(0,-3.2,0,0,9);buzz(18);if(on()){tone('sine',220*2**(Math.min(12,me.cb)*2/12),660*2**(Math.min(12,me.cb)*2/12),.2,.5);tone('triangle',130,50,.12,.7)}if(me.cb>2)pop(me.cb+'연속!','sm b'+Math.min(3,1+(me.cb/3|0)))}
+    if(e==='miss'){me.fall=1.05;me.vy=-3;me.h=0;me.cb=0;me.nit*=.5;me.on=false;const p=me.car.position.clone();if(me.hb[3])me.hp.hit['x'+me.hb[1]]=time;shatter(p,18,1,U.uCarD.value.clone().multiplyScalar(me.v*.5),6);ring(p,6,.4,[2.6,.4,.3],1);pop(me.hb[3]?'가짜였다!':'앗!','bad');buzz([30,30,60]);if(on())tone('sawtooth',420,70,.7,.2)}
     // 하늘의 링
     if(X3){const ls=lapS(me.s);for(const q of feat.rings){const d=ls-q.s;if(q.lap!==me.lap&&d>=0&&d<me.v*dt+1&&Math.abs(me.x-q.x)<3.5&&Math.abs(me.h-q.h)<4){q.lap=me.lap;q.t=0;me.rc=(me.rc|0)+1;me.nit=Math.min(1,me.nit+.12);ring(me.car.position,5,.35,[2.2,1.5,.4]);beep(660*2**(me.rc*2/12),.22);buzz(12);const n=feat.rings.filter(r=>canAt(r.s)===canAt(q.s)).length;pop(me.rc>=n?'퍼펙트!':me.rc+' 링!','sm b'+Math.min(3,1+me.rc/2|0));if(me.rc>=n){me.nit=1;me.pf=1}}}
       for(const q of feat.says){const d=ls-q.s;if(d>=0&&d<me.v*dt+1&&q.lap!==me.lap){q.lap=me.lap;pop(q.t,'b2')}}
       if(c.theme==='volcano'&&!me.air&&me.v>25&&Math.random()<dt*13){jolt(0,(Math.random()-.35)*1.5,0,(Math.random()-.5)*.35);me.sv+=(Math.random()-.5)*1.4}}
     if(e==='jump'){jolt(0,2.4,0,0,12);me.sv=5;buzz(14);if(on()){tone('triangle',180,520,.22,.4);hit(S.ac.currentTime,.3,.4,900,'bandpass',S.m)}}
+    if(e==='land'&&me.hn){const ok=me.cb>=me.hn-1;me.hn=0;me.cb=0;turbo(ok?3:1);if(ok)me.nit=1;pop(ok?'완벽하게 건넜다!':'건넜다!',ok?'b3':'sm b1');me.at=0}
     if(e==='land'){const i=me.imp,n=cl(i/15,0,1);if(i>3){const p=me.car.position.clone();ring(p.setY(p.y-.2),3+4*n,.36,[.9,.95,1.2],1);me.sq=1-.34*n;jolt(0,-7*n,0,(Math.random()-.5)*n,-10*n);if(n>.45)hs=Math.max(hs,REDUCE?0:.045);buzz(Math.round(16+36*n));if(on()){tone('sine',120,34,.26,1.1*n+.2);hit(S.ac.currentTime,.14,.9*n,900,'lowpass',S.m)}
       for(let j=0;j<8+n*10;j++){const a=Math.random()*6.28;puff(p.clone(),new V3(Math.cos(a)*7,1+Math.random()*2,Math.sin(a)*7).addScaledVector(U.uCarD.value,me.v*.8),.5+Math.random()*.4,.45+Math.random()*.3,.6,3)}}
       if(me.can===null&&me.at>1.2&&go&&X3){turbo(3);pop(me.pf?'퍼펙트 착륙!':'착륙!','b3');me.pf=0;me.can=undefined;me.at=0}
@@ -1237,7 +1288,7 @@ function step(dt){
     if(e==='fall'&&!me.fall){me.fall=.75}
     // 벽, 난간 없는 끝, 섬
     const lim=o.w-.75,ax=Math.abs(me.x),sg=Math.sign(me.x);
-    if(ax>lim){if(openAt(me.s,sg)&&!c.city){if(ax>o.w+.7&&!me.fall){me.fall=1;me.vy=Math.max(me.vy,1);pop('추락!','bad');if(on())tone('sawtooth',420,70,.7,.2)}}
+    if(ax>lim&&me.hp){me.x=sg*lim;me.vx=0}else if(ax>lim){if(openAt(me.s,sg)&&!c.city){if(ax>o.w+.7&&!me.fall){me.fall=1;me.vy=Math.max(me.vy,1);pop('추락!','bad');if(on())tone('sawtooth',420,70,.7,.2)}}
       else{const im=Math.abs(me.vx);me.x=sg*lim;if(im>3&&me.h<1.6){me.v*=1-Math.min(.16,im*.011);const n=cl(im/17,0,1);impact(at(me.s,me.x+sg*.7,.7,new V3),.18+.5*n,{side:-sg,back:-.3,glass:0});spark(me.s,me.x+sg,12+20*n|0);if(n>.4)shatter(at(me.s,me.x,.6,new V3),7,c.snow>.3?2:0,U.uCarD.value.clone().multiplyScalar(me.v*.6))}
         if(me.h<1.6){me.v-=me.v>30?20*dt:0;scr=.12;if(Math.random()<dt*70)spark(me.s,me.x+sg,2);if(Math.random()<dt*12)jolt(-sg*.5*o.w/8,Math.random()*.6,0,-sg*.12)}me.vx=-sg*Math.min(6,im*.45)}}
     const fk=forkAt(me.s);if(fk&&me.x>fk.l-.9&&me.x<fk.r+.9&&me.h<1.1){const m=(fk.l+fk.r)/2,sd=me.x<m?-1:1,edge=sd<0?fk.l-.9:fk.r+.9,dep=Math.abs(me.x-edge);
@@ -1245,7 +1296,7 @@ function step(dt){
       me.x=edge;me.vx=sd*Math.max(3,Math.abs(me.vx)*.4)}
     // 움직이는 장애물
     if(me.inv<=0)for(const {h,g} of hazT){if(h.off)continue;let d=lapS(h.s)-lapS(me.s);const z=HZ[h.kind];if(Math.abs(d)<z[1]+me.k.l/2-.2&&Math.abs(h.x-me.x)<z[0]+me.k.w/2-.15&&me.h<z[2]){const sd=me.x>=h.x?1:-1,m=1.5-me.k.m*.5;me.v*=1-.55*m;me.vx=sd*12+(h.vx||0)*.5;me.vy=6;me.h=Math.max(me.h,.1);me.air=true;me.at=-1;me.spin=.9;me.inv=1.1;me.on=false;me.dt=0;
-      const p=at(me.s,(me.x+h.x)/2,1.1,new V3);impact(p,1,{side:sd,back:-1,up:5});shatter(p,24,{ball:c.x?0:2,log:3,cargo:0,hammer:4,glove:1,ship:3,bolt:4}[h.kind]||0,U.uCarD.value.clone().multiplyScalar(me.v*.7),9);spark(me.s,me.x,h.kind==='cargo'?34:8);pop({ball:'퍽!',log:'쿵!',cargo:'쾅!',hammer:'와장창!',met:'콰앙!',bolt:'찌릿!',glove:'캥펀치!!',ship:'철썩!'}[h.kind],'bad')}}
+      const p=at(me.s,(me.x+h.x)/2,1.1,new V3);impact(p,1,{side:sd,back:-1,up:5});shatter(p,24,{ball:c.x?0:2,log:3,cargo:0,hammer:4,glove:1,ship:3,bolt:4,crush:1,mill:4}[h.kind]||0,U.uCarD.value.clone().multiplyScalar(me.v*.7),9);spark(me.s,me.x,h.kind==='cargo'?34:8);pop({ball:'퍽!',log:'쿵!',cargo:'쾅!',hammer:'와장창!',met:'콰앙!',bolt:'찌릿!',glove:'캥펀치!!',ship:'철썩!',crush:'납작!!',mill:'휙!!'}[h.kind],'bad')}}
     // 급커브 안내는 3성까지만
     const T1=$('turn');if(c.star<4&&!c.city){const s=lapS(me.s);let z=null;for(const q of zones){let d=q.a-s;if(LAP&&d<-20)d+=LAP;if(d>-8&&d<me.v*1.9){z=q;break}}if(z!==last.turn){last.turn=z;if(z){T1.classList.toggle('left',z.dir<0);$('tt').textContent=(z.dir<0?'왼쪽':'오른쪽')+' 급커브';beep(620,.07)}T1.style.opacity=z?1:0}}
   }
@@ -1253,7 +1304,7 @@ function step(dt){
   me.inv-=dt;me.spin=Math.max(0,(me.spin||0)-dt);draft=0;me.sv+=((1-me.sq)*260-me.sv*13)*dt;me.sq=cl(me.sq+me.sv*dt,.6,1.25);
   if(!race&&net.live)net.tick(dt);
   if(!net.live)for(const q of riv){let t=q.pace;const d=q.s-me.s;if(race){if(d>50)t*=1-.2*ss(50,300,d);else if(d<-50)t*=1+.1*ss(50,240,-d)}else t*=.7;q.spin=Math.max(0,(q.spin||0)-dt);
-    if(go||mode==='end'){ai(q,dt,all,q.spin>.2?q.v*.96:(mode==='end'?56:t)-cornerCut(q.s),1);const e=air(q,dt);if(e==='fall'){const g=gapAt(q.s);q.s+=(g?g.b-lapS(q.s):10)+4;q.h=q.vy=0;q.air=false;q.v=22}
+    if(go||mode==='end'){{const hq=hopAt(q.s),mq=mazeAt(q.s);if(hq){const i=Math.min(hq.n,Math.floor((lapS(q.s)-hq.a)/hq.L)+1);q.tx=q.x=damp(q.x,hopX(hq,i,lapOf(q.s)),6,dt)}else if(mq){const i=Math.min(mq.n,Math.floor((lapS(q.s)+q.v*.3-mq.a)/mq.L));q.tx=q.x=damp(q.x,(chain(mq,lapOf(q.s),2)[i]-1)*HWs(q.s)*2/3,6,dt)}}ai(q,dt,all,q.spin>.2?q.v*.96:(mode==='end'?56:t)-cornerCut(q.s),1);const e=air(q,dt);if(e==='fall'){const g=gapAt(q.s);q.s+=(g?g.b-lapS(q.s):10)+4;q.h=q.vy=0;q.air=false;q.v=22}
       for(const {h,g} of hazT){if(h.off)continue;const z=HZ[h.kind],e=lapS(h.s)-lapS(q.s);if(!(q.spin>0)&&Math.abs(e)<z[1]+1.6&&Math.abs(h.x-q.x)<z[0]+.6&&q.h<z[2]&&!(q.hz===h&&time-q.hzt<3)){q.hz=h;q.hzt=time;if(Math.random()<.45){q.v*=.5;q.spin=.8;if(Math.abs(d)<60)shatter(at(q.s,q.x,1,new V3),8,2,U.uCarD.value.clone().multiplyScalar(q.v*.5))}}}}
     q.dy=damp(q.dy,cl(sample(q.s).k*(c.city?8:20),-.42,.42),4,dt);if(!q.done&&q.s>=c.len)q.done=raceT||1}
   for(const q of traf){q.v0=q.v0||q.v;
@@ -1264,7 +1315,7 @@ function step(dt){
     if(q.s<me.s-70){let f=me.s;for(const z of traf)f=Math.max(f,z.s);q.s=Math.max(me.s+330,f+26+Math.random()*44);q.ln=Math.floor(Math.random()*4);q.x=lane(q.ln);q.v=q.v0=20+Math.random()*8;q.pd=undefined;q.fly=q.h=q.tum=q.vx=0;if(race&&q.s>c.len-60)q.s=me.s+1500}}
   for(const q of onc){q.s-=q.v*dt;if(q.s<me.s-60)q.s=me.s+560+Math.random()*180}
   // 충돌, 근접 추월, 슬립스트림
-  if(race&&go&&!(me.fall>0))for(const q of[...riv,...traf]){if(q.fly>0||q.gone||q.fall)continue;const d=q.s-me.s,L=(q.l+me.k.l-.1)/2,Wd=(q.w+me.k.w-.1)/2,mr=cl(2*q.m/(me.k.m+q.m),.35,1.6),dx=me.x-q.x,ax=Math.abs(dx),dh=Math.abs(me.h-(q.h||0)),tall=q.m>2?3:1.25;
+  if(race&&go&&!(me.fall>0))for(const q of[...riv,...traf]){if(q.fly>0||q.gone||q.fall||me.hp&&!q.net)continue;const d=q.s-me.s,L=(q.l+me.k.l-.1)/2,Wd=(q.w+me.k.w-.1)/2,mr=cl(2*q.m/(me.k.m+q.m),.35,1.6),dx=me.x-q.x,ax=Math.abs(dx),dh=Math.abs(me.h-(q.h||0)),tall=q.m>2?3:1.25;
     if(d>L&&d<34&&ax<1.3&&me.v>40)draft=Math.max(draft,1-d/40);
     if(Math.abs(d)<L&&ax<Wd&&dh<tall&&me.inv<=0){const sg=dx>=0?1:-1,side=Wd-ax<.75&&Math.abs(d)<L*.92,F=U.uCarD.value,P0=at(me.s+cl(d,-1.5,2),(me.x+q.x)/2,.8,new V3);
       if(side){me.vx=sg*7*mr;me.x+=sg*(Wd-ax);me.v*=1-.035*mr*mr;const win=2-mr;if(q.race){q.x=cl(q.x-sg*(.3+Math.max(0,1-mr)*6),-o.w+1,o.w-1);q.tx=q.x;q.v*=1-.06*win;if(mr<.86){q.v*=.82;q.spin=.9;q.vy=4;q.h=.1;q.air=true;q.at=0;pop('밀어냈다!','sm b2');me.nit=Math.min(1,me.nit+.08)}}q.vx=-sg*4*win;
@@ -1299,7 +1350,7 @@ function finish(rk){const c=course,id=c.id,rec=+raceT.toFixed(2),b=save.best[id]
   $('next').textContent='다음: '+COURSES[(save.course+1)%COURSES.length].name;if(S.ac)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35),i*120));board.finished(id,rec)}
 
 /* ---------- 화면 ---------- */
-const cp=new V3,ct=new V3,lk=new V3;const upV=new V3(0,1,0);let canV=0,lpK=0,camI=true,camX=0,camY=0,camH=0,fov=66,azL=0,orb=0,nitV=0;
+const cp=new V3,ct=new V3,lk=new V3;const upV=new V3(0,1,0);let canV=0,hopV=0,lpK=0,camI=true,camX=0,camY=0,camH=0,fov=66,azL=0,orb=0,nitV=0;
 const QL=new T.Quaternion,EL=new T.Euler;
 function place(q,rv){const o=sample(q.s),u=q.car;u.visible=Math.abs(q.s-me.s)<460;if(!u.visible)return;const hop=u.userData.hop&&!q.air&&!(q.h>.2)?Math.abs(Math.sin(q.s*.075))*Math.min(1,q.v/25):0;at(q.s,q.x,(q.h||0)+hop*.3,u.position);
   if(X3){const w=q.can?Math.atan2(4*q.can.H*(1-2*q.cu),q.can.b-q.can.a):hop?Math.cos(q.s*.15)*.05:q.air?cl((q.vy||0)/Math.max(q.v,25),-.42,.42):q.rp?.2:0,sp=q.spin?(q.race||q===me?ss(0,1,q.spin/.9)*6.283*(q.x>0?1:-1):0):0;frameQ(o,u.quaternion);u.quaternion.multiply(QL.setFromEuler(EL.set(w,-(q.yaw||0)-(q.dy||0)+sp,(q.roll||0)+(q.tum||0)+(q.can?ss(.3,.72,q.cu)*6.2832*(q.x>0?1:-1):0),'YXZ')));return}const pit=hop?Math.cos(q.s*.15)*.05:q.air?cl((q.vy||0)/Math.max(q.v,25),-.42,.42):q.rp?.2:0;u.rotation.order='YXZ';u.rotation.set(Math.atan(o.g)*(rv?-1:1)+pit-(q.fly>0?0:0),-o.h-(q.yaw||0)-(q.dy||0)+(rv?Math.PI:0)+(q.spin?(q.race||q===me?ss(0,1,q.spin/.9)*6.283*(q.x>0?1:-1):Math.sin(q.spin*14)*q.spin*.25):0),(q.roll||0)+(q.tum||0));if(q.tum&&q.fly>0)u.position.y+=.7*Math.abs(Math.sin(q.tum/2))}
@@ -1319,7 +1370,7 @@ function render(dt){
     const bk=(port?6.5:5.9)+me.k.l/2-2.2+nitV*.9-Math.min(.6,sp*.4),p=Object.assign({},sample(me.s-bk));
     cp.set(p.x+Math.cos(p.h)*(camX*.94-camY*1.1),Math.max(p.y,o.y-bk*o.g)+(port?2.35:2.15)+(me.k.cam||0)+camH*.72,p.z+Math.sin(p.h)*(camX*.94-camY*1.1));
     {const u=sample(me.s+16),ly=o.y+cl(u.y-o.y,-3.4,3.4);at(me.s+(c.city?16:13),me.x*.8+camY*1.2,0,ct);lk.set(ct.x,ly+(port?.75:.95)+camH*.82,ct.z)}fov=(port?68:58)+sp*8+nitV*14+kv.f;
-    if(X3){canV=damp(canV,me.can?1:0,me.can?3:4,dt);const b2=bk+canV*2.6,cn=me.can,ch=s=>{const u=cl((lapS(s)-cn.a)/(cn.b-cn.a),0,1);return 4*cn.H*u*(1-u)};if(cn)camH=lapS(me.s)-b2>cn.a?ch(me.s-b2):0;const h=cn?camH:camH*(.72+.28*canV),h2=cn?ch(me.s+11):camH*.82;const A1=Object.assign({},sample(me.s-7)),A2=sample(me.s+9),kp=((A2.tx-A1.tx)*(A1.nx+A2.nx)+(A2.ty-A1.ty)*(A1.ny+A2.ny)+(A2.tz-A1.tz)*(A1.nz+A2.nz))/32;lpK=damp(lpK,ss(.008,.045,kp),6,dt||.016);const la=lerp(13,3.4,lpK);at(me.s-b2,camX*.94-camY*1.1,(port?2.35:2.15)+(me.k.cam||0)+h,cp);const u=sample(me.s-1);upV.set(u.nx,u.ny,u.nz);at(me.s+la,me.x*.8+camY*1.2,(port?.75:.95)+h2-.5*lpK,lk);fov+=canV*10+Math.abs(u.ty)*5}
+    if(X3){canV=damp(canV,me.can?1:0,me.can?3:4,dt);hopV=damp(hopV,me.hp?1:0,4,dt);const b2=bk+canV*2.6+hopV*3.6,cn=me.can,ch=s=>{const u=cl((lapS(s)-cn.a)/(cn.b-cn.a),0,1);return 4*cn.H*u*(1-u)};if(cn)camH=lapS(me.s)-b2>cn.a?ch(me.s-b2):0;const h=cn?camH:camH*(.72+.28*canV),h2=cn?ch(me.s+11):camH*.82;const A1=Object.assign({},sample(me.s-7)),A2=sample(me.s+9),kp=((A2.tx-A1.tx)*(A1.nx+A2.nx)+(A2.ty-A1.ty)*(A1.ny+A2.ny)+(A2.tz-A1.tz)*(A1.nz+A2.nz))/32;lpK=damp(lpK,ss(.008,.045,kp),6,dt||.016);const la=lerp(13,3.4,lpK);at(me.s-b2,camX*.94-camY*1.1,(port?2.35:2.15)+(me.k.cam||0)+h+hopV*5.2,cp);const u=sample(me.s-1);upV.set(u.nx,u.ny,u.nz);at(me.s+la,me.x*.8+camY*1.2,(port?.75:.95)+h2-.5*lpK-hopV*3.6,lk);fov+=hopV*7;fov+=canV*10+Math.abs(u.ty)*5}
     if(cd>.6&&(cd<3.7||net.live)){const t=ss(.7,2.6,cd);cp.x+=Math.cos(o.h)*t*2.6;cp.z+=Math.sin(o.h)*t*2.6;cp.y-=t*1.05;lk.lerp(tv.copy(me.car.position).add(new V3(0,.9,0)),t*.6)}
   }else{orb+=dt*(mode==='end'?.35:.13);const an=garage?orb*3.4+.7:mode==='menu'?.62+Math.sin(orb)*.5:orb+.4,rd=garage?(port?9.8:7.6):port?9:6.6,hh=1.25+.5*Math.sin(orb*.7);const lx=Math.sin(an)*rd,lz=Math.cos(an)*rd;const q=sample(me.s-lz),lat=cl(me.x+lx,-HW+.4,HW-.1);
     if(X3){at(me.s-lz,lat,hh+.3+me.h*.9,cp);const u=sample(me.s);upV.set(u.nx,u.ny,u.nz)}else cp.set(q.x+Math.cos(q.h)*lat,q.y+hh+.3,q.z+Math.sin(q.h)*lat);lk.copy(me.car.position);if(X3)lk.addScaledVector(upV,.5);else lk.y+=port?(mode==='end'?-.5:.35):.7;fov=damp(fov,port?60:48,4,dt)}
@@ -1478,7 +1529,7 @@ const net=(()=>{
     riv.forEach((q,i)=>{const p=L[i],k=pl?Math.max(0,KARTS.findIndex(k=>k.id===(p||{}).kart)):RK[i];scene.remove(q.car);q.car.userData.p.dispose();q.car=raceCar(pl?PAINT[p?p.color:0][1]:RC[i],k);scene.add(q.car);const u=q.car.userData;Object.assign(q,{w:u.w,l:u.l,m:u.m,net:p||null,gone:!!pl&&!p,sm:null,bo:0,fall:0,tum:0});if(p)N.by[p.i]=q});
     dots.forEach((d,i)=>{const q=i&&riv[i-1];if(q){d.hidden=!!q.gone;d.style.background=q.net?TC[q.net.team]:RC[i-1]}});$('pos').lastElementChild.textContent='/'+(pl?pl.length:8);
     if(!pl)mapDots.forEach((d,i)=>{if(i<7){d.style.display='';d.setAttribute('fill',RC[i])}});const T0=$('tags');T0.textContent='';if(pl)riv.forEach(q=>{if(!q.net)return;const e=E('b','',q.net.nick);e.style.background=TC[q.net.team];T0.append(e);q.tag=e})}
-  function go(m){chat(false);grid=m.pl;fins=[];res=null;end=0;note='';N.at=m.at;off0=rtt<1e9?off0:m.now-Date.now();sync();audio();pausedF=false;cars(m.pl);reset(m.course);N.live=true;
+  function go(m){chat(false);grid=m.pl;fins=[];res=null;end=0;note='';N.at=m.at;off0=rtt<1e9?off0:m.now-Date.now();sync();audio();pausedF=false;cars(m.pl);reset(m.course);newSeed(m.at%9973+1);N.live=true;
     traf.forEach(t=>scene.remove(t.car));traf=[];m.pl.forEach((p,j)=>{const q=p.i===me_?me:N.by[p.i];if(!q)return;const s=j<4?9:0;q.s=s;q.x=q.tx=lane([1,2,0,3][j%4],HWs(s));q.v=0;q.nv=0;q.sm=null});
     goto('race');lastC=0;nAt=9;cd=(m.at-clock())/1000+.6;$('count').textContent='';last.lf=0;$('left').textContent='곧 출발해요';mapDots.forEach((d,i)=>{if(i<7){d.style.display=riv[i].gone?'none':'';if(riv[i].net)d.setAttribute('fill',TC[riv[i].net.team])}});if(S.ac)S.ac.resume();
     pop(TEAM[(m.pl.find(p=>p.i===me_)||{}).team||0]+' 팀!','b2');sent=0}
@@ -1611,7 +1662,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;$('start').textContent='출발하기';if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={KARTS,S,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

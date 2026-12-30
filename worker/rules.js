@@ -1,6 +1,6 @@
 // 랭킹과 팀전이 함께 쓰는 규칙
 // 코스 길이(m, 전체 바퀴). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (부스터 최고 속도 약 105 m/s).
-export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863, volcano: 5150, whale: 6100, carnival2: 7658 };
+export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863, volcano: 5150, whale: 6100, carnival2: 7658, carnivalx: 5146 };
 export const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora', 'kangpu']);
 export const minMs = id => (COURSES[id] / 112) * 1000;
 

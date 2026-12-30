@@ -20,6 +20,14 @@ try {
   assert.deepEqual(await p.evaluate(() => game.COURSES.map(c => [c.id, Math.round(c.len)])), Object.entries(COURSES).map(([k, v]) => [k, v]));
   // 모든 코스를 짓고 한 장씩 그려 본다 (셰이더 오류는 콘솔 오류로 잡힌다)
   for (let i = 0; i < Object.keys(COURSES).length; i++) assert.ok(await p.evaluate(i => { game.reset(i); game.me.s = 400; game.render(1 / 60); return Number.isFinite(game.me.car.position.y); }, i));
+  // EXTREME: 잠겨 있으면 경고 문이 막고, 틀린 코드로는 안 열리고, 열고 들어가 시간이 다 되면 잡힌다
+  const X = Object.keys(COURSES).indexOf('carnivalx'), was = await p.evaluate(() => game.save.course);
+  await p.evaluate(i => document.getElementById('course-' + i).click(), X); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('start').click());
+  assert.deepEqual(await p.evaluate(() => [game.mode, document.getElementById('gate').classList.contains('on'), document.getElementById('gIn').hidden]), ['menu', true, true]);
+  await p.fill('#gI', '아무거나'); await p.click('#gF button'); await p.waitForFunction(() => /아니에요/.test(document.getElementById('gM').textContent));
+  await p.click('#gBack'); await p.evaluate(() => { game.save.cr = 1200; }); await p.evaluate(() => document.getElementById('start').click()); await p.click('#gBuy'); assert.equal(await p.evaluate(() => game.save.cr), 200);
+  await p.click('#gIn'); assert.deepEqual(await p.evaluate(() => { const r = [game.mode, game.exs]; for (let i = 0; i < 6000 && game.mode === 'race'; i++) game.step(1 / 60); return [...r, game.mode, document.getElementById('eT').textContent]; }), ['race', true, 'end', '잡혔다…']);
+  await p.click('#home'); await p.evaluate(i => document.getElementById('course-' + i).click(), was); await p.waitForTimeout(400);
   await p.evaluate(() => game.reset(0));
   await p.click('#start'); await p.waitForFunction(() => game.mode === 'race');
   // 화면 갱신을 기다리지 않고 물리만 빠르게 돌려 결승선까지 보낸다

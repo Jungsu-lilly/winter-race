@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { COURSES } from '../worker/rules.js';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 execFileSync(W, ['d1', 'migrations', 'apply', 'DB', '--local', '--persist-to', '.wrangler/smoke'], { stdio: 'inherit', env });
 const srv = spawn(W, ['dev', '--port', PORT, '--persist-to', '.wrangler/smoke'], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
@@ -15,6 +16,11 @@ try {
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|ERR_TUNNEL|ERR_CERT/.test(m.text() + m.location().url)) errs.push(m.text()); });
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
   await p.goto(U); await p.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+  // 게임과 서버의 코스 목록(순서, 길이)이 같아야 팀전 코스 번호와 기록 검사가 맞는다
+  assert.deepEqual(await p.evaluate(() => game.COURSES.map(c => [c.id, Math.round(c.len)])), Object.entries(COURSES).map(([k, v]) => [k, v]));
+  // 모든 코스를 짓고 한 장씩 그려 본다 (셰이더 오류는 콘솔 오류로 잡힌다)
+  for (let i = 0; i < Object.keys(COURSES).length; i++) assert.ok(await p.evaluate(i => { game.reset(i); game.me.s = 400; game.render(1 / 60); return Number.isFinite(game.me.car.position.y); }, i));
+  await p.evaluate(() => game.reset(0));
   await p.click('#start'); await p.waitForFunction(() => game.mode === 'race');
   // 화면 갱신을 기다리지 않고 물리만 빠르게 돌려 결승선까지 보낸다
   await p.evaluate(() => { for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });

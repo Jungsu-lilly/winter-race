@@ -4,6 +4,7 @@ export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, f
 export const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora', 'kangpu']);
 export const minMs = id => (COURSES[id] / 112) * 1000;
 
-// 제어 문자와 방향 전환 문자를 걷어내고 12자로 자른다
-export const cleanNick = v => typeof v === 'string'
-  ? [...v.normalize('NFC').replace(/[\p{C}\u2028\u2029]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 12).join('') : '';
+// 제어 문자와 방향 전환 문자를 걷어내고 n자로 자른다
+export const clean = (v, n) => typeof v === 'string'
+  ? [...v.normalize('NFC').replace(/\s+/g, ' ').replace(/[\p{C}\u2028\u2029]/gu, '').trim()].slice(0, n).join('').trim() : '';
+export const cleanNick = v => clean(v, 12);

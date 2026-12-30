@@ -57,6 +57,12 @@ test('잠깐 끊기면 자리를 지키고, 오래 끊기면 방장을 넘긴다
   a.ws.close(); await b.room(r => me(r, 0)?.on === false); a = await join('AAAA7', 1); const r = await b.room(r => me(r, 0)?.on); assert.equal(r.host, 0); assert.equal(r.pl.length, 2);
   a.ws.close(); const z = await b.room(r => r.pl.length === 1); assert.equal(z.host, 1);
 });
+test('채팅은 방 사람 모두에게 가고, 길이와 속도를 제한한다', async () => {
+  const a = await join('AAAA8', 1, { make: 1, nick: '방장' }), b = await join('AAAA8', 2); await a.room(r => r.pl.length === 2);
+  b.say({ t: 'chat', x: '  ' }); b.say({ t: 'chat', x: 5 }); b.say({ t: 'chat', x: ' 안녕\n<b>ㅋㅋ</b>\u202e ' }); assert.deepEqual(await a.until(m => m.t === 'chat'), { t: 'chat', i: 1, nick: '선수2', team: 1, x: '안녕 <b>ㅋㅋ</b>' });
+  b.say({ t: 'chat', x: 'ㅋ'.repeat(200) }); assert.equal((await a.until(m => m.t === 'chat')).x.length, 60); assert.equal((await b.until(m => m.t === 'chat')).nick, '선수2');
+  for (let i = 0; i < 4; i++) b.say({ t: 'chat', x: '도배' + i }); assert.equal((await b.until(m => m.t === 'no')).why, 'chat'); assert.equal((await a.until(m => m.x === '도배2')).i, 1);
+});
 test('GitHub Pages에서 온 랭킹 요청에 CORS 허가를 붙인다', async () => {
   const q = o => mf.dispatchFetch(O + '/api/scores', { method: 'OPTIONS', headers: { origin: o } });
   assert.equal((await q(PAGES)).headers.get('access-control-allow-origin'), PAGES); assert.equal((await q('https://evil.test')).headers.get('access-control-allow-origin'), null);

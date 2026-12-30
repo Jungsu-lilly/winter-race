@@ -1,7 +1,7 @@
 // 팀전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
 // 서버가 정하는 것: 방장, 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
-import { COURSES, KARTS, cleanNick, minMs } from './rules.js';
+import { COURSES, KARTS, clean, cleanNick, minMs } from './rules.js';
 
 export const MAX = 8, IDS = Object.keys(COURSES);
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -26,7 +26,7 @@ export function judge(rows) {
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.last = {}; this.rate = new Map();
+    super(ctx, env); this.last = {}; this.rate = new Map(); this.talk = new Map();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => { this.r = await ctx.storage.get('r') || null; });
   }
@@ -110,6 +110,11 @@ export class Room extends DurableObject {
         const first = !r.pl.some(x => x.race && x.ms !== null); p.ms = ms; if (first) r.end = Math.min(r.end, now + LAST);
         this.all({ t: 'fin', i: p.i, ms, end: r.end }); await this.save();
         if (r.pl.every(x => !x.race || x.ms !== null || x.off)) await this.finish(); else await this.wake(); return;
+      }
+      case 'chat': { // 저장하지 않고 지금 방에 있는 사람에게만 보낸다. 5초에 5번까지
+        const x = clean(m.x, 60); if (!x) return;
+        const t = (this.talk.get(p.i) || []).filter(v => now - v < 5000); if (t.length >= 5) return this.to(ws, { t: 'no', why: 'chat' });
+        t.push(now); this.talk.set(p.i, t); return this.all({ t: 'chat', i: p.i, nick: p.nick, team: p.team, x });
       }
       case 'look': this.look(p, m); return this.push();
       case 'ready': if (!lobby) return; p.ready = !!m.on; return this.push();

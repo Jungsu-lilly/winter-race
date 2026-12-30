@@ -100,7 +100,9 @@ jobs:
       - name: 인증서와 서비스 점검
         if: steps.gate.outputs.ready == 'true'
         id: verify
+        env: { OWNER: "${{ github.repository_owner }}" }
         run: |
+          export PAGES_ORIGIN="https://${OWNER,,}.github.io"
           node scripts/verify.mjs "${{ steps.prepare.outputs.host }}" "${GITHUB_SHA::7}"
           echo "api=${{ steps.prepare.outputs.origin }}/api" >> "$GITHUB_OUTPUT"
       - name: 점검 실패 시 직전 버전으로 되돌리기

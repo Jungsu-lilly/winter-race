@@ -33,7 +33,8 @@ if (domain) {
 const db = cfg.d1_databases[0];
 const found = (await cf('GET', `/d1/database?name=${db.database_name}`)).find(d => d.name === db.database_name) || await cf('POST', '/d1/database', { name: db.database_name });
 db.database_id = found.uuid;
-cfg.vars = { VERSION: (GITHUB_SHA || 'manual').slice(0, 7) };
+// GitHub Pages로 연 게임도 이 서버의 랭킹과 팀전을 쓴다
+cfg.vars = { VERSION: (GITHUB_SHA || 'manual').slice(0, 7), ALLOW_ORIGIN: GITHUB_REPOSITORY_OWNER ? `https://${GITHUB_REPOSITORY_OWNER.toLowerCase()}.github.io` : '' };
 delete cfg.$schema;
 writeFileSync('wrangler.deploy.json', JSON.stringify(cfg, null, 2));
 if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `host=${host}\norigin=https://${host}\n`);

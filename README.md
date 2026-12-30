@@ -1,18 +1,19 @@
 # 겨울질주
 
-드리프트로 달리는 겨울 3D 레이싱. 여덟 코스, 라이벌 일곱 대, 전체 랭킹.
+드리프트로 달리는 겨울 3D 레이싱. 여덟 코스, 라이벌 일곱 대, 전체 랭킹, 친구와 하는 실시간 팀전.
 
 ```
 브라우저 ──HTTPS──> Cloudflare ─┬─ 정적 파일 (web/)
-                                └─ /api/* → Worker (worker/index.js) → D1 (랭킹)
+                                └─ /api/* → Worker (worker/index.js) ─┬─ D1 (랭킹)
+                                                                      └─ Durable Object (worker/room.js, 팀전 방)
 push main → 검사 → API 테스트 → 브라우저 완주 테스트 → 마이그레이션 → 배포 → 인증서·서비스 점검 → 실패 시 롤백
 ```
 
 ## 가장 빠른 배포: GitHub Pages
 
-공개 저장소에서 Settings → Pages → Source를 **GitHub Actions**로 바꾸고 main에 푸시하면 `https://<아이디>.github.io/winter-race/`에 열린다. HTTPS 인증서는 GitHub가 관리한다. 랭킹 서버가 없어서 기록은 각자의 기기에만 남는다. 전체 랭킹까지 쓰려면 아래 Cloudflare 배포를 한다.
+공개 저장소에서 Settings → Pages → Source를 **GitHub Actions**로 바꾸고 main에 푸시하면 `https://<아이디>.github.io/winter-race/`에 열린다. HTTPS 인증서는 GitHub가 관리한다. 이것만으로는 혼자 달리기만 된다. 전체 랭킹과 팀전을 쓰려면 아래 Cloudflare 배포를 한다. 연결한 뒤에는 이 GitHub Pages 주소에서도 랭킹과 팀전이 켜진다.
 
-## Cloudflare 배포 (랭킹 포함), 처음 한 번
+## Cloudflare 배포 (랭킹과 팀전), 처음 한 번
 
 1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 무료로 가입한다.
 2. 대시보드의 API Tokens에서 **Edit Cloudflare Workers** 템플릿으로 토큰을 만들고, 권한에 **Account · D1 · Edit**를 추가한다.
@@ -53,6 +54,16 @@ npx playwright install chromium && npm run build && npm run smoke
 ```sh
 npx wrangler d1 execute winter-race-db --remote --command "DELETE FROM scores WHERE player_id = 'p-...'"
 ```
+
+## 팀전
+
+- 방 하나가 Durable Object 하나이고, 최대 8명이 WebSocket으로 붙는다. 각 폰은 자기 차만 계산해 1초에 약 12번 위치를 보내고, 서버는 그대로 나눠 준다.
+- 방장만 코스를 고르고, 시작하고, 내보낼 수 있다. 모두 준비하고 두 팀에 한 명 이상 있어야 시작된다. 내보낸 사람은 그 방에 다시 못 들어온다.
+- 대기실에서 연결이 끊기면 60초 동안 자리를 지킨다. 방장이 돌아오지 않으면 다음 사람이 방장이 된다.
+- 1등이 들어오고 30초 뒤에 마감한다. 팀 점수는 순위 점수(10, 8, 6, 5, 4, 3, 2, 1)의 평균이다.
+- 크레딧은 완주한 사람만 받는다: 승리 20, 패배 8, 전체 1등 +5, 두 명을 넘는 인원마다 +2. 값은 `worker/room.js`의 `credit`에 있다.
+- 크레딧과 해금은 기기에 저장된다. 개발자 도구로 고치는 것까지 막지는 않는다.
+- 무료 플랜 한도(하루 요청 10만 건, 받은 메시지 20개가 1건)로 8명 경기를 하루 100판 넘게 할 수 있다.
 
 ## 라이선스 표시
 

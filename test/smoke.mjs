@@ -29,5 +29,18 @@ try {
   await m.goto(U); await m.waitForSelector('#tap.rd', { timeout: 90000 }); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.tap.png' });
   await m.touchscreen.tap(60, 700); await m.waitForSelector('#tap', { state: 'hidden' });
   assert.ok(await m.evaluate(() => !!document.fullscreenElement && game.mode === 'menu')); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.menu.png' });
+  await c.close();
+  // 팀전: 방 만들기 → 초대 링크로 입장 → 끊겨도 다시 붙기 → 준비 → 시작 → 서로 보이기 → 완주 → 크레딧 → 추방
+  const phone = async (nick, url) => { const x = await b.newContext({ viewport: { width: 480, height: 270 } }), q = await x.newPage(); q.on('pageerror', e => errs.push(nick + ' ' + e)); await q.addInitScript(n => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', course: 6, nick: n })); }, nick); await q.goto(url); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); return q; };
+  const tap = (q, t) => q.waitForFunction(t => { const e = [...document.querySelectorAll('#roomC button')].find(e => e.textContent === t && !e.disabled); if (e) e.click(); return !!e; }, t, { timeout: 30000 }); // 느린 CI에서는 화면이 멈추길 기다리지 않고 바로 누른다
+  await p.close(); const h = await phone('방장' + nick.slice(-3), U); await h.click('#duo'); await tap(h, '방 만들기'); await h.waitForFunction(() => game.net.dbg.R); const code = await h.evaluate(() => game.net.dbg.code);
+  const g = await phone('친구', `${U}/?room=${code}`); await g.waitForFunction(() => game.net.dbg.R); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2);
+  await g.evaluate(() => game.net.dbg.ws.close()); await h.waitForFunction(() => game.net.dbg.R.pl.some(x => !x.on)); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2 && game.net.dbg.R.pl.every(x => x.on));
+  await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');
+  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 33, null, { timeout: 90000 });
+  assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
+  for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
+  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);
+  await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
 } finally { await b?.close(); try { process.kill(-srv.pid); } catch { } }

@@ -4,7 +4,7 @@ import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
 let mf; const O = 'https://race.test';
 before(async () => {
-  mf = new Miniflare({ modules: true, script: readFileSync('worker/index.js', 'utf8'), compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'abc1234' } });
+  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'abc1234' } });
   const db = await mf.getD1Database('DB');
   for (const q of readFileSync('migrations/0001_scores.sql', 'utf8').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
 });

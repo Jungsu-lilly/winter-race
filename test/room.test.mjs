@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import { Miniflare } from 'miniflare';
+let mf; const O = 'https://race.test', PAGES = 'https://me.github.io';
+before(() => {
+  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8').replace('const LEAD = 7000', 'const LEAD = -120000').replace('const GRACE = 60000', 'const GRACE = 700').replace('const LAST = 30000', 'const LAST = 900') })),
+    modulesRoot: '.', compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, bindings: { ALLOW_ORIGIN: PAGES } });
+});
+after(() => mf.dispose());
+const open = (code, n, o = {}) => mf.dispatchFetch(`${O}/api/room?code=${code}&key=${String(n).padStart(32, '0')}&nick=${encodeURIComponent(o.nick || '선수' + n)}&kart=${o.kart || 'bunny'}&color=1${o.make ? '&new=1' : ''}`, { headers: { upgrade: 'websocket', origin: o.origin || O } });
+async function join(code, n, o) {
+  const r = await open(code, n, o); assert.equal(r.status, 101); const ws = r.webSocket, q = [], w = []; ws.accept();
+  ws.addEventListener('message', e => { const m = e.data === 'pong' ? { t: 'pong' } : JSON.parse(e.data); q.push(m); for (const f of [...w]) f(); });
+  // 조건에 맞는 메시지가 올 때까지 기다린다 (받은 순서대로 소비)
+  const until = f => new Promise((ok, no) => { const go = () => { const k = q.findIndex(f); if (k >= 0) { w.splice(w.indexOf(go), 1); clearTimeout(t); ok(q.splice(0, k + 1).at(-1)); } }, t = setTimeout(() => no(new Error('안 옴: ' + f + ' 받은 것: ' + JSON.stringify(q))), 4000); w.push(go); go(); });
+  return { ws, q, until, say: m => ws.send(JSON.stringify(m)), room: f => until(m => m.t === 'room' && f(m)) };
+}
+const me = (r, i) => r.pl.find(p => p.i === i);
+
+test('방 만들기, 번갈아 팀 배정, 잘못된 접속', async () => {
+  const a = await join('AAAA2', 1, { make: 1, nick: '방장' }), b = await join('AAAA2', 2, { origin: PAGES });
+  const r = await a.room(r => r.pl.length === 2); assert.equal(r.host, 0); assert.deepEqual(r.pl.map(p => p.team), [0, 1]); assert.equal(r.pl[0].nick, '방장'); assert.ok(!JSON.stringify(r).includes('0'.repeat(31)));
+  assert.equal((await (await join('ZZZZ2', 3)).until(m => m.t === 'bye')).why, 'none');
+  assert.equal((await (await join('AAAA2', 3, { make: 1 })).until(m => m.t === 'bye')).why, 'taken');
+  assert.equal((await open('AAAA2', 4, { origin: 'https://evil.test' })).status, 403); assert.equal((await open('aaa', 4)).status, 400);
+  b.ws.close(); a.ws.close();
+});
+test('모두 준비해야, 방장만 시작할 수 있다', async () => {
+  const a = await join('AAAA3', 1, { make: 1 }); a.say({ t: 'start' }); assert.equal((await a.until(m => m.t === 'no')).why, 'team');
+  const b = await join('AAAA3', 2); await b.until(m => m.t === 'room'); a.say({ t: 'start' }); assert.equal((await a.until(m => m.t === 'no')).why, 'ready');
+  b.say({ t: 'course', n: 1 }); b.say({ t: 'kick', i: 0 }); b.say({ t: 'start' }); b.say({ t: 'ready', on: true });
+  const r = await a.room(r => me(r, 1)?.ready); assert.equal(r.course, 3); assert.equal(r.phase, 'lobby'); assert.equal(r.pl.length, 2);
+  a.say({ t: 'course', n: 6 }); a.say({ t: 'start' }); const g = await b.until(m => m.t === 'go'); assert.equal(g.course, 6); assert.equal(g.pl.length, 2);
+});
+test('방장은 추방할 수 있고, 추방되면 다시 못 들어온다', async () => {
+  const a = await join('AAAA4', 1, { make: 1 }), b = await join('AAAA4', 2); await a.room(r => r.pl.length === 2); a.say({ t: 'kick', i: 1 });
+  assert.equal((await b.until(m => m.t === 'bye')).why, 'kick'); await a.room(r => r.pl.length === 1);
+  assert.equal((await (await join('AAAA4', 2)).until(m => m.t === 'bye')).why, 'kick');
+});
+test('위치를 나누고, 순위와 팀 점수와 크레딧을 준다', async () => {
+  const a = await join('AAAA5', 1, { make: 1 }), b = await join('AAAA5', 2), c = await join('AAAA5', 3, { kart: 'kangpu' });
+  await a.room(r => r.pl.length === 3); b.say({ t: 'ready', on: true }); c.say({ t: 'ready', on: true }); await a.room(r => r.pl.filter(p => p.ready).length === 2); a.say({ t: 'start' }); await c.until(m => m.t === 'go');
+  a.say({ t: 'p', d: [1, 50, 0, 40, 40, 0, 0, 0] }); a.say({ t: 'p', d: [1, 'x', 0, 40, 40, 0, 0, 0] }); a.say({ t: 'p', d: [2, 60, 0, 40, 40, 0, 0, 0] });
+  assert.deepEqual((await b.until(m => m.t === 'p')).d[1], 50); assert.equal((await b.until(m => m.t === 'p')).d[1], 60);
+  b.say({ t: 'fin', ms: 1000 }); const f = await a.until(m => m.t === 'fin'); assert.ok(f.ms > 100000, '터무니없는 시간은 서버 시간으로'); a.say({ t: 'fin', ms: f.ms + 50 });
+  // c는 안 들어온다 → 마감 뒤 자동으로 끝난다
+  const e = await c.until(m => m.t === 'end'); assert.deepEqual(e.rows.map(r => [r.i, r.pts, r.cr]), [[1, 10, 27], [0, 8, 10], [2, 0, 0]]); assert.equal(e.win, 1); assert.deepEqual(e.avg, [4, 10]);
+  assert.equal((await a.room(r => r.phase === 'lobby')).pl.some(p => p.ready), false);
+});
+test('상대가 달리다 나가도 완주하면 크레딧을 받는다', async () => {
+  const a = await join('AAAA6', 1, { make: 1 }), b = await join('AAAA6', 2); b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
+  b.say({ t: 'leave' }); await a.room(r => r.pl.length === 1); a.say({ t: 'fin', ms: 1 }); const e = await a.until(m => m.t === 'end'); assert.equal(e.win, 0); assert.equal(e.rows[0].cr, 25);
+});
+test('잠깐 끊기면 자리를 지키고, 오래 끊기면 방장을 넘긴다', async () => {
+  let a = await join('AAAA7', 1, { make: 1 }); const b = await join('AAAA7', 2); await b.until(m => m.t === 'room');
+  a.ws.close(); await b.room(r => me(r, 0)?.on === false); a = await join('AAAA7', 1); const r = await b.room(r => me(r, 0)?.on); assert.equal(r.host, 0); assert.equal(r.pl.length, 2);
+  a.ws.close(); const z = await b.room(r => r.pl.length === 1); assert.equal(z.host, 1);
+});
+test('GitHub Pages에서 온 랭킹 요청에 CORS 허가를 붙인다', async () => {
+  const q = o => mf.dispatchFetch(O + '/api/scores', { method: 'OPTIONS', headers: { origin: o } });
+  assert.equal((await q(PAGES)).headers.get('access-control-allow-origin'), PAGES); assert.equal((await q('https://evil.test')).headers.get('access-control-allow-origin'), null);
+});

@@ -23,10 +23,10 @@ jobs:
       - name: 브라우저에서 실제로 달려보기
         run: npm run smoke
 
-  # GitHub Pages: 가입이나 토큰 없이 바로 쓰는 정적 사이트. 랭킹 서버가 없어 기록은 기기에만 남는다.
+  # GitHub Pages: 게임 파일을 여는 사이트. Cloudflare가 연결돼 있으면 그쪽 서버로 랭킹과 팀전까지 쓰고, 없으면 혼자 달리기만 된다.
   pages:
-    needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, deploy]
+    if: always() && needs.test.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pages: write, id-token: write }
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v6
       - if: steps.on.outputs.url
         run: node scripts/build.mjs
-        env: { SITE_ORIGIN: "${{ steps.on.outputs.url }}", RACE_API: "off" }
+        env: { SITE_ORIGIN: "${{ steps.on.outputs.url }}", RACE_API: "${{ needs.deploy.outputs.api || 'off' }}" }
       - if: steps.on.outputs.url
         uses: actions/upload-pages-artifact@v4
         with: { path: dist }
@@ -57,6 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency: { group: production, cancel-in-progress: false }
+    outputs: { api: "${{ steps.verify.outputs.api }}" }
     environment:
       name: production
       url: ${{ steps.prepare.outputs.origin }}
@@ -99,7 +100,9 @@ jobs:
       - name: 인증서와 서비스 점검
         if: steps.gate.outputs.ready == 'true'
         id: verify
-        run: node scripts/verify.mjs "${{ steps.prepare.outputs.host }}" "${GITHUB_SHA::7}"
+        run: |
+          node scripts/verify.mjs "${{ steps.prepare.outputs.host }}" "${GITHUB_SHA::7}"
+          echo "api=${{ steps.prepare.outputs.origin }}/api" >> "$GITHUB_OUTPUT"
       - name: 점검 실패 시 직전 버전으로 되돌리기
         if: failure() && steps.release.outcome == 'success' && steps.verify.outcome == 'failure'
         run: npx wrangler rollback --config wrangler.deploy.json --message "verify failed for $GITHUB_SHA" --yes

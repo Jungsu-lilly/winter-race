@@ -17,6 +17,7 @@ async function check() {
   const health = await (await get('/api/health')).json();
   if (version && health.version !== version) throw new Error(`아직 이전 버전입니다: ${health.version}`);
   if (!Array.isArray((await (await get('/api/scores')).json()).rows)) throw new Error('랭킹 응답이 이상합니다');
+  if ((await fetch(`https://${host}/api/room`)).status !== 426) throw new Error('팀전 서버가 응답하지 않습니다');
   console.log(`정상: https://${host} | ${p}, 발급자 ${c.issuer.O || c.issuer.CN}, 만료까지 ${days}일 | 버전 ${health.version}`);
 }
 for (let i = 1; ; i++) try { await check(); break; } catch (e) { // 새 주소는 인증서와 DNS가 퍼지는 데 몇 분 걸릴 수 있다

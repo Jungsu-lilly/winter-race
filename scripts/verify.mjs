@@ -1,5 +1,7 @@
 // 배포된 사이트 점검: HTTPS 인증서, 보안 헤더, 게임 파일, 랭킹 API.  node scripts/verify.mjs <host> [version]
 import tls from 'node:tls';
+// 새 버전이 퍼지는 순간의 요청은 답이 안 올 수 있다. 오래 기다리지 말고 다시 시도한다
+const net = globalThis.fetch, fetch = (u, o = {}) => net(u, { ...o, signal: AbortSignal.timeout(10000) });
 const [host, version] = process.argv.slice(2);
 if (!host) { console.error('사용법: node scripts/verify.mjs <host> [version]'); process.exit(1); }
 const cert = () => new Promise((ok, no) => {
@@ -11,9 +13,10 @@ async function room() {
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   const site = process.env.PAGES_ORIGIN || `https://${host}`, code = [...crypto.getRandomValues(new Uint8Array(5))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   const join = (nick, make) => new Promise((ok, no) => {
+    const late = setTimeout(() => no(new Error('팀전 연결 시간 초과')), 10000);
     const ws = new WebSocket(`wss://${host}/api/room?code=${code}&key=${hex(16)}&nick=${nick}&kart=bunny&color=0${make}`, { headers: { origin: site } }), q = [], w = new Set();
     const until = f => new Promise((ok, no) => { const go = () => { const k = q.findIndex(f); if (k >= 0) { w.delete(go); clearTimeout(t); ok(q.splice(0, k + 1).at(-1)); } }, t = setTimeout(() => no(new Error('팀전 응답이 없습니다: ' + f)), 10000); w.add(go); go(); });
-    ws.onmessage = e => { q.push(JSON.parse(e.data)); for (const f of w) f(); }; ws.onerror = () => no(new Error('팀전 연결 실패')); ws.onopen = () => ok({ until, say: m => ws.send(JSON.stringify(m)) });
+    ws.onmessage = e => { q.push(JSON.parse(e.data)); for (const f of w) f(); }; ws.onerror = () => no(new Error('팀전 연결 실패')); ws.onopen = () => clearTimeout(late) || ok({ until, say: m => ws.send(JSON.stringify(m)) });
   });
   const a = await join('a', '&new=1'); await a.until(m => m.t === 'room'); const b = await join('b', ''); await a.until(m => m.t === 'room' && m.pl.length === 2);
   const lag = []; for (let i = 0; i < 5; i++) { const t = performance.now(); a.say({ t: 'c', a: i }); await a.until(m => m.t === 'c' && m.a === i); lag.push(performance.now() - t); }

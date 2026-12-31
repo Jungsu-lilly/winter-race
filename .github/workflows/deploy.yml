@@ -45,7 +45,7 @@ jobs:
         run: node scripts/build.mjs
         env: { SITE_ORIGIN: "${{ steps.on.outputs.url }}", RACE_API: "${{ needs.deploy.outputs.api || 'off' }}", CONTACT_URL: "${{ vars.CONTACT_URL }}" }
       - if: steps.on.outputs.url
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with: { path: dist }
       - if: steps.on.outputs.url
         id: pages

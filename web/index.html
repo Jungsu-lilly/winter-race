@@ -6,6 +6,8 @@
 <meta name="description" content="드리프트로 달리는 겨울 3D 레이싱. 열다섯 코스, 라이벌 일곱 대, 전체 랭킹.">
 <meta name="race-api" content="%API%">
 <meta name="race-share" content="%SHARE%">
+<meta name="race-home" content="%ORIGIN%/">
+<meta name="race-contact" content="%CONTACT%">
 <meta name="theme-color" content="#24124f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Snow Drift Club">
@@ -83,7 +85,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
     <p>드리프트를 길게 끌었다 놓으면 부스터가 터져요. 점프대, 갈림길, 끊어진 다리를 조심하세요.</p>
   </header>
   <div class="pick">
-    <div class="row"><button id="garageB"><i id="gC"></i><span><b id="gN"></b><small id="gT"></small></span></button><button class="alt tb" id="ptB">파츠</button><button class="alt tb" id="nwB">업데이트</button><div class="tools"><button class="icon" id="acB" aria-label="내 차고 저장과 이어하기"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.700 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/></svg></button><a id="kakao" class="alt" hidden>브라우저로 열기</a><button class="icon" id="share" aria-label="링크 공유"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7"/></svg></button><button class="icon fs" hidden aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icon snd" id="snd1" aria-label="소리 켜기 끄기"></button><button class="icon" id="langB" aria-label="언어" data-raw>EN</button></div></div>
+    <div class="row"><button id="garageB"><i id="gC"></i><span><b id="gN"></b><small id="gT"></small></span></button><button class="alt tb" id="ptB">파츠</button><button class="alt tb" id="nwB">업데이트</button><div class="tools"><button class="icon" id="acB" aria-label="내 차고 저장과 이어하기"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.700 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/></svg></button><a id="kakao" class="alt" hidden>브라우저로 열기</a><button class="icon" id="msB" aria-label="오늘의 미션과 친구 초대"><svg viewBox="0 0 24 24"><path d="M4.5 11h15v9h-15zM3 7.5h18V11H3zM12 7.5V20M12 7.5c-1.5-3.5-5.5-3.5-5-1 .3 1 2.5 1 5 1zM12 7.5c1.5-3.5 5.5-3.5 5-1-.3 1-2.5 1-5 1z"/></svg></button><button class="icon fs" hidden aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icon snd" id="snd1" aria-label="소리 켜기 끄기"></button><button class="icon" id="fqB" aria-label="자주 묻는 질문"><svg viewBox="0 0 24 24"><path d="M9.3 9.3a2.8 2.8 0 115.2 1.4c-.8 1.2-2.5 1.6-2.5 3.6M12 17.8v.2"/></svg></button><button class="icon" id="langB" aria-label="언어" data-raw>EN</button></div></div>
     <div id="courses" role="group" aria-label="코스"></div>
     <div class="row opts"><button class="alt" id="duo">친구와 팀전</button><button class="alt" id="rankB">랭킹</button><button class="alt" id="view1">가로 화면</button><button class="alt" id="gfx1">그래픽 자동</button></div>
     <button class="go" id="start" disabled>코스를 만드는 중</button>
@@ -102,7 +104,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #kB u{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}#kB i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3f8cff,var(--ice));transition:width .25s}
 #kL{font-weight:700;background:rgba(255,210,60,.2);color:#ffe27a;border-radius:11px;padding:10px 14px}#kL[hidden]{display:none}
 #kD{display:flex;justify-content:center;flex:1}#kD button{width:22px;height:44px;display:grid;place-items:center}#kD button::before{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75)}#kD .lk::before{background:none;box-shadow:inset 0 0 0 2px rgba(255,210,60,.9)}#kD button[aria-pressed=true]::before{background:var(--hot);transform:scale(1.35);box-shadow:none}
-#eU{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden]{display:none}
+#eU,#eM{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden],#eM[hidden]{display:none}#eM{background:#7ae06a}
 .rr small{font-size:13px;opacity:.75;flex:none}
 @container app (max-height:560px){#garage{background:linear-gradient(90deg,rgba(20,8,48,.1) 45%,rgba(20,8,48,.85) 62%)}#garage .pick{position:absolute;right:16px;bottom:12px;width:46%;gap:7px}#kB{gap:4px}#kN{font-size:44px}#garage .go{height:44px;font-size:21px}#kS{font-size:14px}#garage .pick>.row:first-child{padding-right:54px;gap:4px}#kD button{width:20px}}
 </style>
@@ -209,7 +211,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 <section id="end" class="layer"><div>
   <div><h2 id="eT"></h2><p id="eB"></p><button id="eG" hidden></button></div>
   <div id="stats"></div>
-  <button id="eU" hidden></button>
+  <button id="eU" hidden></button><button id="eM" hidden></button>
   <div class="rb"><p id="eR" aria-live="polite"></p><form id="nickF" class="nf" hidden><input id="nick" maxlength="12" placeholder="랭킹에 표시할 이름" autocomplete="off" aria-label="랭킹에 표시할 이름"><button>올리기</button></form></div>
   <button class="go" id="again">다시 달리기</button>
   <div class="two"><button class="alt" id="next">다음 코스</button><button class="alt" id="rankE">랭킹 보기</button></div><button class="alt" id="home">처음으로</button>
@@ -276,13 +278,13 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 #eG{margin-top:8px;min-height:38px;padding:6px 14px;border-radius:11px;background:rgba(255,255,255,.16);font-weight:700;font-size:15px;text-align:left;word-break:keep-all}#eG[hidden]{display:none}#eG.new{background:linear-gradient(90deg,#ffd23c,#ff9a3c);color:#1b0f3a;font-size:18px;animation:upp .6s}
 .rp{display:flex;justify-content:center;gap:4px;margin-top:6px}.rp button{height:34px;padding:0 16px;border-radius:9px;background:rgba(255,255,255,.12);font-weight:700;font-size:15px}.rp button[aria-pressed=true]{background:#2f6bff}
 #kPt{height:42px;background:#2f6bff}
-#parts,#news,#acct{z-index:5;text-shadow:none;font-size:16px}#parts.layer,#news.layer,#acct.layer{pointer-events:auto}#news,#acct{background:rgba(20,8,48,.975);align-items:stretch;justify-content:center}
+#parts,#news,#acct,#msn,#faq{z-index:5;text-shadow:none;font-size:16px}#parts.layer,#news.layer,#acct.layer,#msn.layer,#faq.layer{pointer-events:auto}#news,#acct,#msn,#faq{background:rgba(20,8,48,.975);align-items:stretch;justify-content:center}
 #parts{flex-direction:column;justify-content:flex-end;background:linear-gradient(rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 40%)}
 #ptW{display:grid;gap:10px;height:74%;grid-template-rows:auto auto minmax(0,1fr) auto}.hd{display:flex;align-items:center;gap:10px}.hd h2{font:400 32px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0}.hd span{font-size:14px;opacity:.85;flex:1}
 #ptS{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ptS button{padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.1);text-align:left;overflow:hidden;min-height:48px}#ptS small{display:block;font-size:12px;opacity:.75}#ptS b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ptS .f{background:#2f6bff}
 #ptL{overflow:auto;touch-action:pan-y;min-height:0}#ptL h3{font-size:14px;margin:8px 0 5px;opacity:.8}#ptL h3:first-child{margin-top:0}.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pg button{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.1)}.pg i{grid-row:1/3;width:14px;height:30px;border-radius:5px;background:var(--c);box-shadow:0 0 10px var(--c)}.pg b{font-size:15px}.pg small{font-size:13px;color:#ffe27a}.pg .lk{opacity:.62}.pg .lk i{filter:grayscale(.75) brightness(.6);box-shadow:none}.pg .lk small{color:inherit}.pg .eq{background:rgba(47,107,255,.5)}.pg [aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
 #ptD{display:flex;flex-direction:column;gap:9px;min-height:0;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.1)}#ptD p{margin:0;font-size:15px;word-break:keep-all;line-height:1.35}#pdN{font-size:18px}#pdU{color:#8dffc0}#pdD{color:#ffb0a0}#pdS{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:grid;gap:5px;align-content:start}#ptD .two{flex:none}#pdG{display:grid;gap:4px;font-size:14px;word-break:keep-all}#pdG b{font-size:14px}#ptD #pdG p{font-size:14px;opacity:.85}#pdG div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pdG span{padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.09);text-align:center;font-size:12px;line-height:1.25}#pdG span b{display:block;font-size:13px;white-space:nowrap}#pdG .ok{background:rgba(255,210,60,.2);color:#ffe27a}#pdN em{font:500 13px/1 "IBM Plex Sans KR",sans-serif;opacity:.75;margin-left:8px}#ptD .two button{height:44px;border-radius:11px;font-weight:700}#pdE{background:#2f6bff}#pdM{background:var(--hot)}#ptD button[hidden]{display:none}#ptD .two:has([hidden]){grid-template-columns:1fr}
-#news>div,#acct>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;min-height:0}#nwL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}
+#news>div,#acct>div,#msn>div,#faq>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;min-height:0}#nwL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}
 #nwL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px}#nwL summary{display:flex;align-items:center;gap:9px;min-height:52px;cursor:pointer;list-style:none}#nwL summary::-webkit-details-marker{display:none}#nwL summary b{flex:1;font-size:17px;word-break:keep-all}#nwL time{font-size:13px;opacity:.75;flex:none}.nt{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--hot)}
 .gm{margin:0 0 8px;font-size:14px;opacity:.9}.gm i{font:700 12px/1 "IBM Plex Sans KR",sans-serif;padding:3px 7px;margin-right:7px;border-radius:6px;background:#ffd23c;color:#1b0f3a}#nwL h4{margin:12px 0 4px;font-size:16px;color:#ffe27a}#nwL ul{margin:0 0 12px;padding-left:18px}#nwL li{margin:4px 0;line-height:1.5;word-break:keep-all;font-size:15px}
 #acct .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:9px}#acct p{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#acN{font-size:20px}#acC{font:700 24px/1.2 "IBM Plex Sans KR",sans-serif;letter-spacing:1px;user-select:text;-webkit-user-select:text}#acM{color:#ffe27a;font-weight:700;min-height:1.5em}#acct .two:has([hidden]){grid-template-columns:1fr}#acR[hidden]{display:none}#acct .alt{height:46px}#acct>div{overflow:auto}#acV{text-transform:uppercase}#acV::placeholder{text-transform:none}
@@ -305,6 +307,15 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
   <div class="bx"><b id="acN"></b><p id="acI"></p><p id="acS"></p><form id="acF" class="nf"><input id="acV" maxlength="20" placeholder="다른 기기의 코드" autocomplete="off" aria-label="이어하기 코드"><button id="acG">불러오기</button></form></div>
   <div class="bx"><p>이어하기 코드로 다른 기기에서 내 차고를 열어요. 이 코드를 아는 사람은 누구나 열 수 있으니 남에게 보여주지 마세요.</p><b id="acC"></b><div class="two"><button class="alt" id="acK"></button><button class="alt" id="acR">새 코드로 바꾸기</button></div></div>
   <p id="acM" aria-live="polite"></p>
+</div></section>
+<section id="msn" class="layer" role="dialog" aria-label="오늘의 미션"><div>
+  <div class="hd"><h2>오늘의 미션</h2><span id="msT"></span><button class="icon" id="msX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bx"><p id="msC"></p><div id="msL"></div></div>
+  <div class="bx"><b>친구 초대</b><p id="ivP"></p><p id="ivS"></p><button class="go" id="share">초대 링크 보내기</button></div>
+  <p id="msM" aria-live="polite"></p>
+</div></section>
+<section id="faq" class="layer" role="dialog" aria-label="자주 묻는 질문"><div>
+  <div class="hd"><h2>자주 묻는 질문</h2><span></span><button class="icon" id="fqX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="fqL"></div><a id="fqC" class="go" hidden target="_blank" rel="noopener">문의하기</a>
 </div></section>
 <section id="gate" class="layer" role="alertdialog" aria-labelledby="gH"><div>
   <h2 id="gH"></h2><p id="gA"></p><p id="gB"></p><p id="gM" aria-live="polite"></p>
@@ -359,6 +370,14 @@ body.rot #chL{touch-action:none}@container app (max-width:560px){#rmT{font-size:
 #tap span{font-size:22px;font-weight:700;margin-top:18px;text-shadow:0 1px 8px rgba(20,8,48,.8)}
 @keyframes tapP{50%{transform:scale(1.16)}}
 @container app (max-height:350px){#tap b{margin-bottom:12px}#tap svg{width:80px;height:80px}#tap span{margin-top:12px}}
+</style>
+<style>
+#msn>div,#faq>div{overflow:auto}#msn .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:10px}#msn p{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#msn .bx>b{font-size:19px}#msC{font-weight:700;color:#ffe27a}#msL{display:grid;gap:12px}
+.mi{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 10px}.mi b{font-size:16px;word-break:keep-all}.mi u{grid-column:1/3;height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}.mi u i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3f8cff,var(--ice))}.mi button{grid-row:1/3;grid-column:3;height:44px;min-width:78px;padding:0 12px;font-size:15px}.mi button:disabled{opacity:.55}.mi.got{opacity:.6}.mi.all b{color:#ffe27a}
+#msM{color:#ffe27a;font-weight:700;min-height:1.5em;margin:0;word-break:break-all}#msn .go{height:50px;font-size:20px}
+#fqL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}#fqL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px;touch-action:pan-y}#fqL summary{display:flex;align-items:center;min-height:52px;cursor:pointer;list-style:none;touch-action:pan-y}#fqL summary::-webkit-details-marker{display:none}#fqL summary b{flex:1;font-size:16px;word-break:keep-all}#fqL details p,#fqL .fn{margin:0 0 12px;line-height:1.55;word-break:keep-all;font-size:15px}#fqL .fn{opacity:.8;margin:6px 4px}#fqC{display:grid;place-items:center;height:50px;font-size:20px;text-decoration:none;color:inherit}#fqC[hidden]{display:none}
+#msB{position:relative}#msB.dot::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px #1b0f3a}#menu .tools{gap:6px}#menu .tools .icon{width:40px;height:40px}
+#ptL button.uq b{color:#ffd23c}#ptL button.uq{box-shadow:inset 0 0 0 2px rgba(255,210,60,.55)}#pdG .gz{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0}#pdG .gz i{display:block;height:100%;background:linear-gradient(90deg,#ffb400,#ffe27a)}
 </style>
 <button id="tap"><b>Snow Drift Club</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>화면을 눌러 시작하세요</span></button>
 </div>

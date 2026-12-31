@@ -59,6 +59,22 @@ try {
   await p.waitForFunction(() => /전체 랭킹 \d+위/.test(document.getElementById('eR').textContent), null, { timeout: 20000 });
   const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk2 > 39));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  // 오늘의 미션: 판을 끝낼 때 세고, 받기를 눌러야 크레딧이 들어온다
+  await p.click('#home'); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => { const m = game.dm(), cr = game.save.cr | 0, n = m.c.fin | 0; m.c.fin = 3; document.getElementById('msB').click(); const b = document.getElementById('ms-0'), ok = !b.disabled; b.click();
+    return [n >= 1, m.ids[0], ok, game.save.cr - cr, m.got[0], document.getElementById('ms-0').disabled, document.getElementById('ms-a').disabled]; }), [true, 'fin', true, 30, 1, true, true]);
+  // 유니크 파츠: 크레딧이 모자라면 못 사고, 모으면 사서 바로 끼운다
+  assert.deepEqual(await p.evaluate(() => { const s = game.save; document.getElementById('msX').click(); s.ce = (s.cs | 0) + 5999; s.cr = 5999; document.getElementById('ptB').click(); document.getElementById('slot-engine').click(); document.getElementById('part-core').click();
+    const no = document.getElementById('pdM').disabled; s.ce++; s.cr = 6000; document.getElementById('part-core').click(); document.getElementById('pdM').click();
+    const r = [no, s.pt.core, s.eq.engine, s.cr, game.eqStr()[0], document.getElementById('pdM').hidden]; document.getElementById('ptX').click(); document.getElementById('kC').click(); return r; }), [true, 3, 'core', 0, 'g', true]);
+  // 친구 초대: 초대 링크로 처음 온 기기가 한 판을 끝내면 그 친구는 100, 초대한 사람은 150을 받는다
+  const invite = await p.evaluate(() => game.invUrl()); assert.match(invite, /\?r=[0-9a-f]{16}$/);
+  { const c3 = await b.newContext(), f = await c3.newPage(); f.on('pageerror', e => errs.push('invite ' + e)); await f.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
+    await f.goto(invite); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
+    assert.deepEqual(await f.evaluate(() => [game.save.rf, location.search]), [await p.evaluate(() => game.save.pid), '']);
+    await f.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
+    await f.waitForFunction(() => game.save.rfd === 1, null, { timeout: 30000 }); assert.equal(await f.evaluate(() => game.save.cr), 100); await c3.close(); }
+  { const was = await p.evaluate(() => game.save.cr); await p.evaluate(() => game.invPoll(true)); await p.waitForFunction(w => game.save.cr === w + 150, was, { timeout: 10000 }); }
   // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
   const c = await b.newContext({ viewport: { width: 360, height: 749 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
   await m.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));

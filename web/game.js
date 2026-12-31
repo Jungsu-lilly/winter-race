@@ -1547,8 +1547,13 @@ const PTS=[
  {i:12,id:'spring',map:'carnivalx',slot:'wing',name:'캥푸 스프링',c:[2.4,.3,.3],goal:['fall',[4,2,0],'탈출할 때까지 추락',-1],up:{fs:.6},dn:{m:-.15},say:['추락해도 훨씬 빨리 돌아와요','가벼워져서 몸싸움에 약해요']},
  {i:13,id:'tail',map:'whalex',slot:'wing',name:'고래 꼬리',c:[.4,.9,2.2],goal:['left',[.1,1.5,3.5],'남기고 탈출한 시간','초'],up:{drain:-.32},dn:{dl:-.05},say:['니트로가 오래 가요','드리프트가 조금 덜 꺾여요']},
  {i:14,id:'cat',map:'giant2',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3},dn:{v:-.008},say:['장애물을 막아 주는 보호막이 생겨요 (단계만큼)','최고 속도가 조금 내려가요']},
- {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']}];
-const PTV=PTS.filter(p=>COURSES.some(c=>c.id===p.map));
+ {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']},
+ // 유니크 파츠: 맵 도전 대신 크레딧(buy)으로만 얻는다. 처음부터 ★★★이고 단점이 없다
+ {i:16,id:'core',slot:'engine',buy:6000,name:'오로라 코어',c:[2.5,2.1,.5],up:{v:.035,acc:.2},dn:{},say:['최고 속도와 가속이 함께 올라가요','단점이 없어요']},
+ {i:17,id:'diamond',slot:'tire',buy:6000,name:'다이아 스파이크',c:[2.5,2.3,1.2],up:{dq:.3,scrub:-.45,wet:.7},dn:{},say:['드리프트 부스터가 빨리 모이고 급커브와 웅덩이에서도 속도를 지켜요','단점이 없어요']},
+ {i:18,id:'meteor',slot:'nitro',buy:8000,name:'혜성 분사구',c:[2.6,1.7,.3],up:{vn:.05,fill:.3},dn:{},say:['니트로가 빨리 차고 니트로 최고 속도도 올라가요','단점이 없어요']},
+ {i:19,id:'crown',slot:'wing',buy:12000,name:'눈의 여왕 왕관',c:[2.6,2.2,.6],up:{fs:.6,af:.8,sh:2},dn:{},say:['추락해도 금방 돌아오고, 공중에서 잘 꺾이고, 보호막 2개가 생겨요','단점이 없어요']}];
+const PTV=PTS.filter(p=>p.buy||COURSES.some(c=>c.id===p.map));
 const LV=[0,.5,.75,1],P36='0123456789abcdefghijklmnopqrstuvwxyz',ptOf=i=>PTS.find(p=>p.i===i),ptId=id=>PTS.find(p=>p.id===id),ptLv=p=>p?save.pt[p.id]|0:0;
 const eqNow=()=>SLOT.map(([s])=>{const p=ptId(save.eq[s]);return p&&p.slot===s&&ptLv(p)?p:null}),eqStr=()=>eqNow().map(p=>p?P36[p.i]:'0').join('');
 const eqOf=s=>[...String(s||'0000')].slice(0,4).map((c,i)=>{const p=ptOf(P36.indexOf(c));return p&&p.slot===SLOT[i][0]?p:null});
@@ -1563,6 +1568,7 @@ const WING={
  park:(y,c)=>[{g:new T.CylinderGeometry(.035,.035,.62,8),p:[0,y+.3,.3],c:'#e8e8f0'},...[0,1,2,3].map(i=>({g:new T.CircleGeometry(.36,3),p:[Math.cos(i*1.571)*.3,y+.68+Math.sin(i*1.571)*.3,.38],r:[0,0,i*1.571+.5],c:['#ff5a6a','#ffd23c','#4ad0ff','#7ae06a'][i],sp:1,g_:1})),{g:new T.SphereGeometry(.09,10,8),p:[0,y+.68,.42],c:'#ffffff'}],
  spring:(y,c)=>[...Array.from({length:5},(_,i)=>({g:new T.TorusGeometry(.24,.045,6,18),p:[0,y+.08+i*.12,.15],r:[1.571+.14,0,0],c:i%2?'#dfe3ec':dim(c)})),{g:new T.SphereGeometry(.2,14,10),p:[0,y+.78,.15],s:[1.5,.85,1.1],c:'#e02a34'}],
  tail:(y,c)=>[{g:new T.CylinderGeometry(.1,.2,.6,10),p:[0,y*.72+.35,1.55],r:[.5,0,0],c:'#22417a'},...pairs(s=>[{g:new T.SphereGeometry(1,12,8),p:[s*.42,y*.72+.72,1.8],s:[.56,.075,.27],r:[.3,s*-.5,s*.22],c:'#2f62b4'}])],
+ crown:(y,c)=>[{g:new T.TorusGeometry(.3,.05,8,24),p:[0,y+.1,.15],r:[1.571,0,0],c:dim(c)},...[0,1,2,3,4].map(i=>({g:new T.ConeGeometry(.07,.3,5),p:[Math.cos(i*1.257)*.3,y+.27,.15+Math.sin(i*1.257)*.3],c:dim(c),g_:1})),{g:new T.SphereGeometry(.07,10,8),p:[0,y+.33,-.15],c:'#8fe6ff',g_:1}],
  cat:(y,c)=>pairs(s=>[{g:new T.ConeGeometry(.23,.42,4),p:[s*.36,y+.17,.05],r:[0,.785,s*-.16],c:'#3a3440'},{g:new T.ConeGeometry(.14,.28,4),p:[s*.36,y+.15,-.05],r:[0,.785,s*-.16],c:'#ff9ab8',g_:1}])};
 const pairs=f=>[f(1),f(-1)].flat();
 function dress(car,e){const u=car.userData;if(u.pv){car.remove(u.pv);u.pv.traverse(o=>o.geometry&&o.geometry.dispose())}u.pv=null;if(!e||!e.some(Boolean))return car;
@@ -1577,7 +1583,7 @@ const pinM=noBlur(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
 let run={};const run0=()=>({wall:0,fall:0,haz:0,ring:0,ultra:0,dr:0,air:0,near:0,cb:0,per:0,bug:0,sh:Math.round((me.k.p_sh||0)),bt:9});
 const goalOf=c=>PTS.find(p=>p.map===c.id);
 const gVal=p=>{const m=p.goal[0];return m==='slip'?run.wall+run.fall:m==='time'?raceT:m==='left'?left():m==='turbos'?me.turbos:m==='near'?me.near:run[m]||0};
-const gNeg=p=>p.goal[3]===-1,gU=p=>p.goal.find((x,i)=>i>2&&typeof x==='string')||(p.goal[0]==='cb'?'번':'번'),gLv=(p,v)=>{let n=0;p.goal[1].forEach((x,i)=>{if(gNeg(p)?v<=x:v>=x)n=i+1});return n};
+const gNeg=p=>!!p.goal&&p.goal[3]===-1,gU=p=>p.goal.find((x,i)=>i>2&&typeof x==='string')||(p.goal[0]==='cb'?'번':'번'),gLv=(p,v)=>{let n=0;p.goal[1].forEach((x,i)=>{if(gNeg(p)?v<=x:v>=x)n=i+1});return n};
 const gNum=(p,v)=>['time','left','dr','air'].includes(p.goal[0])?+v.toFixed(1):v|0,gNeed=(p,l)=>`${p.goal[2]} ${p.goal[1][l-1]}${gU(p)} ${gNeg(p)?p.goal[1][l-1]?'이하':'으로 완주':'이상'}`.replace('0번 으로','0번으로');
 // 달리는 동안 왼쪽에 다음 단계까지 얼마나 남았는지 보인다
 function goalHud(){const p=!net.live&&mode==='race'&&goalOf(course);if(!p){put('goal','');return}const v=gVal(p),own=ptLv(p),n=gLv(p,v);let t;
@@ -1782,7 +1788,7 @@ function failed(){const id=course.id,p=pct(),b=save.exp[id]|0;caught=0;if(p>b)sa
 function finish(rk){document.body.classList.remove('dead');$('again').textContent='다시 달리기';const c=course,id=c.id,bk=id+(me.k.pt?'~p':''),rec=+raceT.toFixed(2),b=save.best[bk],kg=me.k.id==='kangpu',nb=!kg&&(!b||rec<b);if(nb){save.best[bk]=rec;save.by[bk]=me.k.id}const was=KARTS.map(open),wasC=COURSES.map(exOpen);if(rk===1)save.win[id]=1;const fresh=KARTS.filter((k,i)=>!was[i]&&open(k));store();const nc=COURSES.filter((k,i)=>!wasC[i]&&exOpen(k)),nu=[fresh.length?'새 차 잠금 해제: '+fresh.map(k=>k.name).join(', '):'',nc.length?'새 코스가 열렸어요: '+nc.map(full).join(', '):''].filter(Boolean);$('eU').hidden=!nu.length;$('eU').textContent=nu.join(' / ');if(fresh.length)garagePick=KARTS.indexOf(fresh[0]);me.tx=me.x;goto('end');goalEnd();$('msg').style.opacity=0;$('turn').style.opacity=0;
   if(exs)save.exp[id]=100;store();$('eT').textContent=exs?'탈출 성공!':rk===1?'우승!':rk+'위 완주';$('eB').textContent=(exs?(save.ext[id]|0)+'번 만에 살아서 나왔어요. ':'')+(kg?'캥푸 기록은 반칙이라 최고 기록과 랭킹에 넣지 않아요.':(nb?(b?'최고 기록을 '+(b-rec).toFixed(2)+'초 줄였어요.':'이 코스의 첫 기록이에요.'):'최고 기록까지 '+(rec-b).toFixed(2)+'초 남았어요.'));
   $('stats').innerHTML=[[fmt(rec),'기록'],[Math.round(me.best*3.6),'최고 km/h'],exs?[left().toFixed(1)+'초','남긴 시간']:[me.turbos,'드리프트 부스터']].map(x=>`<div><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  $('next').textContent='다음: '+full(COURSES[nextC()]);if(S.ac)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35),i*120));board.finished(bk,rec)}
+  $('next').textContent='다음: '+full(COURSES[nextC()]);if(S.ac)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35),i*120));board.finished(bk,rec);runDone({fin:1,turbo:me.turbos|0,near:me.near|0,win:rk===1?1:0,hard:c.star>=3?1:0})}
 
 /* ---------- 화면 ---------- */
 const cp=new V3,ct=new V3,lk=new V3;const upV=new V3(0,1,0);let canV=0,hopV=0,lpK=0,camI=true,camX=0,camY=0,camH=0,fov=66,azL=0,orb=0,nitV=0;
@@ -1961,7 +1967,7 @@ const net=(()=>{
     else if(m.t==='go'){if(N.live&&N.at===m.at)return;go(m)}
     else if(m.t==='p')take(m.i,m.d)
     else if(m.t==='fin'){end=m.end;fins.push(m);const q=grid.find(p=>p.i===m.i);if(q&&m.i!==me_&&mode==='race')say((fins.length===1?q.nick+' 1등 통과!':q.nick+' '+fins.length+'등 통과'));draw()}
-    else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}
+    else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}if(x&&x.ms!=null)runDone({fin:1,team:1,turbo:me.turbos|0,near:me.near|0});
       if(mode==='race'){$('msg').style.opacity=0;$('turn').style.opacity=0;me.tx=me.x}pausedF=false;view='result';goto('room');garBtn();if(x&&S.ac)(m.win===x.team?[523,659,784,1047]:[440,392,330]).forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130));draw()}}
   // 상대 차로 바꿔 끼우기 (null이면 인공지능 라이벌로 되돌린다)
   function cars(pl){N.by={};if(!pl&&!hist)return;hist=pl;const L=pl?pl.filter(p=>p.i!==me_):[];
@@ -2054,21 +2060,29 @@ const isNew=()=>PTS.some(p=>ptLv(p)&&!(save.gp['_'+p.id]>=ptLv(p)));
 function ptDraw(){const eq=eqNow(),L=$('ptL');if(!ptSel)ptSel=eq.find(Boolean)||PTV.find(ptLv)||PTV[0];
   $('ptS').innerHTML=SLOT.map(([s,n],i)=>`<button id="slot-${s}" class="${ptSel.slot===s?'f':''}" aria-pressed="${ptSel.slot===s}"><small>${n}</small><b>${eq[i]?eq[i].name:'비어 있음'}</b></button>`).join('');
   SLOT.forEach(([s],i)=>$('slot-'+s).onclick=()=>{ptSel=eq[i]||PTV.find(p=>p.slot===s&&ptLv(p))||PTV.find(p=>p.slot===s);L.scrollTop=$('pdS').scrollTop=0;ptDraw()});
-  const y=L.scrollTop;L.innerHTML=SLOT.filter(([s])=>s===ptSel.slot).map(([s])=>`<div class="pg">`+PTV.filter(p=>p.slot===s).map(p=>`<button id="part-${p.id}" class="${ptLv(p)?'':'lk'}${eq.includes(p)?' eq':''}" aria-pressed="${p===ptSel}"><i style="--c:rgb(${p.c.map(v=>Math.min(255,v*105|0)).join(',')})"></i><b>${p.name}</b><small>${ptLv(p)?'★'.repeat(ptLv(p))+'☆'.repeat(3-ptLv(p)):'미획득'}</small></button>`).join('')+'</div>').join('');L.scrollTop=y;
+  const y=L.scrollTop;L.innerHTML=SLOT.filter(([s])=>s===ptSel.slot).map(([s])=>`<div class="pg">`+PTV.filter(p=>p.slot===s).map(p=>`<button id="part-${p.id}" class="${ptLv(p)?'':'lk'}${eq.includes(p)?' eq':''}${p.buy?' uq':''}" aria-pressed="${p===ptSel}"><i style="--c:rgb(${p.c.map(v=>Math.min(255,v*105|0)).join(',')})"></i><b>${p.name}</b><small>${ptLv(p)?'★'.repeat(ptLv(p))+'☆'.repeat(3-ptLv(p)):p.buy?p.buy.toLocaleString()+' 크레딧':'미획득'}</small></button>`).join('')+'</div>').join('');L.scrollTop=y;
   PTS.forEach(p=>{const b=$('part-'+p.id);if(b)b.onclick=()=>{ptSel=p;ptDraw()}});
   const p=ptSel,l=ptLv(p),g=save.gp[p.id];if(l)save.gp['_'+p.id]=l;$('pdN').innerHTML=p.name+(g!==undefined?`<em>최고 ${gNum(p,g)}${gU(p)}</em>`:'');$('pdU').textContent='+ '+p.say[0];$('pdD').textContent='− '+p.say[1];
+  if(p.buy){const c=save.cr|0;$('pdG').innerHTML=`<p><b>유니크 파츠</b> 크레딧으로만 얻어요. 처음부터 ★★★이고 단점이 없어요.</p><div class="gz"><i style="width:${l?100:cl(c/p.buy*100,0,100)}%"></i></div><p class="num">${l?'':'크레딧 '+c.toLocaleString()+' / '+p.buy.toLocaleString()}</p>`;
+    $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').hidden=!!l;$('pdM').disabled=!l&&c<p.buy;$('pdM').textContent=c<p.buy?'크레딧이 모자라요':'크레딧 '+p.buy.toLocaleString()+'으로 열기'}
+  else{$('pdM').disabled=false;
   $('pdG').innerHTML=`<p><b>${mapName(p)}</b> 혼자 완주: ${p.goal[2]}</p><div>`+[1,2,3].map(n=>`<span class="${l>=n?'ok':''}">${'★'.repeat(n)}<b>${p.goal[1][n-1]}${gU(p)}${gNeg(p)?p.goal[1][n-1]?' 이하':'':' 이상'}</b></span>`).join('')+'</div>';
-  $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').textContent=l>=3?'이 맵으로 가기':'도전하러 가기';$('pdM').hidden=mode==='room'||garR;
+  $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').textContent=l>=3?'이 맵으로 가기':'도전하러 가기';$('pdM').hidden=mode==='room'||garR}
   $('ptT').textContent=`${PTV.filter(ptLv).length}/${PTV.length} 모음, 별 ${PTV.reduce((a,p)=>a+ptLv(p),0)}/${PTV.length*3}`}
 function ptOpen(){if(!garage)garOpen(-1);$('garage').classList.remove('on');$('parts').classList.add('on');ptSel=null;ptDraw()}
 function ptClose(){store();$('parts').classList.remove('on');$('garage').classList.add('on');garBtn()}
 $('ptB').onclick=$('kPt').onclick=ptOpen;$('ptX').onclick=ptClose;$('eG').onclick=ptOpen;
 $('pdE').onclick=()=>{const p=ptSel;save.eq[p.slot]=save.eq[p.slot]===p.id?'':p.id;store();dress(me.car,eqNow());buzz(14);if(on()){tone('square',220,520,.09,.12);hit(S.ac.currentTime,.06,.5,2400,'highpass',S.m)}ptDraw()};
-$('pdM').onclick=()=>{const i=COURSES.findIndex(c=>c.id===ptSel.map);ptClose();garClose(0);if(i!==save.course)pick(i);if(!exOpen(COURSES[i]))gateOpen(COURSES[i])};
+$('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)return;save.cs=(save.cs|0)+p.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.pt[p.id]=3;save.eq[p.slot]=p.id;store();dress(me.car,eqNow());buzz(30);[784,988,1175,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110));ptDraw();return}const i=COURSES.findIndex(c=>c.id===ptSel.map);ptClose();garClose(0);if(i!==save.course)pick(i);if(!exOpen(COURSES[i]))gateOpen(COURSES[i])};
 
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'1231d',d:'2026.12.31',t:'오늘의 미션, 친구 초대, 유니크 파츠',p:[
+  ['오늘의 미션',['메뉴의 선물 버튼에 매일 미션 세 개가 생겨요. 깨고 받기를 누르면 크레딧을 받아요.','세 개를 모두 받으면 연속 기록이 늘고, 보너스가 7일째까지 커져요.']],
+  ['친구 초대',['선물 버튼 안의 초대 링크로 친구가 처음 들어와 한 판을 끝내면 나는 +150, 친구는 +100 크레딧을 받아요. 하루 5명까지예요.']],
+  ['유니크 파츠',['크레딧을 많이 모아야 얻는 유니크 파츠 네 개가 생겼어요. 처음부터 ★★★이고 단점이 없어요.','가장 비싼 눈의 여왕 왕관은 크레딧 12,000이에요.']],
+  ['자주 묻는 질문',['메뉴의 물음표 버튼에서 저장, 크레딧, 파츠, 팀전에 대한 답을 볼 수 있어요.']]]},
  {id:'1231c',d:'2026.12.31',t:'지름길이 생겼어요',p:[
   ['지름길',['거인의 방과 고장 난 게임 세상에 지름길이 두 개씩 생겼어요. 좁고 위험한 대신 훨씬 빨라요.','라이벌도 가끔 지름길로 가요. 방심하지 마세요.','표지판이 없는 지름길도 하나 있어요. 수상한 벽을 잘 보세요.']],
   ['고장 난 게임 세상 새 단장',['정신없던 배경과 장애물을 확 줄였어요. 이제 구간마다 볼거리가 하나씩이에요.','▶▶ 레인을 밟으면 빨라지고 ◀◀ 레인을 밟으면 느려져요.']],
@@ -2097,7 +2111,7 @@ $('nwB').onclick=()=>{newsDraw();$('news').classList.add('on');$('nwL').scrollTo
 /* ---------- 내 차고 저장: 가입 없이 만들어지는 계정과 이어하기 코드 ---------- */
 const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',te=new TextEncoder,H=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),UH=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
   let state=ok?'load':'off',last='',tm=0,at=0,busy=false,msg='';
-  const F=['best','by','win','mis','turbo','kp','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw'];
+  const F=['best','by','win','mis','turbo','kp','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
   const data=()=>{const o={};for(const f of F)if(save[f]!==undefined)o[f]=save[f];return o};
   const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw{status:r.status};return r.json()};
   // 두 기기의 기록을 합친다: 좋은 쪽만 남기므로 어느 쪽도 잃지 않는다
@@ -2105,7 +2119,7 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
     for(const [c,t] of Object.entries(O('best')))if(typeof t==='number'&&t>0&&!(save.best[c]<=t)){save.best[c]=t;save.by[c]=O('by')[c]||'rudolph'}
     for(const f of['win','mis','ex'])Object.assign(save[f],O(f));for(const f of['exp','ext','pt'])for(const [k,v] of Object.entries(O(f)))if(typeof v==='number')save[f][k]=Math.max(save[f][k]|0,v|0);
     for(const p of PTS){save.pt[p.id]=Math.min(3,save.pt[p.id]|0);const v=O('gp')[p.id],m=save.gp[p.id];if(typeof v==='number'&&(m===undefined||(gNeg(p)?v<m:v>m)))save.gp[p.id]=v}
-    save.turbo=Math.max(save.turbo|0,d.turbo|0);if(d.kp)save.kp=1;save.ce=Math.max(save.ce|0,d.ce|0);save.cs=Math.max(save.cs|0,d.cs|0);save.cr=Math.max(0,save.ce-save.cs);
+    save.turbo=Math.max(save.turbo|0,d.turbo|0);if(d.kp)save.kp=1;if(!save.ci||typeof save.ci!=='object')save.ci={};for(const [k,v] of Object.entries(O('ci')))if(typeof v==='number')save.ci[k]=Math.max(save.ci[k]|0,v|0);if(d.rfd)save.rfd=1;if(!save.rf&&typeof d.rf==='string'&&/^p-[0-9a-f]{16}$/.test(d.rf))save.rf=d.rf;save.ce=Math.max(save.ce|0,d.ce|0);save.cs=Math.max(save.cs|0,d.cs|0);save.cr=Math.max(0,save.ce-save.cs);
     for(const [s] of SLOT)if(adopt||!save.eq[s])if(ptId(O('eq')[s]))save.eq[s]=O('eq')[s];
     if(adopt||!save.nick)if(typeof d.nick==='string'&&d.nick)save.nick=d.nick.slice(0,12);if(adopt){if(KARTS.some(k=>k.id===d.kart))save.kart=d.kart;if(PAINT[d.color])save.color=d.color}}
   const show=()=>{if(mode!=='menu'||garage)return;setKart(Math.max(0,KARTS.findIndex(k=>k.id===save.kart&&open(k))));me.car.userData.p.color.set(PAINT[save.color][1]);dress(me.car,eqNow());menu();board.sync()};
@@ -2130,12 +2144,87 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   $('acV').addEventListener('focus',()=>{typing=true;size()});$('acV').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
   onStore=()=>soon();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
-  return{start(){if(!ok)return;pull().catch(()=>{state='off';draw()})},push,pull,makeCode,useCode,get state(){return state}}})();
-const toMenu=()=>{if(net.live){net.leave();return}pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto('menu');menu()};
+  return{start(){if(!ok)return;pull().then(()=>invPoll(true)).catch(()=>{state='off';draw()})},push,pull,makeCode,useCode,get state(){return state}}})();
+/* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
+// 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.
+// 세 개를 다 받으면 연속 기록이 하루씩 늘고, 보너스는 MS_ALL + MS_DAY × 연속 일수(최대 7일)다.
+const MS=[
+ {id:'fin',n:3,t:'아무 코스나 3번 완주'},
+ {id:'turbo',n:25,t:'드리프트 부스터 25번'},
+ {id:'near',n:15,t:'아슬아슬 추월 15번'},
+ {id:'win',n:1,t:'혼자 달려서 1등 하기'},
+ {id:'hard',n:1,t:'별 3개 이상 코스 완주'},
+ {id:'team',n:1,t:'팀전 한 판 완주'}];
+// 초대 보상: 친구가 내 링크로 처음 와서 한 판을 끝내면 나는 INV_GET, 친구는 INV_NEW. 하루 인원 한도는 서버(INVITE_DAY)가 정한다
+const MS_CR=30,MS_ALL=40,MS_DAY=10,INV_GET=150,INV_NEW=100;
+const dayStr=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const gain=n=>{save.ce=(save.ce|0)+n;save.cr=Math.max(0,save.ce-(save.cs|0))};
+function dm(){const d=dayStr();if(!save.dm||save.dm.d!==d){let h=7;for(const ch of d)h=Math.imul(h,31)+ch.charCodeAt(0)>>>0;
+  const rest=MS.slice(1).map((m,i)=>[Math.imul(h^(i+1),2654435761)>>>0,m.id]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);save.dm={d,ids:['fin',...rest],c:{},got:[0,0,0],all:0,seen:0}}return save.dm}
+const msOk=(m,i)=>{const q=MS.find(x=>x.id===m.ids[i]);return q&&(m.c[q.id]|0)>=q.n};
+const streak=()=>{const k=save.dk||{};return k.d===dayStr()||k.d===dayStr(Date.now()-864e5)?k.n|0:0};
+const allBonus=()=>{const m=dm(),k=save.dk||{},n=m.all?streak():k.d===dayStr(Date.now()-864e5)?(k.n|0)+1:1;return MS_ALL+MS_DAY*Math.min(n,7)};
+const msWait=()=>{const m=dm();return m.ids.some((x,i)=>msOk(m,i)&&!m.got[i])||m.got.every(Boolean)&&!m.all};
+const msDot=()=>{const b=$('msB');if(b)b.classList.toggle('dot',!dm().seen||msWait()||(save.ig|0)>0)};
+// 한 판이 끝날 때 센다. 새로 받을 수 있게 된 미션이 있으면 true
+function dmAdd(o){const m=dm(),was=m.ids.map((x,i)=>msOk(m,i));for(const k in o)if(o[k])m.c[k]=(m.c[k]|0)+o[k];store();msDot();return m.ids.some((x,i)=>!was[i]&&msOk(m,i))}
+function msGet(i){const m=dm();if(i==='a'){if(m.all||!m.got.every(Boolean))return;const b=allBonus(),k=save.dk||{};save.dk={d:m.d,n:k.d===dayStr(Date.now()-864e5)?(k.n|0)+1:k.d===m.d?k.n|0:1};m.all=1;gain(b);inv.msg='+'+b+' 크레딧'}
+  else{if(m.got[i]||!msOk(m,i))return;m.got[i]=1;gain(MS_CR);inv.msg='+'+MS_CR+' 크레딧'}store();buzz(20);[988,1319].forEach((f,j)=>setTimeout(()=>beep(f,.25),j*90));msDot();msDraw()}
+
+// 친구 초대 링크: 내 아이디의 뒤 16자리를 ?r=로 붙인다. itch.io처럼 iframe 안이면 주소 뒤에 붙인 값이 게임에 닿지 않아서 게임 사이트(race-home)로 보낸다
+const HOME=((document.querySelector('meta[name=race-home]')||{}).content||'').replace(/^%.*%$/,'');
+const CONTACT=((document.querySelector('meta[name=race-contact]')||{}).content||'').replace(/^%.*%$/,'');
+const invOn=()=>!!board.api&&board.api!=='off'&&/^p-[0-9a-f]{16}$/.test(save.pid);
+const invUrl=()=>{const base=SHARE?(/^https:\/\//.test(HOME)?HOME:SHARE):location.href.split(/[?#]/)[0];return invOn()&&(!SHARE||/^https:\/\//.test(HOME))?base+'?r='+save.pid.slice(2):base};
+const inv={n:null,today:0,max:5,msg:'',at:0};
+const invPost=async(p,b)=>{const r=await fetch(board.api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return{status:r.status,j:r.ok?await r.json():null}};
+// 내가 초대한 친구 수를 받아 새로 생긴 만큼 크레딧을 더한다. 다른 기기와는 ci(받은 인원)를 큰 쪽으로 맞추므로 두 번 받지 않는다
+async function invPoll(force){if(!invOn()||acct.state!=='on'||!force&&Date.now()-inv.at<60000)return;inv.at=Date.now();
+  try{const {j}=await invPost('invites',{id:save.pid,key:save.key});if(!j)return;Object.assign(inv,{n:j.n,today:j.today,max:j.max});if(!save.ci||typeof save.ci!=='object')save.ci={};const d=j.n-(save.ci[save.pid]|0);if(d>0){save.ci[save.pid]=j.n;gain(d*INV_GET);if($('msn').classList.contains('on'))inv.msg=invMsg(d);else save.ig=(save.ig|0)+d;store()}msDot();msDraw()}catch(e){}}
+const invMsg=d=>'+'+(d*INV_GET).toLocaleString()+' 크레딧: 초대한 친구가 첫 판을 끝냈어요!';
+// 초대받아 온 사람: 첫 판을 끝내고 차고가 서버에 저장된 뒤에 알린다
+async function invClaim(){if(!save.rf||save.rfd||!invOn()||acct.state!=='on')return;
+  for(let k=0;k<2;k++){try{await acct.push();const {status}=await invPost('invite',{id:save.pid,key:save.key,by:save.rf});
+    if(status===200){save.rfd=1;gain(INV_NEW);store();const e=$('eM');if(e&&mode==='end'){e.hidden=false;e.textContent='초대 보너스 +100 크레딧을 받았어요!'}return}
+    if(status!==422){if(status>=400&&status<500&&status!==429){save.rfd=1;store()}return}}catch(e){return}await new Promise(r=>setTimeout(r,5000))}}
+// 혼자 달리기 완주(finish)와 팀전 완주(net)에서 부른다
+function runDone(o){const fresh=dmAdd(o);invClaim();const e=$('eM');if(e&&!o.team){e.hidden=!fresh;if(fresh)e.textContent='미션 완료! 눌러서 크레딧을 받으세요'}}
+async function invShare(){const b=$('share'),d={title:'Snow Drift Club',text:T_('Snow Drift Club에서 한 판 붙자!'),url:invUrl()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);b.classList.add('done');inv.msg='초대 링크를 복사했어요. 친구에게 보내 주세요.';msDraw();setTimeout(()=>b.classList.remove('done'),1500)}}catch(e){if(e&&e.name!=='AbortError'){inv.msg=d.url;msDraw()}}}
+function msDraw(){if(!$('msn').classList.contains('on'))return;const m=dm(),done=m.got.filter(Boolean).length,n=streak();
+  $('msT').textContent=n?'연속 '+n+'일째':'';
+  $('msL').innerHTML=m.ids.map((id,i)=>{const q=MS.find(x=>x.id===id),v=Math.min(q.n,m.c[id]|0),ok=v>=q.n;return `<div class="mi${m.got[i]?' got':''}"><b>${q.t}</b><span class="num">${v}/${q.n}</span><u><i style="width:${v/q.n*100}%"></i></u><button class="alt" id="ms-${i}"${ok&&!m.got[i]?'':' disabled'}>${m.got[i]?'받음':ok?'받기':'+'+MS_CR}</button></div>`}).join('')
+    +`<div class="mi all${m.all?' got':''}"><b>세 개 모두 받기</b><span class="num">${done}/3</span><u><i style="width:${done/3*100}%"></i></u><button class="alt" id="ms-a"${done===3&&!m.all?'':' disabled'}>${m.all?'받음':done===3?'받기':'+'+allBonus()}</button></div><p>세 개를 모두 받으면 연속 기록이 하루씩 늘고, 보너스도 7일째까지 커져요. 미션은 매일 자정에 바뀌어요.</p>`;
+  for(const i of[0,1,2,'a'])$('ms-'+i).onclick=()=>msGet(i);
+  $('ivP').textContent=invOn()?'친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 나는 +150, 친구는 +100 크레딧을 받아요. 하루 5명까지예요.':'여기서는 초대 보상이 꺼져 있어요. 링크 공유만 돼요.';
+  $('ivS').textContent=!invOn()?'':inv.n===null?'초대한 친구를 불러오는 중이에요.':'초대로 온 친구 '+inv.n+'명 · 오늘 '+inv.today+'/'+inv.max;
+  $('msM').textContent=inv.msg;$('msC').textContent='크레딧 '+(save.cr|0).toLocaleString()}
+$('msB').onclick=()=>{const m=dm();inv.msg=(save.ig|0)?invMsg(save.ig):'';$('msn').classList.add('on');msDraw();m.seen=1;save.ig=0;store();msDot();invPoll(true)};
+$('msX').onclick=()=>{$('msn').classList.remove('on');inv.msg=''};$('eM').onclick=()=>$('msB').onclick();$('share').onclick=invShare;
+// 초대 링크로 처음 온 기기: 아직 아무 기록이 없을 때만 초대한 사람을 적어 둔다. 주소에서는 바로 지운다
+{const q=new URLSearchParams(location.search),r=q.get('r');if(r!==null){if(/^[0-9a-f]{16}$/.test(r)&&!save.rf&&!Object.keys(save.best).length&&save.pid!=='p-'+r){save.rf='p-'+r;store()}q.delete('r');const t=q.toString();try{history.replaceState(null,'',location.pathname+(t?'?'+t:'')+location.hash)}catch(e){}}}
+msDot();
+
+// 자주 묻는 질문. 문의 주소(race-contact)가 있으면 맨 아래에 문의하기 버튼을 보인다
+const FAQ=[
+ ['기록과 크레딧은 어디에 저장되나요?','이 기기의 브라우저에 저장되고, 서버에 연결되면 내 차고에도 자동으로 저장돼요. 브라우저 데이터를 지우기 전에 이어하기 코드를 만들어 두세요.'],
+ ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 이어하기 코드를 만들고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
+ ['크레딧은 어떻게 모아요?','팀전을 끝까지 달리면 받아요 (이기면 20, 지면 8). 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
+ ['크레딧으로 무엇을 할 수 있나요?','캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
+ ['친구 초대 보상은 언제 들어와요?','친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 +150 크레딧이 쌓여요. 하루 5명까지이고, 같은 곳에서 여러 번 들어온 건 한 번만 쳐요. 미션 창을 열거나 게임을 다시 열면 들어와요. 친구도 +100 크레딧을 받아요.'],
+ ['파츠는 어떻게 얻어요?','맵마다 전용 파츠가 있어요. 그 맵을 혼자 달려 도전을 깨면 얻고, 더 어려운 도전을 깨면 ★★★까지 강해져요. 유니크 파츠는 크레딧으로만 얻어요.'],
+ ['파츠를 끼우면 랭킹은 어떻게 돼요?','파츠를 끼운 기록은 파츠 랭킹에서 따로 겨뤄요. 순정 랭킹은 파츠 없이 달린 기록만 있어요.'],
+ ['친구와 같이 하려면?','메뉴의 친구와 팀전에서 방을 만들고 초대 링크나 방 코드 5자리를 보내세요. 최대 8명이 두 팀으로 겨뤄요.'],
+ ['EXTREME 코스는 어떻게 열어요?','같은 이름의 일반 코스에서 혼자 달려 1등을 하면 열려요.'],
+ ['랭킹에 나오는 이름을 바꾸고 싶어요','랭킹 화면의 이름 칸에 새 이름을 적으세요. 12자까지예요.'],
+ ['게임이 느리거나 끊겨요','메뉴의 그래픽 버튼을 눌러 그래픽을 낮춰 보세요. 다른 탭을 닫아도 도움이 돼요.'],
+ ['영어로 바꿀 수 있나요?','메뉴 오른쪽 위의 EN 버튼을 누르면 영어로 바뀌어요. KO를 누르면 한국어로 돌아와요.']];
+$('fqL').innerHTML=FAQ.map(([q,a])=>`<details><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')+(/^(https:\/\/|mailto:)/.test(CONTACT)?'':`<p class="fn">더 궁금한 게 있으면 게임 페이지의 댓글로 알려 주세요.</p>`);
+{const c=$('fqC');if(/^(https:\/\/|mailto:)/.test(CONTACT)){c.hidden=false;c.href=CONTACT}}
+$('fqB').onclick=()=>{$('faq').classList.add('on');$('fqL').scrollTop=0};$('fqX').onclick=()=>$('faq').classList.remove('on');
+const toMenu=()=>{invPoll();if(net.live){net.leave();return}pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto('menu');menu()};
 $('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=e=>{const c=COURSES[save.course];if(c.ex&&(!exOpen(c)||mode==='menu'&&!seen[c.id])){gateOpen(c);return}if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{if(document.body.classList.contains('dead')){toMenu();return}save.course=nextC();if(COURSES[save.course].ex&&!seen[COURSES[save.course].id]){store();toMenu();gateOpen(COURSES[save.course]);return}store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
-const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'Snow Drift Club',text:T_('Snow Drift Club에서 한 판 붙자!'),url:SHARE||location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
 // 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
 const kk=$('kakao');if(kk&&/KAKAOTALK/i.test(navigator.userAgent)){kk.hidden=false;kk.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
 const GFX={auto:'그래픽 자동',high:'그래픽 높음',low:'그래픽 절약'};
@@ -2182,7 +2271,7 @@ function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()
 // 캥푸: 크레딧으로 사거나 비밀 코드로 연다. 코드는 해시로만 넣어 둔다
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-race:'+v.normalize('NFC').replace(/\s/g,'').toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const CODE='65d1f5ebe73d023ff617699133da4962685a7180e7e54d44c1bf69a8ff8f97ac',codeF=$('codeF');
-function kpDraw(k,ok){if(!codeF)return;const w=k.id==='kangpu'&&!ok,c=save.cr|0;codeF.hidden=!w;if(!w)return;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+PRICE.toLocaleString()+' (팀전에서 모아요)';$('kGo').disabled=c<PRICE;$('kGo').textContent=c<PRICE?'크레딧이 모자라요':'크레딧 '+PRICE.toLocaleString()+'으로 열기'}
+function kpDraw(k,ok){if(!codeF)return;const w=k.id==='kangpu'&&!ok,c=save.cr|0;codeF.hidden=!w;if(!w)return;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+PRICE.toLocaleString()+' (팀전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<PRICE;$('kGo').textContent=c<PRICE?'크레딧이 모자라요':'크레딧 '+PRICE.toLocaleString()+'으로 열기'}
 function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);$('kS').textContent='캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.'}
 if(codeF){const i=$('code');i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)});codeF.addEventListener('submit',async e=>{e.preventDefault();const v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===CODE)kpOpen();else{$('kL').textContent='그 코드는 아니에요.';buzz(60)}})}
 const garMove=d=>{gi=(gi+d+KARTS.length)%KARTS.length;garDraw()};
@@ -2198,7 +2287,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={PTS,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

@@ -6,6 +6,8 @@
 //   POST /api/save                   {id, key, data?}  내 차고 읽기, data가 있으면 저장
 //   POST /api/link                   {id, key, code, blob}  이어하기 코드 만들기 (code는 해시, blob은 암호문)
 //   POST /api/open                   {code}  이어하기 코드로 암호문 받기
+//   POST /api/invite                 {id, key, by}  초대 링크로 온 사람이 첫 판을 끝냈다고 알린다 (by는 초대한 사람)
+//   POST /api/invites                {id, key}  내가 초대해서 보상을 받는 친구 수
 
 import { KARTS, cleanNick, courseOf, minMs } from './rules.js';
 import { Room } from './room.js';
@@ -79,6 +81,44 @@ async function openLink(req, env, url) {
   return r ? json({ blob: r.blob }) : fail(404, 'no such code');
 }
 
+// 친구 초대. 초대받은 사람이 실제로 한 판을 끝내고 차고를 저장해야 기록된다.
+// 초대한 사람은 하루 INVITE_DAY명까지, 같은 곳(접속 주소)에서 온 사람은 한 번만 보상을 받는다. 크레딧 자체는 기기가 더한다.
+export const INVITE_DAY = 5;
+const dayOf = t => Math.floor((t + 9 * 3600e3) / 864e5); // 한국 시간 하루
+const finished = data => { let best = {}; try { best = JSON.parse(data).best || {}; } catch { } return Object.entries(best).some(([c, t]) => courseOf(c) && typeof t === 'number' && t * 1000 >= minMs(c) && t < 3600); };
+async function invite(req, env, url) {
+  const { b, res } = await read(req, env, url, 512); if (res) return res;
+  if (!validMe(b) || !validId(b.by) || b.by === b.id) return fail(400, 'player');
+  const [me, s, p, done] = (await env.DB.batch([
+    env.DB.prepare('SELECT key_hash, data FROM saves WHERE player_id = ?').bind(b.id),
+    env.DB.prepare('SELECT 1 AS y FROM saves WHERE player_id = ?').bind(b.by),
+    env.DB.prepare('SELECT 1 AS y FROM players WHERE id = ?').bind(b.by),
+    // 이미 누군가의 초대로 기록됐거나, 내가 그 사람을 초대한 사이면 다시 받지 않는다
+    env.DB.prepare('SELECT 1 AS y FROM invites WHERE invitee = ?1 OR (invitee = ?2 AND inviter = ?1)').bind(b.id, b.by),
+  ])).map(r => r.results[0]);
+  if (!me || me.key_hash !== await sha256(b.key)) return fail(403, 'not yours');
+  if (!s && !p) return fail(404, 'no such player');
+  if (done) return fail(409, 'done');
+  if (!finished(me.data)) return fail(422, 'finish a race first');
+  const now = Date.now(), day = dayOf(now), ip = await sha256('invite:' + (req.headers.get('cf-connecting-ip') || 'local') + ':' + b.by);
+  const [n, same] = (await env.DB.batch([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM invites WHERE inviter = ? AND day = ? AND ok = 1').bind(b.by, day),
+    env.DB.prepare('SELECT 1 AS y FROM invites WHERE inviter = ? AND ip = ? AND ok = 1').bind(b.by, ip),
+  ])).map(r => r.results[0]);
+  const ok = n.n < INVITE_DAY && !same ? 1 : 0;
+  await env.DB.prepare('INSERT INTO invites (invitee, inviter, ip, day, ok, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(invitee) DO NOTHING').bind(b.id, b.by, ip, day, ok, now).run();
+  return json({ ok: true, counted: !!ok });
+}
+async function invited(req, env, url) {
+  const { b, res } = await read(req, env, url, 512); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
+  const hash = await sha256(b.key);
+  const [s, p] = (await env.DB.batch(['saves WHERE player_id', 'players WHERE id'].map(t => env.DB.prepare(`SELECT key_hash FROM ${t} = ?`).bind(b.id)))).map(r => r.results[0]);
+  if (s && s.key_hash !== hash || p && p.key_hash !== hash) return fail(403, 'not yours');
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(day = ?2), 0) AS today FROM invites WHERE inviter = ?1 AND ok = 1').bind(b.id, dayOf(Date.now())).first();
+  return json({ n: r.n, today: r.today, max: INVITE_DAY });
+}
+
 async function submit(req, env, url) {
   const { b, res } = await read(req, env, url, 4096); if (res) return res;
   if (!validMe(b)) return fail(400, 'player');
@@ -123,13 +163,13 @@ async function route(req, env, url) {
         await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
         return json({ ok: true, version: env.VERSION || 'dev' });
       }
-      if (['/api/scores', '/api/room', '/api/save', '/api/link', '/api/open'].includes(url.pathname)) {
+      if (['/api/scores', '/api/room', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites'].includes(url.pathname)) {
         if (env.LIMIT) {
           const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/scores' ? req.method : url.pathname) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
           if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
         }
         if (url.pathname === '/api/room') return await room(req, env, url);
-        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink }[url.pathname];
+        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited }[url.pathname];
         if (own) return req.method === 'POST' ? await own(req, env, url) : fail(405, 'method', { allow: 'POST' });
         if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }
         if (req.method === 'POST') return await submit(req, env, url);

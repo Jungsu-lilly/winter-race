@@ -148,9 +148,9 @@ const COURSES=[
   ask:['고래를 깨우지 마세요','하늘고래가 사흘째 아무것도 못 먹었어요. 어제는 구름도 뱉었대요.','시간 안에 못 나오면 저녁밥이 돼요.'],
   cg:['꿀꺽!','삼켜졌다…','고래'],taunt:[[25,'한입 거리도 안 됐어요. 고래가 아직 배고프대요.'],[42,'새끼 고래들이 엄마를 불렀어요.'],[62,'뱃속에서 나왔는데 다시 들어갔어요.'],[80,'번개는 봤는데 뒤는 못 봤네요.'],[93,'고래가 입맛을 다시고 있었어요.'],[101,'꼬리까지 다 왔는데, 머리가 돌아봤어요.']],
   css:'radial-gradient(120% 90% at 30% 0,#4fd0e8,#14506a 26%,#0a1a34 60%,#03060f)',zen:'#04070f',mid:'#0c1c30',hor:'#2a7486',sun:'#9fe8ff',fog:'#12283a',fogSun:'#2f7a8c',fd:.0016,amb:'#5f7ea0',key:'#a8dcf0',ground:'#2c4434',wall:'#4a5a70',road:'#5a6474',star0:.15,cloud:'#2c4258',el:.3,disc:.8,god:.2,bloom:.45,rock:'#3a4254',grade:[[0,.012,.035],[.92,1.02,1.08],1.08,.24,1.22]},
- {id:'giant',name:'거인의 방',tag:'지름길',star:3,x:1,theme:'giant',path:'giant',laps:2,seed:37,w:12,pace:[65.5,78],cars:0,snow:0,wet:0,fall:0,lit:.1,grip:1,slab:'#e8d9b8',leg:'#ef4f5a',gl:'#ffd24a',puff:[1.1,1,.88],
+ {id:'giant2',name:'거인의 방',tag:'지름길',star:3,x:1,theme:'giant',path:'giant',laps:2,seed:37,w:12,pace:[65.5,78],cars:0,snow:0,wet:0,fall:0,lit:.1,grip:1,slab:'#e8d9b8',leg:'#ef4f5a',gl:'#ffd24a',puff:[1.1,1,.88],
   css:'linear-gradient(#8fc7d6,#ffe9b8 52%,#ffb45a 60%,#b9743c)',zen:'#a8cfe0',mid:'#e8dcc4',hor:'#ffe6b4',sun:'#ffd08a',fog:'#e6d2b2',fogSun:'#ffe0a8',fd:.00075,amb:'#b9b4c4',key:'#ffe0a6',ground:'#c98a4e',wall:'#e8d9b8',road:'#c98a4e',star0:0,cloud:'#fff6e4',el:.5,disc:0,god:0,bloom:.3,rock:'#b98a5a',grade:[[.015,.005,.02],[1.03,1,.96],1.16,.16,.96]},
- {id:'glitch',name:'고장 난 게임 세상',tag:'지름길',star:4,x:1,air:1,theme:'glitch',path:'glitch',laps:2,seed:58,w:12,pace:[69,82.5],cars:0,snow:0,wet:0,fall:0,lit:.15,grip:1,slab:'#8a93a8',leg:'#8a93a8',gl:'#ff8a2a',puff:[1,1.02,1.1],
+ {id:'glitch2',name:'고장 난 게임 세상',tag:'지름길',star:4,x:1,air:1,theme:'glitch',path:'glitch',laps:2,seed:58,w:12,pace:[69,82.5],cars:0,snow:0,wet:0,fall:0,lit:.15,grip:1,slab:'#8a93a8',leg:'#8a93a8',gl:'#ff8a2a',puff:[1,1.02,1.1],
   css:'linear-gradient(#5f86c8,#a9c3ea 55%,#eef2fa 56%,#cfd8e8)',zen:'#4a74bc',mid:'#8fb0e0',hor:'#dbe6f6',sun:'#fff0d8',fog:'#b8cbe8',fogSun:'#e4ecf8',fd:.0009,amb:'#a8b4cc',key:'#fff0dc',ground:'#b4c0d6',wall:'#cfd8e8',road:'#2a3044',star0:0,cloud:'#ffffff',el:.6,disc:.2,god:.1,bloom:.26,rock:'#8a93a8',grade:[[0,.005,.02],[1.02,1,1],1.12,.16,.98]}];
 // 도심 코스의 장치. 위치는 출발선에서 잰 거리(m)
 const F1={dusk2:[['pad',420,-1.8],['ramp',760,0,7.2,8.8],['pad',1120,5.4],['pad',1290,-5.4],['ramp',1560,-7.2,0,8.8],['pad',2320,-1.8],['pad',2420,1.8],['ramp',2680,-3.6,3.6,9.4],['pad',3300,1.8],['ramp',3560,-7.4,7.4,10],['pad',3980,-1.8],['pad',4060,1.8]],
@@ -1513,7 +1513,7 @@ function skidSnd(t,rc){const d=rc&&me.dr&&!me.air,soft=course.snow>.5||course.ic
   if(d&&!S.dr0&&t-(S.dr1||0)>.25){S.dr1=t;hit(t,.13,.6,2300,'bandpass',S.m);if(!soft){tone('sawtooth',1500,760,.15,.13);tone('triangle',1900,900,.12,.12)}tone('sine',150,60,.12,.5)}
   if(!d&&S.dr0&&rc&&me.v>20)hit(t,.2,.34,1500,'highpass',S.m);S.dr0=d}
 const beep=(f,l=.18)=>S.ac&&S.ac.state==='running'&&note(f,S.ac.currentTime,l,.9,'square',5000);
-function music(){const a=S.ac;if(!a||a.state!=='running')return;const id=course&&course.ex?2:course&&course.id==='giant'?3:course&&course.id==='glitch'?4:course&&course.x?1:0;
+function music(){const a=S.ac;if(!a||a.state!=='running')return;const id=course&&course.ex?2:course&&course.theme==='giant'?3:course&&course.theme==='glitch'?4:course&&course.x?1:0;
   // 맵을 빠르게 넘기는 동안에는 곡을 바꾸지 않고, 고른 맵이 잠깐 유지되면 바꾼다
   if(!S.bus)song(id);else if(id!==S.song){S.want=S.want||a.currentTime;if(mode==='race'||a.currentTime-S.want>.45){S.want=0;song(id)}}else S.want=0;if(S.t<a.currentTime)S.t=a.currentTime+.05;const xc=S.song,d=60/[124,148,166,138,156][xc]/4,mb=xc===3,cp=xc===4;
   const CH=mb?[[48,[60,64,67,72]],[43,[59,62,67,71]],[45,[60,64,69,72]],[41,[57,60,65,69]]]:cp?[[45,[57,60,64,69]],[41,[57,60,65,69]],[43,[55,59,62,67]],[44,[56,59,64,68]]]:xc===2?[[40,[52,55,58,64]],[41,[53,56,59,65]],[40,[52,55,58,63]],[39,[51,54,57,63]]]:xc?[[40,[52,55,59,64]],[36,[52,55,60,64]],[43,[50,55,59,62]],[42,[50,54,57,62]]]:[[45,[57,60,64,67]],[41,[57,60,65,69]],[48,[55,60,64,71]],[43,[55,59,62,67]]];
@@ -1542,8 +1542,8 @@ const PTS=[
  {i:11,id:'park',map:'carnival2',slot:'wing',name:'바람개비',c:[2.4,1.2,.4],goal:['per',[1,2,4],'징검다리 완벽하게 건너기'],up:{st:.6},dn:{fill:-.07},say:['니트로를 채운 채로 출발해요','니트로가 조금 천천히 차요']},
  {i:12,id:'spring',map:'carnivalx',slot:'wing',name:'캥푸 스프링',c:[2.4,.3,.3],goal:['fall',[4,2,0],'탈출할 때까지 추락',-1],up:{fs:.6},dn:{m:-.15},say:['추락해도 훨씬 빨리 돌아와요','가벼워져서 몸싸움에 약해요']},
  {i:13,id:'tail',map:'whalex',slot:'wing',name:'고래 꼬리',c:[.4,.9,2.2],goal:['left',[.1,1.5,3.5],'남기고 탈출한 시간','초'],up:{drain:-.32},dn:{dl:-.05},say:['니트로가 오래 가요','드리프트가 조금 덜 꺾여요']},
- {i:14,id:'cat',map:'giant',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3},dn:{v:-.008},say:['장애물을 막아 주는 보호막이 생겨요 (단계만큼)','최고 속도가 조금 내려가요']},
- {i:15,id:'bug',map:'glitch',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']}];
+ {i:14,id:'cat',map:'giant2',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3},dn:{v:-.008},say:['장애물을 막아 주는 보호막이 생겨요 (단계만큼)','최고 속도가 조금 내려가요']},
+ {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']}];
 const PTV=PTS.filter(p=>COURSES.some(c=>c.id===p.map));
 const LV=[0,.5,.75,1],P36='0123456789abcdefghijklmnopqrstuvwxyz',ptOf=i=>PTS.find(p=>p.i===i),ptId=id=>PTS.find(p=>p.id===id),ptLv=p=>p?save.pt[p.id]|0:0;
 const eqNow=()=>SLOT.map(([s])=>{const p=ptId(save.eq[s]);return p&&p.slot===s&&ptLv(p)?p:null}),eqStr=()=>eqNow().map(p=>p?P36[p.i]:'0').join('');
@@ -2063,7 +2063,8 @@ const NEWS=[
  {id:'1231c',d:'2026.12.31',t:'지름길이 생겼어요',p:[
   ['지름길',['거인의 방과 고장 난 게임 세상에 지름길이 두 개씩 생겼어요. 좁고 위험한 대신 훨씬 빨라요.','라이벌도 가끔 지름길로 가요. 방심하지 마세요.','표지판이 없는 지름길도 하나 있어요. 수상한 벽을 잘 보세요.']],
   ['고장 난 게임 세상 새 단장',['정신없던 배경과 장애물을 확 줄였어요. 이제 구간마다 볼거리가 하나씩이에요.','▶▶ 레인을 밟으면 빨라지고 ◀◀ 레인을 밟으면 느려져요.']],
-  ['거인의 방 새 단장',['휴지심 터널과 자 다리가 지름길로 바뀌었어요.','로봇 청소기가 퇴근하고 커다란 선풍기가 출근했어요.']]]},
+  ['거인의 방 새 단장',['휴지심 터널과 자 다리가 지름길로 바뀌었어요.','로봇 청소기가 퇴근하고 커다란 선풍기가 출근했어요.']],
+  ['랭킹',['두 맵은 길이 새로 바뀌어서 랭킹도 처음부터 다시 시작해요. 얻은 파츠는 그대로예요.']]]},
  {id:'1231b',d:'2026.12.31',t:'새 맵 두 개, 파츠, 내 차고',p:[
   ['새 맵: 거인의 방',['장난감만큼 작아져서 방 안을 달려요. 길이 넓어서 누구나 달릴 만해요.','피아노 건반 위를 지나면 노래가 나오고, 토스터가 침대까지 쏘아 올려요.','고양이는 웬만하면 깨우지 마세요.']],
   ['새 맵: 고장 난 게임 세상',['길이 늦게 뜨고, 중력이 고장 났어요. 저희 잘못 아니에요.','맵 밖으로 떨어져도 당황하지 마세요.']],

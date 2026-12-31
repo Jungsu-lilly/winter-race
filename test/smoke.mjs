@@ -13,9 +13,7 @@ try {
   const home = await fetch(U + '/'); assert.ok(home.headers.get('content-security-policy')); assert.equal((await fetch(U + '/nope')).status, 404);
   b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   // 아래 검사는 한국어 화면 기준이다. 영어 화면은 맨 끝에서 따로 본다
-  // 바깥 글꼴 서버가 느리면 페이지 load가 끝나지 않아 시험이 멈춘다. 글꼴 요청은 바로 끊는다 (글꼴이 없어도 대체 글꼴로 그린다)
-  const noFont = r => r.abort(), FONT = /fonts\.(googleapis|gstatic)\.com/;
-  { const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = async (o = {}) => { const x = await nc({ locale: 'ko-KR', ...o }); await x.route(FONT, noFont); return x; }; b.newPage = async (o = {}) => { const q = await np({ locale: 'ko-KR', ...o }); await q.route(FONT, noFont); return q; }; }
+  { const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = (o = {}) => nc({ locale: 'ko-KR', ...o }); b.newPage = (o = {}) => np({ locale: 'ko-KR', ...o }); }
   const p = await b.newPage({ viewport: { width: 320, height: 568 } });
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|ERR_TUNNEL|ERR_CERT/.test(m.text() + m.location().url)) errs.push(m.text()); });
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));

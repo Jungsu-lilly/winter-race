@@ -35,6 +35,14 @@ DB는 파이프라인이 만든다. 계정에 workers.dev 주소가 아직 없�
 - 내 도메인을 쓰려면 도메인을 Cloudflare에 등록하고 저장소 변수 `CUSTOM_DOMAIN`에 `race.example.com`처럼 적은 뒤 다시 배포한다. DNS 레코드와 인증서는 자동으로 만들어진다. 이때 그 도메인의 SSL/TLS 설정에서 **Always Use HTTPS**를 켠다.
 - 배포할 때마다 `scripts/verify.mjs`가 인증서 신뢰 여부와 만료일(10일 미만이면 실패)을 확인한다.
 
+## itch.io에 올리기
+
+- 게임은 itch.io 페이지 안의 iframe에서 itch 전용 주소(`https://html-classic.itch.zone`)로 열린다. 서버는 그 주소를 `ALLOW_ORIGIN`에 넣어 랭킹과 팀전을 허용한다. 주소가 다르면 저장소 변수 `EXTRA_ORIGINS`에 쉼표로 적고 다시 배포한다.
+- main에 푸시해 배포가 끝나면 Actions 실행 화면 아래 **winter-race-itch** 아티팩트를 받는다. 받은 zip이 그대로 업로드 파일이다(맨 위에 `index.html`).
+- 직접 만들 때: `RACE_API=https://<서버 주소>/api npm run itch` → `itch/winter-race-itch.zip`.
+- 저장소 변수 `ITCH_URL`에 itch.io 게임 페이지 주소를 적으면 공유·초대 버튼이 그 페이지를 알려준다. 초대받은 사람은 팀전에서 방 코드 5자리를 입력해 들어온다.
+- 기록·크레딧은 기기의 브라우저 저장소에 있어서, itch.io에서 연 게임과 기존 사이트의 저장은 따로다. 이어하기 코드로 옮길 수 있다.
+
 ## 로컬 실행
 
 ```sh

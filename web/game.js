@@ -162,6 +162,8 @@ const PAINT=[['빨강','#d40f28'],['흰색','#e6e9f0'],['파랑','#1048dc'],['�
 
 /* ---------- 저장 (이전 판의 기록은 코스 이름으로 옮긴다) ---------- */
 let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},nw:''};
+// itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
+const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
 for(const k of['ex','exp','ext','pt','eq','gp'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
@@ -1920,7 +1922,7 @@ const net=(()=>{
   const N={live:false,on:ready,at:0,by:{},get off(){return off0}},E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   const clock=()=>Date.now()+off0,say_=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))},mine=()=>R&&R.pl.find(p=>p.i===me_),host=()=>R&&R.host===me_;
   const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const link=()=>location.href.split(/[?#]/)[0]+'?room='+code;
+  const link=()=>SHARE||location.href.split(/[?#]/)[0]+'?room='+code;
   const url0=c=>{try{history.replaceState(null,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
   const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
@@ -2131,7 +2133,7 @@ const toMenu=()=>{if(net.live){net.leave();return}pausedF=false;if(S.ac)S.ac.res
 $('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=e=>{const c=COURSES[save.course];if(c.ex&&(!exOpen(c)||mode==='menu'&&!seen[c.id])){gateOpen(c);return}if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{if(document.body.classList.contains('dead')){toMenu();return}save.course=nextC();if(COURSES[save.course].ex&&!seen[COURSES[save.course].id]){store();toMenu();gateOpen(COURSES[save.course]);return}store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
-const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
+const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:SHARE||location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
 // 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
 const kk=$('kakao');if(kk&&/KAKAOTALK/i.test(navigator.userAgent)){kk.hidden=false;kk.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
 const GFX={auto:'그래픽 자동',high:'그래픽 높음',low:'그래픽 절약'};

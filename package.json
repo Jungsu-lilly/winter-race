@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "itch": "node scripts/itch.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev",
     "check": "node --check web/game.js && node --check worker/index.js && node --check worker/room.js && node --check worker/rules.js",
     "test": "node --test test/api.test.mjs test/room.test.mjs",

@@ -51,6 +51,21 @@ jobs:
         id: pages
         uses: actions/deploy-pages@v4
 
+  # itch.io 업로드 파일: 배포한 서버 주소를 넣어 만든다. Actions 실행 화면의 winter-race-itch 아티팩트를 받아 그대로 올린다.
+  itch:
+    needs: deploy
+    if: needs.deploy.outputs.api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: node scripts/itch.mjs
+        env: { RACE_API: "${{ needs.deploy.outputs.api }}", SHARE_URL: "${{ vars.ITCH_URL }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: winter-race-itch, path: itch-dist, retention-days: 30 }
+
   deploy:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -20,15 +20,17 @@ try {
   assert.deepEqual(await p.evaluate(() => game.COURSES.map(c => [c.id, Math.round(c.len)])), Object.entries(COURSES).map(([k, v]) => [k, v]));
   // 모든 코스를 짓고 한 장씩 그려 본다 (셰이더 오류는 콘솔 오류로 잡힌다)
   for (let i = 0; i < Object.keys(COURSES).length; i++) assert.ok(await p.evaluate(i => { game.reset(i); game.me.s = 400; game.render(1 / 60); return Number.isFinite(game.me.car.position.y); }, i));
-  // EXTREME: 잠겨 있으면 경고 문이 막고, 틀린 코드로는 안 열리고, 열고 들어가 시간이 다 되면 잡힌다
-  const X = Object.keys(COURSES).indexOf('carnivalx'), was = await p.evaluate(() => game.save.course);
+  // EXTREME: 각자 일반 코스에서 1등을 해야 열리고, 열고 들어가 시간이 다 되면 잡힌다
+  const X = Object.keys(COURSES).indexOf('carnivalx'), was = await p.evaluate(() => game.save.course), opened = () => p.evaluate(() => ['carnivalx', 'whalex'].map(k => game.exOpen(game.COURSES.find(c => c.id === k))));
   await p.evaluate(i => document.getElementById('course-' + i).click(), X); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('start').click());
   assert.deepEqual(await p.evaluate(() => [game.mode, document.getElementById('gate').classList.contains('on'), document.getElementById('gIn').hidden]), ['menu', true, true]);
-  await p.fill('#gI', '아무거나'); await p.click('#gF button'); await p.waitForFunction(() => /아니에요/.test(document.getElementById('gM').textContent));
-  await p.click('#gBack'); await p.evaluate(() => { game.save.cr = 1200; }); await p.evaluate(() => document.getElementById('start').click()); await p.click('#gBuy'); assert.equal(await p.evaluate(() => game.save.cr), 200);
+  await p.click('#gBuy'); assert.equal(await p.evaluate(() => game.COURSES[game.save.course].id), 'carnival2');
+  assert.deepEqual(await opened(), [false, false]);
+  await p.evaluate(() => { game.save.win.whale = 1; }); assert.deepEqual(await opened(), [false, true]);
+  await p.evaluate(() => { game.save.win = { carnival2: 1 }; }); assert.deepEqual(await opened(), [true, false]);
+  await p.evaluate(i => document.getElementById('course-' + i).click(), X); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('start').click());
   await p.click('#gIn'); assert.deepEqual(await p.evaluate(() => { const r = [game.mode, game.exs]; for (let i = 0; i < 6000 && game.mode === 'race'; i++) game.step(1 / 60); return [...r, game.mode, document.getElementById('eT').textContent]; }), ['race', true, 'end', '잡혔다…']);
-  // 하늘고래 EXTREME은 코드나 크레딧이 아니라 폭주 놀이공원 1등으로만 열린다
-  assert.deepEqual(await p.evaluate(() => { const c = game.COURSES.find(c => c.id === 'whalex'), r = []; game.save.ex.all = 1; r.push(game.exOpen(c)); game.save.win.whale = 1; r.push(game.exOpen(c)); game.save.win.carnival2 = 1; r.push(game.exOpen(c)); game.save.ex = {}; game.save.win = {}; return r; }), [false, false, true]);
+  await p.evaluate(() => { game.save.win = {}; });
   await p.click('#home'); await p.evaluate(i => document.getElementById('course-' + i).click(), was); await p.waitForTimeout(400);
   await p.evaluate(() => game.reset(0));
   await p.click('#start'); await p.waitForFunction(() => game.mode === 'race');

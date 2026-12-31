@@ -122,13 +122,12 @@ const COURSES=[
   css:'linear-gradient(#2a5fd0,#6fb4f2 40%,#ffd0dc 66%,#ffeecb)',zen:'#1f56c4',mid:'#5fa6ee',hor:'#ffc6cc',sun:'#e8a878',fog:'#b4c4ec',fogSun:'#f6c4c4',fd:.001,amb:'#a8bce6',key:'#ffe2bc',ground:'#8fbf6a',wall:'#d8cfe0',road:'#c8c0c4',star0:0,cloud:'#fff3f0',el:.34,disc:.45,god:.28,bloom:.3,rock:'#9a8078',grade:[[.01,.01,.04],[1.03,1,1.02],1.24,.24,.9]},
  {id:'carnival2',name:'폭주 놀이공원',tag:'발판 찾기',star:5,x:1,theme:'carnival',path:'carnival',laps:2,seed:19,w:8.5,pace:[67.5,82],cars:0,snow:0,wet:0,fall:0,lit:.7,grip:1,slab:'#4b2f8a',leg:'#e4e0f4',gl:'#ff4fb0',puff:[.9,.8,1.1],
   css:'conic-gradient(from 210deg at 50% 120%,#ff3b8a,#ffb52e,#3be0c8,#4b6bff,#b04bff,#ff3b8a)',zen:'#0a0824',mid:'#1f1250',hor:'#7a2a86',sun:'#ff7ac8',fog:'#2a1650',fogSun:'#8a3290',fd:.0021,amb:'#8a78c8',key:'#ffc0e4',ground:'#2c2348',wall:'#6a5aa0',road:'#2b2546',star0:.8,cloud:'#6a2a80',el:.2,disc:.3,god:.2,bloom:.74,rock:'#3a2e5c',grade:[[.01,0,.05],[1.04,.98,1.06],1.2,.2,1.12]},
- // EXTREME(ex): 잠긴 코스. lim은 [처음 시간, 갈림점마다 더해 주는 시간...], price는 잠금 해제 크레딧, ask는 들어가기 전 경고
- {id:'carnivalx',name:'폭주 놀이공원',tag:'EXTREME',star:5,x:1,ex:1,price:1000,theme:'carnival',path:'carnivalX',laps:1,seed:19,w:8.5,pace:[76,92],cars:0,snow:0,wet:0,fall:0,lit:.7,grip:1.15,slab:'#2a1018',leg:'#5a4650',gl:'#ff1a2a',puff:[.9,.5,.5],lim:[15,14,7,8,8,11,6],
+ // EXTREME(ex): 잠긴 코스. lim은 [처음 시간, 갈림점마다 더해 주는 시간...], need는 1등을 해야 하는 일반 코스, ask는 들어가기 전 경고
+ {id:'carnivalx',name:'폭주 놀이공원',tag:'EXTREME',star:5,x:1,ex:1,need:'carnival',theme:'carnival',path:'carnivalX',laps:1,seed:19,w:8.5,pace:[76,92],cars:0,snow:0,wet:0,fall:0,lit:.7,grip:1.15,slab:'#2a1018',leg:'#5a4650',gl:'#ff1a2a',puff:[.9,.5,.5],lim:[15,14,7,8,8,11,6],
   ask:['들어가지 마세요','이 놀이공원은 이미 문을 닫았어요. 안에 불은 켜져 있는데, 켠 사람은 없어요.','시간 안에 못 나오면 캥푸가 데리러 가요.'],
   css:'radial-gradient(130% 100% at 75% 0,#ff2a2a,#8a0612 32%,#22030a 66%,#050103)',zen:'#070106',mid:'#260510',hor:'#a01018',sun:'#ff4a3a',fog:'#1c050c',fogSun:'#7a0c14',fd:.0024,amb:'#7a4a62',key:'#ff8a7a',ground:'#1c1018',wall:'#4a2a3a',road:'#241a22',star0:.2,cloud:'#5a0a14',el:.2,disc:1.4,god:.3,bloom:.8,rock:'#2c1820',grade:[[.03,0,.01],[1.1,.92,.92],1.08,.26,1.08],
   cg:['잡혔다!','잡혔다…','캥푸'],taunt:[[23,'입구에서 잡혔어요. 캥푸가 하품했어요.'],[40,'첫 발판에서 캥푸가 기다리고 있었어요.'],[55,'절반도 못 왔는데, 캥푸는 땀도 안 났어요.'],[75,'불이 켜졌을 때는 이미 늦었어요.'],[92,'거의 다 왔는데. 캥푸도 조금 놀랐어요.'],[101,'출구가 보였죠? 캥푸도 봤어요.']]},
- // need: 이 코스들 가운데 하나에서 1등을 해야 열린다 (코드와 크레딧으로는 안 열린다)
- {id:'whalex',name:'하늘고래',tag:'EXTREME',star:5,x:1,ex:1,need:['carnival','carnivalx'],air:1,theme:'whale',path:'whaleX',laps:1,seed:93,w:8.5,pace:[76,92],cars:0,snow:0,wet:0,fall:0,lit:.4,grip:1.1,slab:'#3c4454',leg:'#4a5468',gl:'#38d0ff',puff:[.62,.72,.9],lim:[11,12,8,6,12,5,8,2],
+ {id:'whalex',name:'하늘고래',tag:'EXTREME',star:5,x:1,ex:1,need:'whale',air:1,theme:'whale',path:'whaleX',laps:1,seed:93,w:8.5,pace:[76,92],cars:0,snow:0,wet:0,fall:0,lit:.4,grip:1.1,slab:'#3c4454',leg:'#4a5468',gl:'#38d0ff',puff:[.62,.72,.9],lim:[11,12,8,6,12,5,8,2],
   ask:['고래를 깨우지 마세요','하늘고래가 사흘째 아무것도 못 먹었어요. 어제는 구름도 뱉었대요.','시간 안에 못 나오면 저녁밥이 돼요.'],
   cg:['꿀꺽!','삼켜졌다…','고래'],taunt:[[25,'한입 거리도 안 됐어요. 고래가 아직 배고프대요.'],[42,'새끼 고래들이 엄마를 불렀어요.'],[62,'뱃속에서 나왔는데 다시 들어갔어요.'],[80,'번개는 봤는데 뒤는 못 봤네요.'],[93,'고래가 입맛을 다시고 있었어요.'],[101,'꼬리까지 다 왔는데, 머리가 돌아봤어요.']],
   css:'radial-gradient(120% 90% at 30% 0,#4fd0e8,#14506a 26%,#0a1a34 60%,#03060f)',zen:'#04070f',mid:'#0c1c30',hor:'#2a7486',sun:'#9fe8ff',fog:'#12283a',fogSun:'#2f7a8c',fd:.0016,amb:'#5f7ea0',key:'#a8dcf0',ground:'#2c4434',wall:'#4a5a70',road:'#5a6474',star0:.15,cloud:'#2c4258',el:.3,disc:.8,god:.2,bloom:.45,rock:'#3a4254',grade:[[0,.012,.035],[.92,1.02,1.08],1.08,.24,1.22]}];
@@ -144,7 +143,8 @@ const PAINT=[['빨강','#d40f28'],['흰색','#e6e9f0'],['파랑','#1048dc'],['�
 let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
-for(const k of['ex','exp','ext'])if(!save[k]||typeof save[k]!=='object')save[k]={};const exOpen=c=>!c.ex||(c.need?Object.keys(save.win).some(k=>c.need.includes(base(k))):!!(save.ex.all||save.ex[c.id])),full=c=>c.name+(c.ex?' EXTREME':'');
+for(const k of['ex','exp','ext'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
+const exOpen=c=>!c.ex||Object.keys(save.win).some(k=>base(k)===c.need)||!!save.ext[c.id]||c.need==='carnival'&&!!(save.ex.all||save.ex[c.id]),full=c=>c.name+(c.ex?' EXTREME':'');
 if(!COURSES[save.course])save.course=0;if(!PAINT[save.color])save.color=0;
 const store=()=>{try{localStorage.setItem('winter-race',JSON.stringify(save))}catch(e){}};
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t*100%100)).padStart(2,'0');
@@ -1723,16 +1723,14 @@ let building=0;
 function pick(i,scroll){if(i===save.course)return;save.course=i;store();menu();$('course-'+i).scrollIntoView({behavior:REDUCE?'auto':'smooth',inline:'center',block:'nearest'});clearTimeout(building);building=setTimeout(()=>reset(save.course,1),180)}
 function menu(){$('courses').innerHTML=COURSES.map((c,i)=>`<button id="course-${i}" class="${c.x?'px':''}${c.ex?' ex':''}${exOpen(c)?'':' lk'}" aria-pressed="${i===save.course}" style="background:${c.css}"><span class="st${c.x?' pu':''}" aria-label="난이도 ${c.x?'보라 ':''}별 ${c.star}개">${stars(c.star)}</span><span class="dr">${c.tag}</span><b>${c.name}</b><small class="num">${!exOpen(c)?'잠겨 있음':c.ex&&!save.best[c.id]?(save.exp[c.id]?'최고 '+save.exp[c.id]+'%':'탈출한 적 없음'):save.best[c.id]?fmt(save.best[c.id]):(c.len/1000).toFixed(1)+' km'+(c.laps>1?' · '+c.laps+'바퀴':'')}</small></button>`).join('');
   COURSES.forEach((c,i)=>$('course-'+i).onclick=()=>{if(i===save.course&&!exOpen(c)){gateOpen(c);return}pick(i)});garBtn();startTxt()}
-/* EXTREME 문: 들어가기 전 경고. 잠겨 있으면 비밀 코드나 크레딧으로 연다 */
-const seen={},XCODE='45149efc37a137e710bab2f40d7b9ae92736c590a7c974385e9908bddcfb5e32';let gc=null;
+/* EXTREME 문: 들어가기 전 경고. 잠겨 있으면 일반 코스로 보내 준다 */
+const seen={};let gc=null;
 function startTxt(){const b=$('start');if(b.disabled)return;const c=COURSES[save.course];b.textContent=!exOpen(c)?'잠긴 문 두드리기':c.ex?'들어가기':'출발하기';b.classList.toggle('ex',!!c.ex)}
 function gateOpen(c){gc=c;audio();gateDraw();$('gate').classList.add('on');buzz([20,60,20]);if(on()){tone('sine',58,30,1.3,.9);tone('sawtooth',90,48,1.1,.12)}}
-function gateDraw(m=''){const c=gc,ok=exOpen(c),cr=save.cr|0;$('gH').textContent=c.ask[0];$('gA').textContent=c.ask[1];$('gB').textContent=c.ask[2];$('gLock').hidden=ok;$('gF').hidden=!!c.need;$('gIn').hidden=!ok;$('gM').textContent=m||(ok?'':c.need?'폭주 놀이공원에서 1등을 하면 열려요 (혼자 달리기)':'크레딧 '+cr.toLocaleString()+' / '+c.price.toLocaleString()+' (팀전에서 모아요)');$('gBuy').disabled=!c.need&&cr<c.price;$('gBuy').textContent=c.need?'폭주 놀이공원으로 가기':cr<c.price?'크레딧이 모자라요':'크레딧 '+c.price.toLocaleString()+'으로 문 열기'}
-function gateFree(m){store();menu();gateDraw(m);if(on()){tone('sawtooth',70,40,.9,.25);hit(S.ac.currentTime,.7,.6,300,'lowpass',S.m)}buzz([80,40,160])}
+const needI=c=>COURSES.findIndex(k=>!k.ex&&base(k.id)===c.need);
+function gateDraw(){const c=gc,ok=exOpen(c),n=COURSES[needI(c)].name;$('gH').textContent=c.ask[0];$('gA').textContent=c.ask[1];$('gB').textContent=c.ask[2];$('gBuy').hidden=ok;$('gIn').hidden=!ok;$('gM').textContent=ok?'':n+' 일반 맵에서 1등을 하면 열려요 (혼자 달리기)';$('gBuy').textContent=n+' 달리러 가기'}
 $('gBack').onclick=()=>$('gate').classList.remove('on');$('gIn').onclick=()=>{seen[gc.id]=1;$('gate').classList.remove('on');$('start').onclick()};
-$('gBuy').onclick=()=>{if(gc.need){$('gate').classList.remove('on');pick(COURSES.findIndex(c=>c.path==='carnival'));return}if((save.cr|0)<gc.price)return;save.cr-=gc.price;save.ex[gc.id]=1;gateFree('문이 열렸어요. 아직 돌아갈 수 있어요.')};
-$('gF').onsubmit=async e=>{e.preventDefault();const i=$('gI'),v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===XCODE){save.ex.all=1;gateFree('문이 열렸어요. 아직 돌아갈 수 있어요.')}else{gateDraw('그 코드는 아니에요. 안에서 누가 웃었어요.');buzz(60)}};
-$('gI').addEventListener('focus',()=>{typing=true;size()});$('gI').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
+$('gBuy').onclick=()=>{$('gate').classList.remove('on');pick(needI(gc))};
 /* 차고 */
 const STAT=['최고 속도','가속','드리프트','무게','니트로'];
 let gi=ki,garR=false;

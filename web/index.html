@@ -263,14 +263,14 @@ body.ex #hud{box-shadow:inset 0 0 110px rgba(120,0,12,.38)}body.ex.wh #hud{box-s
 #strip.on{display:block;position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);padding:12px 18px 14px;border-radius:18px;background:rgba(10,2,8,.86);box-shadow:0 0 0 2px #ff2434;text-align:center}#strip b{font:400 24px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;color:#ff8a8a}#strip div{display:flex;gap:14px;margin-top:12px}
 #strip span{display:flex;gap:5px;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.1)}#strip i{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.2)}#strip .o{background:#3dff9a;box-shadow:0 0 12px #3dff9a}#strip .pa{opacity:.25}
 #gate{z-index:6;align-items:center;justify-content:center;text-align:center;background:radial-gradient(90% 90% at 50% 40%,rgba(90,0,10,.9),rgba(8,0,3,.97))}#gate.layer{pointer-events:auto}#gate>div{width:100%;max-width:460px;display:grid;gap:12px}
-#gH{font:400 clamp(38px,9cqw,60px)/1.05 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0;color:#ff4a4a;text-shadow:0 0 26px rgba(255,20,30,.8)}#gate p{margin:0;word-break:keep-all;font-size:17px}#gB{font-weight:700;color:#ffc9c9}#gM{color:#ffe27a;font-weight:700;font-size:15px!important;min-height:1.4em}#gLock{display:grid;gap:9px}#gLock[hidden],#gIn[hidden],#gF[hidden]{display:none}
+#gH{font:400 clamp(38px,9cqw,60px)/1.05 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0;color:#ff4a4a;text-shadow:0 0 26px rgba(255,20,30,.8)}#gate p{margin:0;word-break:keep-all;font-size:17px}#gB{font-weight:700;color:#ffc9c9}#gM{color:#ffe27a;font-weight:700;font-size:15px!important;min-height:1.4em}#gBuy[hidden],#gIn[hidden]{display:none}
 body.dead #end{background:linear-gradient(rgba(60,0,8,.35) 10%,rgba(12,0,4,.93) 70%)}body.dead #eT{color:#ff4a4a}body.dead #end .rb{display:none}
 @container app (max-height:560px){.ex #lim{top:calc(12px + var(--st))}#limT{font-size:50px}#lim.hot #limT{font-size:62px}#limG{font-size:14px}#gate>div{gap:8px;max-width:560px}#gate p{font-size:15px}#gate .go,#gate .alt{height:44px;font-size:18px}#gH{font-size:40px}#strip.on{top:38%}}
 body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left;font-size:26px}
 </style>
 <section id="gate" class="layer" role="alertdialog" aria-labelledby="gH"><div>
   <h2 id="gH"></h2><p id="gA"></p><p id="gB"></p><p id="gM" aria-live="polite"></p>
-  <div id="gLock"><form id="gF" class="nf"><input id="gI" maxlength="20" placeholder="비밀 코드" autocomplete="off" aria-label="비밀 코드"><button>입력</button></form><button class="alt" id="gBuy"></button></div>
+  <button class="alt" id="gBuy"></button>
   <button class="go ex" id="gIn">그래도 들어간다</button><button class="alt" id="gBack">돌아갈래요</button>
 </div></section>
 <style>

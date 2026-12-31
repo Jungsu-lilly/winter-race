@@ -58,7 +58,7 @@ try {
   const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk2 > 39));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
-  const c = await b.newContext({ viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
+  const c = await b.newContext({ viewport: { width: 360, height: 749 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
   await m.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
   await m.goto(U); await m.waitForSelector('#tap.rd', { timeout: 90000 }); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.tap.png' });
   await m.touchscreen.tap(60, 700); await m.waitForSelector('#tap', { state: 'hidden' });
@@ -66,7 +66,7 @@ try {
   // 화면을 돌려 그리는 폰에서 파츠 탭과 아래 버튼이 화면 안에 있고 손가락으로 눌린다
   const at = q => m.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, h = document.elementFromPoint(x, y); return { x, y, ok: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && !!h && e.contains(h) }; }, q);
   const finger = async q => { const r = await at(q); assert.ok(r.ok, q + ' 가려지거나 화면 밖'); await m.touchscreen.tap(r.x, r.y); await m.waitForTimeout(300); };
-  await m.setViewportSize({ width: 360, height: 749 }); await m.evaluate(() => { game.save.pt = { cat: 1 }; }); await m.waitForTimeout(400);
+  await m.evaluate(() => { game.save.pt = { cat: 1 }; }); await m.waitForTimeout(400);
   await finger('#ptB'); for (const k of ['tire', 'nitro', 'wing']) { await finger('#slot-' + k); assert.ok(await m.evaluate(k => document.getElementById('slot-' + k).classList.contains('f'), k)); }
   await finger('#part-cat'); assert.ok((await at('#pdM')).ok); await finger('#pdE'); assert.equal(await m.evaluate(() => game.save.eq.wing), 'cat'); await finger('#ptX'); await finger('#kC');
   await c.close();

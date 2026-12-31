@@ -70,7 +70,7 @@ try {
   // 친구 초대: 초대 링크로 처음 온 기기가 한 판을 끝내면 그 친구는 100, 초대한 사람은 150을 받는다
   const invite = await p.evaluate(() => game.invUrl()); assert.match(invite, /\?r=[0-9a-f]{16}$/);
   { const c3 = await b.newContext(), f = await c3.newPage(); f.on('pageerror', e => errs.push('invite ' + e)); await f.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
-    await f.goto(invite); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
+    await f.goto(invite, { waitUntil: 'domcontentloaded', timeout: 90000 }); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.deepEqual(await f.evaluate(() => [game.save.rf, location.search]), [await p.evaluate(() => game.save.pid), '']);
     await f.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
     await f.waitForFunction(() => game.save.rfd === 1, null, { timeout: 30000 }); assert.equal(await f.evaluate(() => game.save.cr), 100); await c3.close(); }

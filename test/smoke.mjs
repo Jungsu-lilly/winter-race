@@ -12,6 +12,8 @@ try {
   for (let i = 0; ; i++) { try { if ((await fetch(U + '/api/health')).ok) break; } catch { } if (i > 60) throw new Error('서버가 안 떴습니다\n' + log); await new Promise(r => setTimeout(r, 500)); }
   const home = await fetch(U + '/'); assert.ok(home.headers.get('content-security-policy')); assert.equal((await fetch(U + '/nope')).status, 404);
   b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // 아래 검사는 한국어 화면 기준이다. 영어 화면은 맨 끝에서 따로 본다
+  { const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = (o = {}) => nc({ locale: 'ko-KR', ...o }); b.newPage = (o = {}) => np({ locale: 'ko-KR', ...o }); }
   const p = await b.newPage({ viewport: { width: 320, height: 568 } }), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|ERR_TUNNEL|ERR_CERT/.test(m.text() + m.location().url)) errs.push(m.text()); });
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
@@ -85,5 +87,13 @@ try {
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
+  // 영어 화면: 브라우저 언어가 영어면 영어로 열리고, 메뉴에 한국어가 남지 않으며, 언어 버튼으로 한국어로 바뀐다
+  { const x = await b.newContext({ locale: 'en-US', viewport: { width: 360, height: 640 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('en ' + e));
+    await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
+    await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    const left = await q.evaluate(() => [document.documentElement.lang, document.getElementById('langB').textContent, (document.getElementById('menu').innerText.match(/[\uac00-\ud7a3][\uac00-\ud7a3 ]*/g) || []).join(' | '), document.querySelector('#menu h1').scrollWidth <= document.querySelector('#menu h1').parentElement.clientWidth + 1]);
+    assert.deepEqual(left, ['en', 'KO', '', true]);
+    await q.click('#langB'); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    assert.deepEqual(await q.evaluate(() => [document.documentElement.lang, document.getElementById('langB').textContent]), ['ko', 'EN']); await x.close(); }
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
 } finally { await b?.close(); try { process.kill(-srv.pid); } catch { } }

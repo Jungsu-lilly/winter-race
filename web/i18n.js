@@ -1,0 +1,266 @@
+/* 언어: 게임 코드는 한국어 원문을 그대로 쓰고, 영어일 때 화면에 나타나는 글자(DOM 글자, 속성, 캔버스 글씨)를 바꾼다.
+   기본값은 브라우저 언어(한국어면 ko, 아니면 en)이고, 메뉴의 언어 버튼으로 바꾸면 이 기기에 저장된다.
+   새 문구를 넣으면 D에 영어를 더한다. npm test(test/i18n.test.mjs)가 빠진 문구를 찾아 준다. */
+(() => {
+  const KEY = 'winter-race-lang', HG = /[\u3131-\u318e\uac00-\ud7a3]/;
+  let lang = '';
+  try { lang = localStorage.getItem(KEY) || ''; } catch (e) { }
+  if (lang !== 'ko' && lang !== 'en') lang = /^ko\b/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'ko' : 'en';
+
+  // 한국어 원문 조각 → 영어. 원문 문자열과 글자 하나까지 같아야 한다 (앞뒤 공백 포함)
+  const D = {
+    // 코스와 구간 안내
+    '무너진다!': 'Collapsing!', '벽을 타라!': 'Ride the wall!', '운석이 떨어진다!': 'Meteors incoming!', '번개 조심!': 'Watch the lightning!',
+    '고래다!!': 'Whale!!', '캥펀치 골목!': 'Kang-punch Alley!', '쿵쿵이 조심!': 'Watch the stompers!', '천장에 구멍!': 'Hole in the ceiling!',
+    '외줄 다리!': 'Tightrope bridge!', '살아서 나가라': 'Get out alive', '납작해질 시간': 'Time to get flattened', '정전': 'Blackout',
+    '마지막 줄': 'Last stretch', '번개밭': 'Lightning field', '돌풍 다리': 'Gust bridge', '삼켜졌다!!': 'Swallowed!!', '벼락 소나기': 'Thunder shower',
+    '피아노 위를 달려!': 'Drive over the piano!', '고양이가 깼다!!': 'The cat woke up!!', '도미노보다 빨리!': 'Beat the dominoes!',
+    '선풍기 바람!': 'Fan wind!', '로딩 중...': 'Loading...', '빨리 감기 ▶▶': 'Fast forward ▶▶', '앞에 길이 없는데요?': 'Where did the road go?',
+    '중력 버그': 'Gravity bug', '가짜 창을 뚫어라!': 'Smash the fake windows!',
+    '노을 눈길': 'Sunset Snow Road', '추월': 'Overtaking', '새벽 첫눈': 'Dawn First Snow', '갈림길': 'Forks', '한밤 빗길': 'Midnight Rain',
+    '물웅덩이': 'Puddles', '오로라 섬': 'Aurora Island', '점프': 'Jumps', '솔숲 8자': 'Pine Figure-8', '입체교차': 'Overpass',
+    '네온 부두': 'Neon Docks', '직각 골목': 'Hairpin Alleys', '눈사태 고개': 'Avalanche Pass', '내리막': 'Downhill', '얼음 탑': 'Ice Tower',
+    '낙하 주의': 'Mind the drop', '불타는 협곡': 'Burning Canyon', '용암 분출': 'Lava bursts', '하늘고래': 'Sky Whale', '숨구멍 발사': 'Blowhole launch',
+    '폭주 놀이공원': 'Runaway Theme Park', '발판 찾기': 'Find the platforms', '거인의 방': "Giant's Room", '지름길': 'Shortcut',
+    '고장 난 게임 세상': 'Broken Game World', '빙하 나선': 'Glacier Spiral',
+    // EXTREME
+    '들어가지 마세요': 'Do not enter', '이 놀이공원은 이미 문을 닫았어요. 안에 불은 켜져 있는데, 켠 사람은 없어요.': "This park closed long ago. The lights are on inside, but nobody turned them on.",
+    '시간 안에 못 나오면 캥푸가 데리러 가요.': "If you don't get out in time, Kangpu comes for you.",
+    '잡혔다!': 'Caught!', '잡혔다…': 'Caught…', '캥푸': 'Kangpu',
+    '입구에서 잡혔어요. 캥푸가 하품했어요.': 'Caught at the entrance. Kangpu yawned.', '첫 발판에서 캥푸가 기다리고 있었어요.': 'Kangpu was waiting at the first platform.',
+    '절반도 못 왔는데, 캥푸는 땀도 안 났어요.': "Not even halfway, and Kangpu didn't break a sweat.", '불이 켜졌을 때는 이미 늦었어요.': 'By the time the lights came on, it was too late.',
+    '거의 다 왔는데. 캥푸도 조금 놀랐어요.': 'So close. Even Kangpu was a little surprised.', '출구가 보였죠? 캥푸도 봤어요.': 'You saw the exit? So did Kangpu.',
+    '고래를 깨우지 마세요': "Don't wake the whale", '하늘고래가 사흘째 아무것도 못 먹었어요. 어제는 구름도 뱉었대요.': "The Sky Whale hasn't eaten in three days. Yesterday it even spat out a cloud.",
+    '시간 안에 못 나오면 저녁밥이 돼요.': "If you don't get out in time, you're dinner.", '꿀꺽!': 'Gulp!', '삼켜졌다…': 'Swallowed…', '고래': 'Whale',
+    '한입 거리도 안 됐어요. 고래가 아직 배고프대요.': 'Not even a mouthful. The whale is still hungry.', '새끼 고래들이 엄마를 불렀어요.': 'The baby whales called their mom.',
+    '뱃속에서 나왔는데 다시 들어갔어요.': 'You got out of the belly, then went right back in.', '번개는 봤는데 뒤는 못 봤네요.': "You saw the lightning, but not what was behind you.",
+    '고래가 입맛을 다시고 있었어요.': 'The whale was licking its lips.', '꼬리까지 다 왔는데, 머리가 돌아봤어요.': 'You made it to the tail, then the head turned around.',
+    ' 그래도 ': ' Still, ', '% 더 갔어요.': '% further than before.', '탈출 성공!': 'Escaped!', '탈출한 적 없음': 'Never escaped',
+    ' 일반 맵에서 1등을 하면 열려요 (혼자 달리기)': ': win 1st on the normal map to unlock (solo)', '잠긴 문 두드리기': 'Knock on the locked door',
+    '그래도 들어간다': 'Go in anyway', '돌아갈래요': 'Go back',
+    // 색과 차
+    '빨강': 'Red', '흰색': 'White', '파랑': 'Blue', '노랑': 'Yellow',
+    '3D를 켤 수 없는 브라우저예요': "This browser can't run 3D",
+    '루돌프': 'Rudolph', 'GT 쿠페': 'GT coupe', '모난 데 없는 균형형. 처음이라면 이 차예요.': 'Well balanced. The car to start with.',
+    '눈토끼': 'Snow Bunny', '핫해치': 'Hot hatch', '작고 가벼워서 툭 치고 나가요. 몸싸움은 피하세요.': 'Small and light, it darts ahead. Avoid bumping.',
+    '북극곰': 'Polar Bear', '픽업트럭': 'Pickup truck', '육중한 덩치. 부딪히면 상대가 밀려나요.': 'Heavy build. Rivals bounce off it.',
+    '고드름': 'Icicle', '드리프트 쿠페': 'Drift coupe', '코너에서 태어난 차. 미끄러질수록 니트로가 쌓여요.': 'Born in the corners. The more it slides, the more nitro it builds.',
+    '눈보라': 'Blizzard', '랠리카': 'Rally car', '한 경기에서 드리프트 부스터 8번': '8 drift boosts in one race',
+    '눈길이 집인 랠리 머신. 코너 탈출이 빨라요.': 'A rally machine at home on snow. Fast out of corners.',
+    '블랙아이스': 'Black Ice', '슈퍼카': 'Supercar', '서로 다른 코스 3곳에서 1위': 'Win 1st on 3 different courses', '직선에서는 아무도 못 따라와요.': 'Nobody keeps up on the straights.',
+    '혜성': 'Comet', '포뮬러': 'Formula', '서로 다른 코스 8곳 완주': 'Finish 8 different courses', '종잇장처럼 가볍고 번개처럼 빨라요. 스치기만 해도 날아가요.': 'Light as paper, fast as lightning. One touch sends it flying.',
+    '오로라': 'Aurora', '르망 프로토타입': 'Le Mans prototype', '★5 빙하 나선에서 1위': 'Win 1st on ★5 Glacier Spiral', '빙하를 정복한 사람만 타는 차.': 'Only for those who conquered the glacier.',
+    '개사기차': 'Totally unfair car', '팀전 크레딧 3,000개 또는 비밀 코드': '3,000 team race credits or a secret code',
+    '이건 반칙이에요. 니트로를 켜면 폴짝 뛰어서 앞차를 넘어가요.': 'This is cheating. Hit nitro and it hops right over the car ahead.',
+    // 길 위의 글씨
+    '26눈 1230': 'SNOW 1230', '눈꽃IC': 'Snowflake IC', '전망탑': 'Lookout Tower', '강변로': 'Riverside Rd', '나루터': 'Ferry Pier', '달빛대교': 'Moonlight Bridge',
+    '소월길': 'Sowol-gil', '솔숲터널': 'Pine Tunnel', '남문': 'South Gate', '시청': 'City Hall', '결승선': 'Finish Line', '광장': 'Plaza',
+    '출 발': 'START', '결 승': 'FINISH', '엄마 사랑해': 'Love you Mom', '캥푸 최고': 'Kangpu rules',
+    '오류': 'Error', '도로를 찾을 수 없습니다.': 'Road not found.', '경고': 'Warning', '중력이 응답하지 않습니다.': 'Gravity is not responding.',
+    '캥푸.exe': 'kangpu.exe', '종료하려면 앞질러 주세요.': 'Overtake to close.', '저장 실패': 'Save failed', '지난 바퀴를 잊어버렸습니다.': 'Forgot the last lap.',
+    '알림': 'Notice', '당신은 지금 너무 빠릅니다.': 'You are going too fast.', '치명적 오류': 'Fatal error', '치명적이진 않아요. 그냥 가세요.': "It's not fatal. Just keep going.",
+    '확인': 'OK', '내 차': 'My car', '나비 (화남)': 'Nabi (angry)', '맵 밖입니다': 'Out of bounds', '여기까지 만들었어요': "We only built this far", '개발자 드림': '— the developer',
+    // 달리는 중
+    '도미노보다 빨랐다!': 'Faster than the dominoes!', '도미노 승...': 'Dominoes win...', '버그 조각 ': 'Bug shard ', '통과!': 'Through!', '가짜 맞네!': 'Fake, as expected!',
+    '벽이 없네?': 'No wall?', '위에서 다시 시작합니다': 'Restarting from above', '부스터!': 'Boost!', '슈퍼 부스터!': 'Super boost!', '울트라 부스터!': 'Ultra boost!',
+    '버그 발생!': 'Bug triggered!', '완벽한 출발!': 'Perfect start!', '출발!': 'Go!', '발사!!!': 'Launch!!!', '화산 폭발!!!': 'Eruption!!!', '띵!!!': 'Ding!!!',
+    '어...?': 'Uh...?', '푸슈우우우!!!': 'Whooosh!!!', '외운 대로!': 'Just as memorized!', '더 빨라졌다!': 'Even faster!', '고래 등을 밟아라!': "Run on the whale's back!",
+    '번개 칠 때 봐라!': 'Look when the lightning strikes!', '아무것도 믿지 마': 'Trust nothing', '초록도 믿지 마': "Don't trust green either", '하늘 계단!': 'Sky stairs!',
+    '진짜 발판을 찾아라!': 'Find the real platforms!', '배신!': 'Betrayal!', '가짜였다!': 'It was fake!', '앗!': 'Oops!', '퍼펙트!': 'Perfect!',
+    '완벽하게 건넜다!': 'Crossed perfectly!', '건넜다!': 'Crossed!', '퍼펙트 착륙!': 'Perfect landing!', '착륙!': 'Landed!', '착지 부스터!': 'Landing boost!',
+    '추락!': 'Fell!', '쾅!': 'Bam!', '보호막!': 'Shield!', '퍽!': 'Thwack!', '쿵!': 'Thud!', '와장창!': 'Crash!', '콰앙!': 'Kaboom!', '찌릿!': 'Zap!',
+    '캥펀치!!': 'Kang-punch!!', '철썩!': 'Splash!', '납작!!': 'Squash!!', '휙!!': 'Whoosh!!', '왼쪽': 'Left', '오른쪽': 'Right', ' 급커브': ' sharp turn', '왼쪽 급커브': 'Sharp left', '오른쪽 급커브': 'Sharp right',
+    '밀어냈다!': 'Pushed!', '날려버렸다!': 'Sent flying!', '뛰어넘기!': 'Leapfrog!', '아슬아슬 +니트로': 'Close call +nitro', '추월!': 'Overtake!',
+    '마지막 바퀴!': 'Final lap!', '<b>순서를 외워라</b><div>': '<b>Memorize the order</b><div>', '순서를 외워라': 'Memorize the order',
+    '소리 켜기': 'Sound on', '소리 끄기': 'Sound off', '소리': 'Sound',
+    // 결과
+    '다시 도전': 'Try again', '달린 거리': 'Distance', '가장 멀리': 'Furthest', '번째 도전': 'Attempt', '다른 코스로': 'Another course', '다시 달리기': 'Race again',
+    '새 차 잠금 해제: ': 'New car unlocked: ', '새 코스가 열렸어요: ': 'New course unlocked: ', '우승!': 'You won!',
+    '캥푸 기록은 반칙이라 최고 기록과 랭킹에 넣지 않아요.': "Kangpu is cheating, so its times don't count for best times or rankings.",
+    '이 코스의 첫 기록이에요.': 'Your first time on this course.', '기록': 'Time', '최고 km/h': 'Top km/h', '남긴 시간': 'Time left', '다음: ': 'Next: ',
+    '다음 코스': 'Next course', '이전 코스': 'Previous course', '랭킹 보기': 'View rankings', '처음으로': 'Main menu',
+    // 파츠
+    '엔진': 'Engine', '타이어': 'Tires', '니트로': 'Nitro', '날개': 'Wing',
+    '노을 점화기': 'Sunset Igniter', '아슬아슬 추월': 'Close overtakes', '드리프트로 니트로가 더 빨리 차요': 'Drifting fills nitro faster', '니트로 최고 속도가 조금 내려가요': 'Nitro top speed drops a little',
+    '첫눈 크랭크': 'First Snow Crank', '벽 충돌': 'Wall hits', '가속이 빨라져요': 'Faster acceleration', '최고 속도가 조금 내려가요': 'Top speed drops a little',
+    '빗길 배수 타이어': 'Rain Drain Tires', '드리프트한 시간': 'Drift time', '드리프트가 더 크게 꺾이고 웅덩이에서 덜 미끄러져요': 'Drifts turn harder and slip less in puddles', '가속이 조금 느려져요': 'Acceleration drops a little',
+    '오로라 날개': 'Aurora Wing', '하늘에 떠 있는 시간': 'Air time', '공중에서 방향을 훨씬 잘 바꿔요': 'Much better steering in the air',
+    '솔잎 타이어': 'Pine Needle Tires', '울트라 부스터': 'Ultra boosts', '드리프트 부스터가 더 빨리 모여요': 'Drift boosts charge faster', '드리프트가 조금 덜 꺾여요': 'Drifts turn a little less',
+    '네온 인버터': 'Neon Inverter', '드리프트 부스터': 'Drift boosts', '드리프트 부스터가 더 오래 가요': 'Drift boosts last longer',
+    '눈사태 분사구': 'Avalanche Jet', '완주 시간': 'Finish time', '니트로 최고 속도가 올라가요': 'Higher nitro top speed', '니트로가 더 빨리 닳아요': 'Nitro drains faster',
+    '얼음 송곳 타이어': 'Ice Spike Tires', '벽 충돌과 추락': 'Wall hits and falls', '급커브에서 속도를 덜 잃어요': 'Lose less speed in sharp turns',
+    '마그마 엔진': 'Magma Engine', '장애물에 맞은 횟수': 'Obstacle hits', '최고 속도가 올라가요': 'Higher top speed', '가속이 느려져요': 'Slower acceleration',
+    '고래 숨구멍': 'Whale Blowhole', '하늘의 링': 'Sky rings', '니트로가 폭발하듯 밀어줘요': 'Nitro kicks in like an explosion', '니트로가 훨씬 빨리 닳아요': 'Nitro drains much faster',
+    '바람개비': 'Pinwheel', '징검다리 완벽하게 건너기': 'Perfect stepping-stone crossings', '니트로를 채운 채로 출발해요': 'Start with nitro filled', '니트로가 조금 천천히 차요': 'Nitro fills a little slower',
+    '캥푸 스프링': 'Kangpu Spring', '탈출할 때까지 추락': 'Falls before escaping', '추락해도 훨씬 빨리 돌아와요': 'Recover much faster after falling', '가벼워져서 몸싸움에 약해요': 'Lighter, so weaker in bumps',
+    '고래 꼬리': 'Whale Tail', '남기고 탈출한 시간': 'Time left at escape', '니트로가 오래 가요': 'Nitro lasts longer',
+    '고양이 귀': 'Cat Ears', '장애물을 막아 주는 보호막이 생겨요 (단계만큼)': 'Get shields that block obstacles (one per level)',
+    '버그 난 엔진': 'Buggy Engine', '버그 조각 줍기': 'Bug shards collected', '달리다 보면 가끔 저절로 부스터가 터져요': 'Sometimes boosts fire on their own', '니트로가 조금 빨리 닳아요': 'Nitro drains a little faster',
+    '도전 실패': 'Challenge failed', '달성!': 'Done!', '파츠 강화': 'Part upgraded', '새 파츠': 'New part', ' ★★★ 완성! ': ' ★★★ complete! ', '도전 ': 'Challenge ',
+    '비어 있음': 'Empty', '미획득': 'Not earned', '</b> 혼자 완주: ': '</b> solo finish: ', ' 혼자 완주: ': ' solo finish: ', '빼기': 'Remove', '끼우기': 'Equip',
+    '이 맵으로 가기': 'Go to this map', '도전하러 가기': 'Go take the challenge', '파츠': 'Parts', '순정': 'Stock', '저장': 'Save', '닫기': 'Close',
+    // 랭킹
+    '이름 없음': 'No name', '랭킹을 불러오는 중이에요.': 'Loading rankings.', '전체 랭킹은 아직 준비 중이에요. 기록은 이 기기에 저장돼요.': 'Global rankings are not ready yet. Times are saved on this device.',
+    '랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.': "Couldn't reach the ranking server. Try again in a moment.",
+    '여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.': "Rankings aren't available here. Open it while signed in to Claude to see them.",
+    '아직 기록이 없어요. 첫 기록의 주인공이 되어보세요.': 'No times yet. Be the first!', '내 순위 ': 'My rank ', '내 기록 ': 'My time ', ', 아직 랭킹에 없어요': ', not ranked yet',
+    '이 코스를 완주하면 기록이 올라가요': 'Finish this course to post a time', '기록을 이 기기에 저장했어요.': 'Time saved on this device.',
+    '랭킹에 연결되지 않아 이 기기에만 저장했어요.': "Couldn't reach rankings, so it's saved on this device only.", '랭킹에 연결하는 중이에요.': 'Connecting to rankings.',
+    '보기 권한이라 랭킹에 올릴 수 없어요. 만든 사람에게 편집 권한을 받으면 올라가요.': "You have view access, so you can't post times. Ask the creator for edit access.",
+    '전체 랭킹 ': 'Global rank ', '랭킹에 올리는 중이에요.': 'Posting your time.', '이름을 정하면 랭킹에 올라가요.': 'Pick a name to join the rankings.',
+    '랭킹': 'Rankings', '올리기': 'Post', '랭킹에 표시할 이름': 'Name shown in rankings', '코스별 랭킹': 'Rankings by course',
+    // 팀전
+    '그런 방이 없어요. 코드를 다시 확인해 주세요.': "That room doesn't exist. Check the code.", '방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.': 'The room is full. Up to 8 players.',
+    '방장이 내보내서 이 방에는 다시 들어갈 수 없어요.': "The host removed you, so you can't rejoin this room.", '다른 창에서 같은 방에 들어가서 여기는 나왔어요.': 'You joined this room in another window, so you left here.',
+    '두 팀에 한 명씩은 있어야 시작할 수 있어요.': 'Each team needs at least one player to start.', '아직 준비하지 않은 사람이 있어요.': "Someone isn't ready yet.",
+    '연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.': 'Someone disconnected. Wait or remove them.', '연결이 끊겨서 방에서 나왔어요.': 'Disconnected, so you left the room.',
+    '서버에 연결하지 못했어요. 잠시 뒤 다시 해주세요.': "Couldn't reach the server. Try again in a moment.", '다시 연결하는 중이에요.': 'Reconnecting.',
+    'ㅋㅋㅋㅋㅋ': 'lol', '준비해!': 'Get ready!', '한 판 더!': 'One more!', '잘한다!': 'Nice!', '캥푸 반칙 ㅋㅋ': 'Kangpu is cheating lol', 'ㅠㅠㅠ': 'T_T',
+    '다시 연결되면 보낼 수 있어요.': 'You can send once reconnected.', '방을 만드는 중이에요.': 'Creating the room.', '방에 들어가는 중이에요.': 'Joining the room.',
+    '방 코드가 겹쳤어요. 한 번 더 눌러주세요.': 'That room code was taken. Tap once more.', '방에서 나왔어요.': 'You left the room.', '조금만 천천히 보내주세요.': 'Please send a little slower.',
+    ' 1등 통과!': ' finished 1st!', '곧 출발해요': 'Starting soon', ' 팀!': ' team!', '마감!': 'Closed!', '연결 끊김': 'Disconnected', '방장': 'Host', '준비': 'Ready',
+    '경기 중': 'Racing', '대기': 'Waiting', '내보내기': 'Remove', '정말요?': 'Sure?', ' 내보내기': ' remove', '완주!': 'Finished!', '친구와 팀전': 'Team race',
+    '방 ': 'Room ', '팀전': 'Team race', '크레딧 ': 'Credits ', '팀전 서버를 준비하고 있어요. 조금만 기다려 주세요!': 'Getting the team race server ready. Hang on!',
+    '내 이름': 'My name', '이름부터 정해주세요.': 'Pick a name first.', '방 코드 5자리': '5-letter room code', '방 코드': 'Room code', '들어가기': 'Enter',
+    '코드는 영어와 숫자 5자리예요.': 'The code is 5 letters and numbers.', '새 방 만들기': 'Create new room', '방 만들기': 'Create room', '초대받은 방 들어가기': 'Join invited room',
+    '2명부터 8명까지, 실제 사람끼리 두 팀으로 겨뤄요. 끝까지 달리면 크레딧을 받아요.': '2 to 8 real players race in two teams. Finish to earn credits.',
+    '연결하는 중이에요.': 'Connecting.', ' 팀 ': ' team ', '아직 아무도 없어요': 'Nobody here yet', '초대하기': 'Invite',
+    '님이 팀전에 초대했어요! 방 코드 ': ' invited you to a team race! Room code ', '초대 링크를 복사했어요.': 'Invite link copied.', '이 코드를 알려주세요: ': 'Share this code: ',
+    '파츠 ': 'Parts ', '파츠 켬': 'Parts on', '파츠 끔': 'Parts off', '차 바꾸기': 'Change car', '팀 바꾸기': 'Switch team', '경기 중이에요': 'Race in progress',
+    '시작!': 'Start!', '친구를 초대하세요': 'Invite friends', '모두 준비하면 시작': 'Starts when all are ready', '준비 취소': 'Cancel ready', '준비!': 'Ready!',
+    '다른 사람들이 들어오길 기다리는 중이에요.': 'Waiting for others to join.', '무승부': 'Draw', '우리 팀 승리!': 'Your team wins!', '아쉽게 졌어요': 'So close. You lost',
+    ' 팀 승리!': ' team wins!', ' 팀': ' team', '팀원 점수의 평균으로 겨뤄요': "Teams are scored by their players' average", '크레딧': 'Credits',
+    '완주하면 크레딧을 받아요': 'Finish to earn credits', '차고에서 캥푸를 열 수 있어요!': 'You can unlock Kangpu in the garage!', '대기실로': 'Back to lobby', '미완주': 'DNF',
+    '채팅': 'Chat', '나가기': 'Leave', '메시지 보내기': 'Send a message', '메시지': 'Message', '채팅 닫기': 'Close chat', '보내기': 'Send',
+    // 소식
+    '지름길이 생겼어요': 'Shortcuts are here', '거인의 방과 고장 난 게임 세상에 지름길이 두 개씩 생겼어요. 좁고 위험한 대신 훨씬 빨라요.': "Giant's Room and Broken Game World each got two shortcuts. Narrow and risky, but much faster.",
+    '라이벌도 가끔 지름길로 가요. 방심하지 마세요.': "Rivals take shortcuts sometimes too. Stay alert.", '표지판이 없는 지름길도 하나 있어요. 수상한 벽을 잘 보세요.': "One shortcut has no sign. Watch for suspicious walls.",
+    '고장 난 게임 세상 새 단장': 'Broken Game World makeover', '정신없던 배경과 장애물을 확 줄였어요. 이제 구간마다 볼거리가 하나씩이에요.': 'We cut back the busy background and obstacles. Now each section has one highlight.',
+    '▶▶ 레인을 밟으면 빨라지고 ◀◀ 레인을 밟으면 느려져요.': '▶▶ lanes speed you up and ◀◀ lanes slow you down.', '거인의 방 새 단장': "Giant's Room makeover",
+    '휴지심 터널과 자 다리가 지름길로 바뀌었어요.': 'The toilet-roll tunnel and ruler bridge became shortcuts.', '로봇 청소기가 퇴근하고 커다란 선풍기가 출근했어요.': 'The robot vacuum clocked out and a giant fan clocked in.',
+    '고친 점': 'Fixes', '가로 화면에서 파츠 목록이 안 움직이고 아래 버튼이 잘리던 문제를 고쳤어요. 이제 엔진, 타이어, 니트로, 날개가 탭으로 나뉘어요.': "Fixed the parts list not scrolling and bottom buttons getting cut off in landscape. Engine, tires, nitro and wing now have their own tabs.",
+    '목록을 민 다음 첫 터치가 안 먹던 문제와, 차고에서 닫기 버튼이 가려지던 문제도 고쳤어요.': 'Also fixed the first tap after scrolling being ignored, and the garage close button being hidden.',
+    '두 맵은 길이 새로 바뀌어서 랭킹도 처음부터 다시 시작해요. 얻은 파츠는 그대로예요.': 'Both maps have new roads, so their rankings start over. Parts you earned stay.',
+    '새 맵 두 개, 파츠, 내 차고': 'Two new maps, parts, my garage', "새 맵: 거인의 방": "New map: Giant's Room",
+    '장난감만큼 작아져서 방 안을 달려요. 길이 넓어서 누구나 달릴 만해요.': 'Shrink to toy size and race around a room. The road is wide, so anyone can drive it.',
+    '피아노 건반 위를 지나면 노래가 나오고, 토스터가 침대까지 쏘아 올려요.': 'Drive over the piano keys to play a tune, and the toaster launches you onto the bed.',
+    '고양이는 웬만하면 깨우지 마세요.': 'Try not to wake the cat.', '새 맵: 고장 난 게임 세상': 'New map: Broken Game World',
+    '길이 늦게 뜨고, 중력이 고장 났어요. 저희 잘못 아니에요.': "The road loads late and gravity is broken. Not our fault.", '맵 밖으로 떨어져도 당황하지 마세요.': "Don't panic if you fall off the map.",
+    '맵마다 전용 파츠가 하나씩 생겼어요. 도전을 깨면 얻고, 더 어려운 도전을 깨면 ★★★까지 강해져요.': 'Each map now has its own part. Beat its challenge to earn it, and harder ones to upgrade it up to ★★★.',
+    '엔진, 타이어, 니트로, 날개에 하나씩 끼워요. 장점과 단점이 있으니 맵에 맞게 골라보세요.': 'Equip one each for engine, tires, nitro and wing. Each has pros and cons, so pick for the map.',
+    '끼운 파츠는 차 겉모습에도 보여요.': 'Equipped parts show on your car.', '랭킹과 팀전': 'Rankings and team races',
+    '랭킹이 순정과 파츠로 나뉘었어요. 지금까지의 기록은 순정 랭킹에 그대로 있어요.': 'Rankings are now split into stock and parts. Your earlier times stay in the stock rankings.',
+    '팀전은 방장이 파츠 성능을 켜고 끌 수 있어요. 꺼도 겉모습은 보여요.': 'In team races the host can turn part effects on or off. Their looks stay either way.',
+    '내 차고': 'My garage', '진행 상황이 서버에 자동으로 저장돼요. 가입은 필요 없어요.': 'Progress saves to the server automatically. No sign-up needed.',
+    '이어하기 코드를 만들면 다른 폰이나 PC에서도 내 차로 달릴 수 있어요.': 'Make a continue code to race your cars on another phone or PC.',
+    '하늘고래 EXTREME이 열렸어요. 고래한테 먹히기 전에 탈출하세요.': 'Sky Whale EXTREME is open. Escape before the whale eats you.',
+    '폭주 놀이공원과 하늘고래 EXTREME은 각자 일반 맵에서 1등을 하면 열려요.': 'Runaway Theme Park and Sky Whale EXTREME each unlock when you win 1st on the normal map.',
+    '노을 눈길, 새벽 첫눈, 한밤 빗길에서 추월할 차들이 안 보이던 문제를 고쳤어요.': 'Fixed cars to overtake not showing on Sunset Snow Road, Dawn First Snow and Midnight Rain.',
+    '화면이 번쩍이는 효과를 크게 줄였어요.': 'Greatly reduced screen flashing.', '드리프트 소리를 새로 만들었어요.': 'New drift sounds.',
+    '팀전, 캥푸, 그리고 EXTREME': 'Team races, Kangpu and EXTREME', '방을 만들어 친구를 초대하고 두 팀으로 겨뤄요. 방 채팅도 돼요.': 'Create a room, invite friends and race in two teams. Room chat included.',
+    '팀전을 끝까지 달리면 크레딧을 받아요.': 'Finish a team race to earn credits.', '주머니에 새끼를 태운 캥거루 차가 나왔어요. 크레딧 3,000으로 열 수 있어요.': 'A kangaroo car with a joey in its pouch is here. Unlock it for 3,000 credits.',
+    '새 코스': 'New courses', '불타는 협곡, 하늘고래, 폭주 놀이공원이 열렸어요.': 'Burning Canyon, Sky Whale and Runaway Theme Park are open.',
+    '폭주 놀이공원 EXTREME이 열렸어요. 시간 안에 못 나오면 캥푸가 데리러 가요.': "Runaway Theme Park EXTREME is open. If you don't get out in time, Kangpu comes for you.",
+    '오픈': 'Launch', 'Snow Drift Club이 문을 열었어요': 'Snow Drift Club is open', '시작': 'Start', '코스 8곳, 라이벌 7대, 드리프트 부스터 3단계로 출발했어요.': 'Launched with 8 courses, 7 rivals and 3-stage drift boosts.',
+    '전체 랭킹이 열렸어요. 이름을 정하면 기록이 올라가요.': 'Global rankings are open. Pick a name to post your times.', '업데이트': 'Updates', '업데이트 소식': 'Updates',
+    '</time></summary><p class="gm"><i>GM</i>캥푸 운영자</p>': '</time></summary><p class="gm"><i>GM</i>Kangpu, operator</p>', '캥푸 운영자': 'Kangpu, operator',
+    // 내 차고 저장
+    '이름 없는 레이서': 'Nameless racer', '서버에 자동으로 저장되고 있어요.': 'Saving to the server automatically.', '서버에 연결하는 중이에요.': 'Connecting to the server.',
+    '지금은 이 기기에만 저장돼요.': 'For now, saved on this device only.', '아직 만들지 않았어요': 'Not made yet', '코드 복사': 'Copy code', '이어하기 코드 만들기': 'Make continue code',
+    '만드는 중이에요.': 'Making it.', '코드를 만들었어요. 캡처하거나 적어두세요.': 'Code made. Screenshot it or write it down.', '만들지 못했어요. 잠시 뒤 다시 해주세요.': "Couldn't make it. Try again in a moment.",
+    '복사했어요. 다른 기기에서 이 창을 열고 붙여넣으세요.': 'Copied. Open this window on another device and paste it.', '복사가 안 되면 화면을 캡처해 두세요.': "If copying doesn't work, take a screenshot.",
+    '차고를 불러오는 중이에요.': 'Loading your garage.', '불러왔어요! 이 기기에 있던 기록도 합쳤어요.': 'Loaded! Times from this device were merged in.',
+    '너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.': 'Too many tries. Try again in a minute.', '그런 코드가 없어요. 12자리를 다시 확인해 주세요.': "That code doesn't exist. Check all 12 characters.",
+    '불러오지 못했어요. 잠시 뒤 다시 해주세요.': "Couldn't load it. Try again in a moment.", '불러오기': 'Load', '새 코드로 바꾸기': 'Get a new code',
+    '이어하기 코드로 다른 기기에서 내 차고를 열어요. 이 코드를 아는 사람은 누구나 열 수 있으니 남에게 보여주지 마세요.': "Use a continue code to open your garage on another device. Anyone with the code can open it, so don't share it.",
+    '다른 기기의 코드': 'Code from another device', '이어하기 코드': 'Continue code', '내 차고 저장과 이어하기': 'My garage: save and continue',
+    'Snow Drift Club에서 한 판 붙자!': "Let's race in Snow Drift Club!",
+    // 메뉴와 설정
+    '그래픽 자동': 'Graphics: auto', '그래픽 높음': 'Graphics: high', '그래픽 절약': 'Graphics: low', '가로 화면': 'Landscape', '세로 화면': 'Portrait',
+    '전체 화면 끄기': 'Exit full screen', '전체 화면': 'Full screen', '잠겨 있음': 'Locked', '최고 ': 'Best ', '바퀴': 'laps', '출발하기': 'Start race',
+    ' 달리러 가기': ': go race', '최고 속도': 'Top speed', '가속': 'Acceleration', '드리프트': 'Drift', '무게': 'Weight', '차 바꾸기 (': 'Change car (',
+    '잠김: ': 'Locked: ', '이 차로 결정': 'Choose this car', '아직 잠겨 있어요': 'Still locked', ' (잠김)': ' (locked)', ' (팀전에서 모아요)': ' (earn in team races)',
+    '크레딧이 모자라요': 'Not enough credits', '캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.': 'Kangpu opened its pouch! Now go hop along.', '그 코드는 아니에요.': "That's not the code.",
+    '드리프트를 길게 끌었다 놓으면 부스터가 터져요. 점프대, 갈림길, 끊어진 다리를 조심하세요.': 'Hold a long drift, then release for a boost. Watch out for ramps, forks and broken bridges.',
+    '브라우저로 열기': 'Open in browser', '코스를 만드는 중': 'Building the course', '입력': 'Enter', '비밀 코드': 'Secret code', '일시정지': 'Paused',
+    '화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 조향, Space 드리프트, Shift 니트로, P 일시정지예요.': 'Hold the bottom-left of the screen and slide left or right to steer. Keyboard: ← → steer, Space drift, Shift nitro, P pause.',
+    '계속 달리기': 'Resume', '화면을 눌러 시작하세요': 'Tap the screen to start', '레이싱 게임 화면': 'Racing game screen', '링크 공유': 'Share link',
+    '소리 켜기 끄기': 'Sound on/off', '코스': 'Course', '차고': 'Garage', '이전 차': 'Previous car', '차 목록': 'Car list', '다음 차': 'Next car', '차 색상': 'Car color',
+    '조향: 누른 채 좌우로 밀기': 'Steering: hold and slide left or right', '난이도 ': 'Difficulty ', '언어': 'Language'
+  };
+  // 숫자가 끼는 문장: 조각 바꾸기 전에 먼저 바꾼다 (순서대로)
+  const N = '([\\d.,]+)', U = { '번': '', '개': '', '초': ' s', '': '' };
+  const R = [
+    [new RegExp(`내 순위 ${N}위 / ${N}명`), (m, a, b) => `My rank #${a} of ${b}`],
+    [new RegExp(`전체 랭킹 ${N}위 / ${N}명`), (m, a, b) => `Global rank #${a} of ${b}`],
+    [new RegExp(`^${N}위 완주$`), (m, a) => `Finished #${a}`],
+    [new RegExp(`${N}번 만에 살아서 나왔어요\\. ?`), (m, a) => `Escaped on attempt ${a}. `],
+    [new RegExp(`최고 기록을 ${N}초 줄였어요\\.`), (m, a) => `New best, ${a} s faster.`],
+    [new RegExp(`최고 기록까지 ${N}초 남았어요\\.`), (m, a) => `${a} s off your best.`],
+    [new RegExp(` 그래도 ${N}% 더 갔어요\\.`), (m, a) => ` Still, you got ${a}% further than before.`],
+    [new RegExp(`파츠 ${N}개, 크레딧 ${N}, 1등 해 본 코스 ${N}곳`), (m, a, b, c) => `Parts ${a} · Credits ${b} · 1st places ${c}`],
+    [new RegExp(`크레딧 ${N}으로 열기`), (m, a) => `Unlock for ${a} credits`],
+    [new RegExp(`캥푸까지 ${N}`), (m, a) => `${a} credits to Kangpu`],
+    [new RegExp(`마감까지 ${N}초`), (m, a) => `Closing in ${a} s`],
+    [new RegExp(`${N} / ${N} 바퀴`), (m, a, b) => `Lap ${a}/${b}`],
+    [new RegExp(`${N}바퀴째`), (m, a) => `Lap ${a}`],
+    [new RegExp(`${N}바퀴`), (m, a) => `${a} laps`],
+    [new RegExp(`${N}m 벌었다!`), (m, a) => `Gained ${a} m!`],
+    [new RegExp(`${N}m 뒤`), (m, a) => `${a} m behind`],
+    [new RegExp(`${N}등 통과`), (m, a) => `finished #${a}`],
+    [new RegExp(`${N}번 남음`), (m, a) => `${a} left`],
+    [new RegExp(`${N}연속!`), (m, a) => `${a} combo!`],
+    [new RegExp(`${N} 링!`), (m, a) => `${a} rings!`],
+    [new RegExp(`난이도 (보라 )?별 ${N}개`), (m, p, a) => `Difficulty ${p ? 'purple ' : ''}${a} stars`],
+    [new RegExp(`${N}/${N} 모음, 별 ${N}/${N}`), (m, a, b, c, d) => `${a}/${b} collected, ${c}/${d} stars`],
+    [/^(.+) 달리러 가기$/, (m, a) => `Race ${a}`]
+  ];
+  // 단위가 붙은 숫자: 조각을 바꾼 뒤에 남은 것만 바꾼다 (원문 문장 안의 '8번' 같은 글자를 먼저 건드리지 않게)
+  const R2 = [
+    [new RegExp(`${N}(번|개|초)? ?이상 탈출`), (m, a, u) => `≥ ${a}${U[u || '']}`],
+    [new RegExp(`${N}(번|개|초)? ?으로 탈출`), (m, a, u) => `${a}${U[u || '']} at escape`],
+    [new RegExp(`${N}(번|개|초)? ?이하`), (m, a, u) => `≤ ${a}${U[u || '']}`],
+    [new RegExp(`${N}(번|개|초)? ?이상`), (m, a, u) => `≥ ${a}${U[u || '']}`],
+    [new RegExp(`${N}번 ?으로 완주`), (m, a) => `= ${a}`],
+    [new RegExp(`${N}(번|개)(?![\\uac00-\\ud7a3])`, 'g'), (m, a) => a],
+    [new RegExp(`${N}초(?![\\uac00-\\ud7a3])`, 'g'), (m, a) => `${a} s`]
+  ];
+  const keys = Object.keys(D).sort((a, b) => b.length - a.length);
+  const big = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const exact = s => { const t = s.trim(); return t && D[t] !== undefined ? s.replace(t, D[t]) : s; };
+  function tr(s) {
+    if (lang !== 'en' || typeof s !== 'string' || !HG.test(s)) return s;
+    const e = exact(s); if (e !== s) return e;
+    let o = s; for (const [r, f] of R) o = o.replace(r, f);
+    o = o.replace(big, m => D[m]); for (const [r, f] of R2) o = o.replace(r, f);
+    return o.replace(/ {2,}/g, ' ');
+  }
+
+  const api = { lang, tr, exact, D, R, R2, set(l) { try { localStorage.setItem(KEY, l); } catch (e) { } location.reload(); } };
+  if (typeof window === 'undefined') { globalThis.I18N = api; return; }
+  window.I18N = api; window.L = tr;
+  document.documentElement.lang = lang;
+  // 메뉴의 언어 버튼: 지금이 한국어면 EN, 영어면 KO를 보이고, 누르면 바꿔서 다시 연다
+  const btn = document.getElementById('langB');
+  if (btn) { btn.textContent = lang === 'en' ? 'KO' : 'EN'; btn.setAttribute('aria-label', lang === 'en' ? 'Language: switch to Korean' : '언어: 영어로 바꾸기'); btn.onclick = () => api.set(lang === 'en' ? 'ko' : 'en'); }
+  if (lang !== 'en') return;
+
+  // 캔버스 글씨 (길 위 표지판, 오류 창)
+  const C = CanvasRenderingContext2D.prototype;
+  for (const f of ['fillText', 'strokeText', 'measureText']) { const o = C[f]; C[f] = function (t, ...a) { return o.call(this, typeof t === 'string' ? tr(t) : t, ...a); }; }
+
+  // DOM: 처음 한 번 훑고, 이후 바뀌는 글자를 따라간다. 채팅 기록(사람이 쓴 글)은 문구 전체가 같을 때만 바꾼다
+  const ATTR = ['placeholder', 'aria-label', 'title'];
+  const raw = n => n.parentElement && n.parentElement.closest('#chL,[data-raw]');
+  const text = n => { const v = n.nodeValue; if (HG.test(v)) { const t = raw(n) ? exact(v) : tr(v); if (t !== v) n.nodeValue = t; } };
+  const attr = (e, a) => { const v = e.getAttribute(a); if (v && HG.test(v)) { const t = tr(v); if (t !== v) e.setAttribute(a, t); } };
+  const walk = n => {
+    if (n.nodeType === 3) return text(n);
+    if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'INPUT' && n.type !== 'button') { if (n.nodeType === 1) ATTR.forEach(a => attr(n, a)); return; }
+    ATTR.forEach(a => attr(n, a));
+    for (let c = n.firstChild; c; c = c.nextSibling) walk(c);
+  };
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') text(m.target); else if (m.type === 'attributes') attr(m.target, m.attributeName); else m.addedNodes.forEach(walk); } })
+    .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
+  walk(document.documentElement);
+})();

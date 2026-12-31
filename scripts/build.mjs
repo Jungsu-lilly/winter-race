@@ -4,6 +4,6 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 const origin = (process.env.SITE_ORIGIN || 'http://localhost:8787').replace(/\/$/, '');
 rmSync('dist', { recursive: true, force: true });
 cpSync('web', 'dist', { recursive: true });
-const hash = createHash('sha256').update(readFileSync('web/game.js')).digest('hex').slice(0, 10);
-writeFileSync('dist/index.html', readFileSync('web/index.html', 'utf8').replaceAll('%ORIGIN%', origin).replaceAll('%HASH%', hash).replaceAll('%API%', process.env.RACE_API || '/api').replaceAll('%SHARE%', process.env.SHARE_URL || ''));
+const hashOf = f => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 10), hash = hashOf('web/game.js');
+writeFileSync('dist/index.html', readFileSync('web/index.html', 'utf8').replaceAll('%ORIGIN%', origin).replaceAll('%HASH%', hash).replaceAll('%I18N%', hashOf('web/i18n.js')).replaceAll('%API%', process.env.RACE_API || '/api').replaceAll('%SHARE%', process.env.SHARE_URL || ''));
 console.log(`built dist/ for ${origin} (game.js ${hash})`);

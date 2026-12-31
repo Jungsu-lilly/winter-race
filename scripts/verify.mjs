@@ -31,7 +31,7 @@ async function check() {
   if (days < 10) throw new Error(`인증서가 ${days}일 뒤 만료됩니다`);
   const get = async path => { const r = await fetch(`https://${host}${path}`); if (!r.ok) throw new Error(`${path} → ${r.status}`); return r; };
   const page = await get('/'), html = await page.text();
-  if (!html.includes('겨울질주')) throw new Error('첫 화면이 다릅니다');
+  if (!html.includes('Snow Drift Club')) throw new Error('첫 화면이 다릅니다');
   for (const h of ['strict-transport-security', 'content-security-policy', 'x-content-type-options']) if (!page.headers.get(h)) throw new Error(`헤더 없음: ${h}`);
   await get('/' + html.match(/game\.js\?v=\w+/)[0]); await get('/vendor/three-0.147.0.min.js');
   const health = await (await get('/api/health')).json();

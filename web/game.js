@@ -1,4 +1,4 @@
-/* 겨울질주 3: 트랙, 그래픽, 게임 진행. index.html이 이 파일을 불러온다. */
+/* Snow Drift Club 3: 트랙, 그래픽, 게임 진행. index.html이 이 파일을 불러온다. */
 {
 /* 트랙 조각: ['s',길이,옵션] 직선, ['l'|'r',각도,반지름,옵션] 코너.
    옵션: dy 높이 변화, w 반폭, el 고가, adj 닫힐 때 길이를 맞추는 직선, F 장치(위치는 조각 안의 비율)
@@ -162,6 +162,8 @@ const PAINT=[['빨강','#d40f28'],['흰색','#e6e9f0'],['파랑','#1048dc'],['�
 
 /* ---------- 저장 (이전 판의 기록은 코스 이름으로 옮긴다) ---------- */
 let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},nw:''};
+// 영어 화면일 때 글자를 바꾼다 (i18n.js). 공유 문구와 줄바꿈해서 그리는 글씨처럼 DOM 밖에서 쓰는 글자에만 직접 쓴다
+const T_=s=>window.L?window.L(s):s;
 // itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
@@ -1080,7 +1082,7 @@ if(uWire>.01){vec2 e=S*.5-abs(u);float w=.12+.0022*D,l=smoothstep(w,0.,min(e.x,e
 const underM=mat(RV,missF+`uniform float uWire;`+RF+`void main(){vec3 d=uCam-vW;float D=length(d);vec2 p=vW.xz;vec3 c=uGround*(uAmb*.8+.3*uKey);vec2 e=abs(fract(p/16.)-.5)*16.,e2=abs(fract(p/128.)-.5)*128.;float l=smoothstep(.12+.002*D,0.,8.-max(e.x,e.y))*exp(-D*.006)*.5+smoothstep(.4+.003*D,0.,64.-max(e2.x,e2.y));c=mix(c,vec3(0.,.015,.01),uWire);c=mix(c,mix(uMid*1.1,vec3(.06,.8,.35),uWire),l*.55);gl_FragColor=vec4(mix(c,fogc(-d),1.-exp(-pow(D*.0011,1.5))),1.);}`,{u:GU});
 // 오류 창: 가짜는 살짝 떨리고 비친다
 const winT=[['오류','도로를 찾을 수 없습니다.'],['경고','중력이 응답하지 않습니다.'],['캥푸.exe','종료하려면 앞질러 주세요.'],['저장 실패','지난 바퀴를 잊어버렸습니다.'],['알림','당신은 지금 너무 빠릅니다.'],['치명적 오류','치명적이진 않아요. 그냥 가세요.']].map(([a,b],i)=>canvasTex2(512,384,(x,w,h)=>{const c=['#1f49c8','#c82f6a','#138a7a'][i%3];x.fillStyle='#dfe4ee';x.fillRect(0,0,w,h);x.fillStyle=c;x.fillRect(8,8,w-16,64);x.fillStyle='#fff';x.font='700 38px "IBM Plex Sans KR",sans-serif';x.textBaseline='middle';x.fillText(a,28,42);x.fillStyle='#e8404a';x.fillRect(w-66,16,48,48);x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();x.moveTo(w-54,28);x.lineTo(w-30,52);x.moveTo(w-30,28);x.lineTo(w-54,52);x.stroke();
-  x.fillStyle='#e8404a';x.beginPath();x.arc(92,190,52,0,7);x.fill();x.fillStyle='#fff';x.font='800 72px sans-serif';x.textAlign='center';x.fillText('!',92,194);x.textAlign='left';x.fillStyle='#1b2030';x.font='600 34px "IBM Plex Sans KR",sans-serif';const m=b.split(' ');let l='',y=162;for(const q of m){if(x.measureText(l+q).width>300){x.fillText(l,168,y);y+=46;l=''}l+=q+' '}x.fillText(l,168,y);x.fillStyle='#b9c2d4';x.fillRect(150,296,212,60);x.strokeStyle='#5a6480';x.lineWidth=4;x.strokeRect(150,296,212,60);x.fillStyle='#1b2030';x.textAlign='center';x.fillText('확인',256,328)}));
+  x.fillStyle='#e8404a';x.beginPath();x.arc(92,190,52,0,7);x.fill();x.fillStyle='#fff';x.font='800 72px sans-serif';x.textAlign='center';x.fillText('!',92,194);x.textAlign='left';x.fillStyle='#1b2030';x.font='600 34px "IBM Plex Sans KR",sans-serif';const m=T_(b).split(' ');let l='',y=162;for(const q of m){if(x.measureText(l+q).width>300){x.fillText(l,168,y);y+=46;l=''}l+=q+' '}x.fillText(l,168,y);x.fillStyle='#b9c2d4';x.fillRect(150,296,212,60);x.strokeStyle='#5a6480';x.lineWidth=4;x.strokeRect(150,296,212,60);x.fillStyle='#1b2030';x.textAlign='center';x.fillText('확인',256,328)}));
 const winM=t=>mat(`uniform float uF;`+RV.replace('vec4 p=modelMatrix*vec4(position,1.);','vec3 q=position;q.x+=uF*sin(uTime*31.+floor(uv.y*9.)*4.)*.28*step(.5,fract(uTime*1.3+floor(uv.y*9.)*.37));vec4 p=modelMatrix*vec4(q,1.);').replace('void main','uniform float uTime;void main'),`uniform sampler2D m;uniform float uF;`+RF+`void main(){vec4 t=texture2D(m,vU);float D=length(uCam-vW);vec3 c=t.rgb*.92;float a=1.;if(uF>.5){a=.62-.12*sin(vU.y*150.+uTime*9.);c=mix(c,vec3(.2,1.1,1.),.28);}gl_FragColor=vec4(fog(c,vW),a);}`,Object.assign({u:{m:val(t),uF:val(0)},side:T.DoubleSide},OVER));
 const cursG=()=>{const s=new T.Shape([[0,0],[0,-8.4],[1.9,-6.7],[3.2,-9.6],[4.7,-8.9],[3.4,-6.1],[6,-6]].map(p=>new T.Vector2(...p))),g=new T.ExtrudeGeometry(s,{depth:.9,bevelEnabled:false}),g2=new T.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false});return merge([{g,c:'#ffffff',e:.55},{g:g2,p:[-.42,.75,.15],s:[1.16,1.13,1],c:'#0b0d16'}])};
 
@@ -1998,7 +2000,7 @@ const net=(()=>{
     if(view==='wait'){el.append(E('p','note',note||'연결하는 중이에요.'));return}
     if(lob){const M=mine();if(!M)return;const T2=E('div','teams');for(const t of[0,1]){const c=E('div','tm t'+t),l=R.pl.filter(p=>p.team===t);c.append(E('h3','',TEAM[t]+' 팀 '+l.length));l.forEach(p=>c.append(row(p)));if(!l.length)c.append(E('p','mt','아직 아무도 없어요'));T2.append(c)}el.append(T2);
       const C=COURSES[R.course],h=host(),run=R.phase==='race',cs=E('div','cs');cs.style.background=C.css;const mv=d=>say_({t:'course',n:(()=>{let i=R.course;do i=(i+d+COURSES.length)%COURSES.length;while(!exOpen(COURSES[i]));return i})()});if(h&&!run){const a=bt('ar','‹',()=>mv(-1));a.setAttribute('aria-label','이전 코스');cs.append(a)}const ct_=E('div');ct_.append(E('b','',full(C)),E('span','st'+(C.x?' pu':''),stars(C.star)));cs.append(ct_);if(h&&!run){const a=bt('ar','›',()=>mv(1));a.setAttribute('aria-label','다음 코스');cs.append(a)}
-      const inv=bt('alt inv','초대하기',async()=>{const d={title:'겨울질주',text:save.nick+'님이 팀전에 초대했어요! 방 코드 '+code,url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
+      const inv=bt('alt inv','초대하기',async()=>{const d={title:'Snow Drift Club',text:T_(save.nick+'님이 팀전에 초대했어요! 방 코드 '+code),url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
       const all=R.pl.length>1&&[0,1].every(t=>R.pl.some(p=>p.team===t&&p.on))&&R.pl.every(p=>p.on&&(p.i===R.host||p.ready));
       const b=E('div','btm');const pb=bt('alt pt'+(R.parts?' on':''),'파츠 '+(R.parts?'켬':'끔'),()=>say_({t:'parts',on:!R.parts}),!h||run);b.append(cs,inv,pb,bt('alt','차 바꾸기',()=>garOpen(-1),run||M.ready),bt('alt','팀 바꾸기',()=>say_({t:'team'}),run||M.ready));
       const G=run?bt('go','경기 중이에요',0,1):h?bt('go',all?'시작!':R.pl.length<2?'친구를 초대하세요':'모두 준비하면 시작',()=>say_({t:'start'}),!all):bt('go'+(M.ready?' rdy':''),M.ready?'준비 취소':'준비!',()=>{audio();say_({t:'ready',on:!M.ready})});b.append(G);el.append(b);return}
@@ -2085,7 +2087,7 @@ const NEWS=[
   ['팀전',['방을 만들어 친구를 초대하고 두 팀으로 겨뤄요. 방 채팅도 돼요.','팀전을 끝까지 달리면 크레딧을 받아요.']],
   ['캥푸',['주머니에 새끼를 태운 캥거루 차가 나왔어요. 크레딧 3,000으로 열 수 있어요.']],
   ['새 코스',['불타는 협곡, 하늘고래, 폭주 놀이공원이 열렸어요.','폭주 놀이공원 EXTREME이 열렸어요. 시간 안에 못 나오면 캥푸가 데리러 가요.']]]},
- {id:'1230a',k:'오픈',d:'2026.12.30',t:'겨울질주가 문을 열었어요',p:[
+ {id:'1230a',k:'오픈',d:'2026.12.30',t:'Snow Drift Club이 문을 열었어요',p:[
   ['시작',['코스 8곳, 라이벌 7대, 드리프트 부스터 3단계로 출발했어요.','전체 랭킹이 열렸어요. 이름을 정하면 기록이 올라가요.']]]}];
 
 function newsDraw(){$('nwL').innerHTML=NEWS.map((n,i)=>`<details ${i?'':'open'}><summary><span class="nt">${n.k||'업데이트'}</span><b>${n.t}</b><time>${n.d}</time></summary><p class="gm"><i>GM</i>캥푸 운영자</p>${n.p.map(([h,l])=>`<h4>${h}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details>`).join('')}
@@ -2133,7 +2135,7 @@ const toMenu=()=>{if(net.live){net.leave();return}pausedF=false;if(S.ac)S.ac.res
 $('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=e=>{const c=COURSES[save.course];if(c.ex&&(!exOpen(c)||mode==='menu'&&!seen[c.id])){gateOpen(c);return}if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{if(document.body.classList.contains('dead')){toMenu();return}save.course=nextC();if(COURSES[save.course].ex&&!seen[COURSES[save.course].id]){store();toMenu();gateOpen(COURSES[save.course]);return}store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
-const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'겨울질주',text:'겨울질주에서 한 판 붙자!',url:SHARE||location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
+const shB=$('share');if(shB)shB.onclick=async()=>{const d={title:'Snow Drift Club',text:T_('Snow Drift Club에서 한 판 붙자!'),url:SHARE||location.href.split(/[?#]/)[0]};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);shB.classList.add('done');setTimeout(()=>shB.classList.remove('done'),1500)}}catch(e){}};
 // 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
 const kk=$('kakao');if(kk&&/KAKAOTALK/i.test(navigator.userAgent)){kk.hidden=false;kk.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
 const GFX={auto:'그래픽 자동',high:'그래픽 높음',low:'그래픽 절약'};

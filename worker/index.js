@@ -83,7 +83,7 @@ async function openLink(req, env, url) {
 
 // 친구 초대. 초대받은 사람이 실제로 한 판을 끝내고 차고를 저장해야 기록된다.
 // 초대한 사람은 하루 INVITE_DAY명까지, 같은 곳(접속 주소)에서 온 사람은 한 번만 보상을 받는다. 크레딧 자체는 기기가 더한다.
-export const INVITE_DAY = 5;
+const INVITE_DAY = 5; // 진입 모듈은 처리기(Room, default)만 내보낼 수 있다
 const dayOf = t => Math.floor((t + 9 * 3600e3) / 864e5); // 한국 시간 하루
 const finished = data => { let best = {}; try { best = JSON.parse(data).best || {}; } catch { } return Object.entries(best).some(([c, t]) => courseOf(c) && typeof t === 'number' && t * 1000 >= minMs(c) && t < 3600); };
 async function invite(req, env, url) {

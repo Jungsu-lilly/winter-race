@@ -3,58 +3,95 @@
 //   GET  /api/room?code=&key=&nick=  팀전 방 WebSocket (new=1이면 새로 만든다)
 //   GET  /api/scores?id=<내 id>      코스별 상위 50명과 내 순위
 //   POST /api/scores                 {id, key, nick, car, best:{코스: 초}, by:{코스: 탄 차}}
+//   POST /api/save                   {id, key, data?}  내 차고 읽기, data가 있으면 저장
+//   POST /api/link                   {id, key, code, blob}  이어하기 코드 만들기 (code는 해시, blob은 암호문)
+//   POST /api/open                   {code}  이어하기 코드로 암호문 받기
 
-import { COURSES, KARTS, cleanNick, minMs } from './rules.js';
+import { KARTS, cleanNick, courseOf, minMs } from './rules.js';
 import { Room } from './room.js';
 export { Room };
 
-const IDS = Object.keys(COURSES), TOP = 50;
+const TOP = 50;
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra } });
 const fail = (status, error, extra) => json({ error }, status, extra);
 const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const validId = v => typeof v === 'string' && /^p-[0-9a-f]{16}$/.test(v);
 
+// 코스마다 순위를 매겨 상위 50명과 내 줄만 가져온다 (무료 플랜은 요청 한 번에 쿼리 50개까지라 하나로 묶는다)
 async function board(db, me) {
-  const q = [];
-  for (const c of IDS) {
-    q.push(db.prepare('SELECT s.player_id AS id, p.nick, p.car, s.ms, s.kart FROM scores s JOIN players p ON p.id = s.player_id WHERE s.course = ? ORDER BY s.ms, s.updated_at LIMIT ?').bind(c, TOP));
-    q.push(db.prepare('SELECT COUNT(*) AS n FROM scores WHERE course = ?').bind(c));
-    q.push(db.prepare('SELECT (SELECT COUNT(*) FROM scores o WHERE o.course = m.course AND (o.ms < m.ms OR (o.ms = m.ms AND o.updated_at < m.updated_at))) + 1 AS r FROM scores m WHERE m.course = ? AND m.player_id = ?').bind(c, me || ''));
+  const { results } = await db.prepare(`SELECT r.course, r.player_id AS id, r.ms, r.kart, r.rn, r.n, p.nick, p.car FROM (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY course ORDER BY ms, updated_at) AS rn, COUNT(*) OVER (PARTITION BY course) AS n FROM scores
+    ) r JOIN players p ON p.id = r.player_id WHERE r.rn <= ?1 OR r.player_id = ?2 ORDER BY r.course, r.rn`).bind(TOP, me || '').all();
+  const rows = new Map(), total = {}, mine = {};
+  for (const r of results) {
+    if (!courseOf(r.course)) continue;
+    total[r.course] = r.n; if (r.id === me) mine[r.course] = r.rn;
+    if (r.rn > TOP) continue;
+    if (!rows.has(r.id)) rows.set(r.id, { id: r.id, nick: r.nick, car: r.car, best: {}, by: {} });
+    rows.get(r.id).best[r.course] = r.ms / 1000; rows.get(r.id).by[r.course] = r.kart;
   }
-  const res = await db.batch(q), rows = new Map(), total = {}, mine = {};
-  IDS.forEach((c, i) => {
-    for (const r of res[i * 3].results) {
-      if (!rows.has(r.id)) rows.set(r.id, { id: r.id, nick: r.nick, car: r.car, best: {}, by: {} });
-      rows.get(r.id).best[c] = r.ms / 1000; rows.get(r.id).by[c] = r.kart;
-    }
-    total[c] = res[i * 3 + 1].results[0].n;
-    const m = res[i * 3 + 2].results[0];
-    if (m) mine[c] = m.r;
-  });
   return { rows: [...rows.values()], total, me: mine };
 }
 
 // 같은 주소이거나, ALLOW_ORIGIN에 적어 둔 사이트(GitHub Pages)에서 온 요청만 받는다
 const allowed = (req, env, url) => { const o = req.headers.get('origin'); return !o || o === url.origin || (env.ALLOW_ORIGIN || '').split(',').includes(o); };
 
-async function submit(req, env, url) {
-  if (!allowed(req, env, url)) return fail(403, 'origin');
-  if (!(req.headers.get('content-type') || '').startsWith('application/json')) return fail(415, 'content-type');
+// 요청 본문을 읽는다. 문제가 있으면 {res}, 없으면 {b}
+async function read(req, env, url, max) {
+  if (!allowed(req, env, url)) return { res: fail(403, 'origin') };
+  if (!(req.headers.get('content-type') || '').startsWith('application/json')) return { res: fail(415, 'content-type') };
   const text = await req.text();
-  if (text.length > 2048) return fail(413, 'too large');
-  let b; try { b = JSON.parse(text); } catch { return fail(400, 'json'); }
-  if (!b || !validId(b.id) || typeof b.key !== 'string' || !/^[0-9a-f]{48}$/.test(b.key)) return fail(400, 'player');
+  if (text.length > max) return { res: fail(413, 'too large') };
+  let b; try { b = JSON.parse(text); } catch { return { res: fail(400, 'json') }; }
+  return b && typeof b === 'object' ? { b } : { res: fail(400, 'json') };
+}
+const validMe = b => validId(b.id) && typeof b.key === 'string' && /^[0-9a-f]{48}$/.test(b.key);
+
+// 내 차고. 처음 저장한 키를 가진 사람만 읽고 쓸 수 있다
+async function garage(req, env, url) {
+  const { b, res } = await read(req, env, url, 9000); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
+  const hash = await sha256(b.key), now = Date.now();
+  // 랭킹에 먼저 올린 아이디라면 그 키와도 맞아야 한다
+  const [a, p] = (await env.DB.batch([env.DB.prepare('SELECT key_hash, data, updated_at FROM saves WHERE player_id = ?').bind(b.id), env.DB.prepare('SELECT key_hash FROM players WHERE id = ?').bind(b.id)])).map(r => r.results[0]);
+  if (a && a.key_hash !== hash || p && p.key_hash !== hash) return fail(403, 'not yours');
+  if (b.data === undefined) return json({ data: a ? JSON.parse(a.data) : null, at: a ? a.updated_at : 0 });
+  if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data)) return fail(400, 'data');
+  await env.DB.prepare('INSERT INTO saves (player_id, key_hash, data, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(player_id) DO UPDATE SET data = ?3, updated_at = ?4 WHERE key_hash = ?2').bind(b.id, hash, JSON.stringify(b.data), now).run();
+  return json({ ok: true, at: now });
+}
+const validCode = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+async function link(req, env, url) {
+  const { b, res } = await read(req, env, url, 2048); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
+  if (!validCode(b.code) || typeof b.blob !== 'string' || !/^[0-9a-f]{40,600}$/.test(b.blob)) return fail(400, 'code');
+  const own = await env.DB.prepare('SELECT 1 AS y FROM saves WHERE player_id = ? AND key_hash = ?').bind(b.id, await sha256(b.key)).first();
+  if (!own) return fail(403, 'not yours');
+  // 새 코드를 만들면 전에 쓰던 코드는 못 쓰게 된다
+  await env.DB.batch([env.DB.prepare('DELETE FROM links WHERE player_id = ?').bind(b.id), env.DB.prepare('INSERT INTO links (code_hash, player_id, blob, updated_at) VALUES (?, ?, ?, ?)').bind(b.code, b.id, b.blob, Date.now())]);
+  return json({ ok: true });
+}
+async function openLink(req, env, url) {
+  const { b, res } = await read(req, env, url, 512); if (res) return res;
+  if (!validCode(b.code)) return fail(400, 'code');
+  const r = await env.DB.prepare('SELECT blob FROM links WHERE code_hash = ?').bind(b.code).first();
+  return r ? json({ blob: r.blob }) : fail(404, 'no such code');
+}
+
+async function submit(req, env, url) {
+  const { b, res } = await read(req, env, url, 4096); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
   const nick = cleanNick(b.nick); if (!nick) return fail(400, 'nick');
   const car = Number.isInteger(b.car) && b.car >= 0 && b.car < 4 ? b.car : 0;
   const best = Object.entries(b.best && typeof b.best === 'object' ? b.best : {})
-    .filter(([c, t]) => Object.hasOwn(COURSES, c) && typeof t === 'number' && b.by?.[c] !== 'kangpu' && t * 1000 >= minMs(c) && t < 3600)
+    .filter(([c, t]) => courseOf(c) && typeof t === 'number' && b.by?.[c] !== 'kangpu' && t * 1000 >= minMs(c) && t < 3600)
     .map(([c, t]) => [c, Math.round(t * 1000), KARTS.has(b.by?.[c]) ? b.by[c] : 'rudolph']);
   if (!best.length) return fail(422, 'no valid record');
 
   const hash = await sha256(b.key), now = Date.now();
-  const old = await env.DB.prepare('SELECT key_hash FROM players WHERE id = ?').bind(b.id).first();
-  if (old && old.key_hash !== hash) return fail(403, 'not your record');
+  const [old, own] = (await env.DB.batch(['players WHERE id', 'saves WHERE player_id'].map(t => env.DB.prepare(`SELECT key_hash FROM ${t} = ?`).bind(b.id)))).map(r => r.results[0]);
+  if (old && old.key_hash !== hash || own && own.key_hash !== hash) return fail(403, 'not your record');
   await env.DB.batch([
     env.DB.prepare('INSERT INTO players (id, key_hash, nick, car, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET nick = ?3, car = ?4, updated_at = ?5 WHERE key_hash = ?2').bind(b.id, hash, nick, car, now),
     // 기존보다 빠를 때만, 그리고 키가 맞는 사람일 때만 갱신한다
@@ -86,12 +123,14 @@ async function route(req, env, url) {
         await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
         return json({ ok: true, version: env.VERSION || 'dev' });
       }
-      if (url.pathname === '/api/scores' || url.pathname === '/api/room') {
+      if (['/api/scores', '/api/room', '/api/save', '/api/link', '/api/open'].includes(url.pathname)) {
         if (env.LIMIT) {
-          const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/room' ? 'ROOM' : req.method) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
+          const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/scores' ? req.method : url.pathname) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
           if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
         }
         if (url.pathname === '/api/room') return await room(req, env, url);
+        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink }[url.pathname];
+        if (own) return req.method === 'POST' ? await own(req, env, url) : fail(405, 'method', { allow: 'POST' });
         if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }
         if (req.method === 'POST') return await submit(req, env, url);
         return fail(405, 'method', { allow: 'GET, POST' });

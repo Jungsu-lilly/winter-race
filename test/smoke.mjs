@@ -20,6 +20,17 @@ try {
   assert.deepEqual(await p.evaluate(() => game.COURSES.map(c => [c.id, Math.round(c.len)])), Object.entries(COURSES).map(([k, v]) => [k, v]));
   // 모든 코스를 짓고 한 장씩 그려 본다 (셰이더 오류는 콘솔 오류로 잡힌다)
   for (let i = 0; i < Object.keys(COURSES).length; i++) assert.ok(await p.evaluate(i => { game.reset(i); game.me.s = 400; game.render(1 / 60); return Number.isFinite(game.me.car.position.y); }, i));
+  // 추월할 차들이 실제로 길 위에 있다
+  assert.deepEqual(await p.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 400; i++) game.step(1 / 60); const r = [game.traf.length > 5, game.traf.every(q => Number.isFinite(q.s + q.x))]; document.getElementById('quit').click(); return r; }), [true, true]);
+  // 파츠: 도전을 깨면 얻어서 끼워지고, 기록은 따로 남는다
+  assert.deepEqual(await p.evaluate(() => { const i = game.COURSES.findIndex(c => c.id === 'whale'), run = () => { game.save.course = i; game.startRace(); for (let k = 0; k < 300; k++) game.step(1 / 60); game.run.ring = 10; game.me.s = game.COURSES[i].len - 3; game.me.v = 60; for (let k = 0; k < 600 && game.mode === 'race'; k++) game.step(1 / 60); }; run(); const a = [game.save.pt.whale, game.save.eq.nitro]; run(); return [...a, 'whale' in game.save.best, 'whale~p' in game.save.best]; }), [3, 'whale', true, true]);
+  // 이어하기 코드: 새 기기에서 코드를 넣으면 파츠가 따라온다
+  await p.evaluate(() => { game.save.nick = '차고주인'; }); const keyCode = await p.evaluate(() => game.acct.makeCode());
+  { const c2 = await b.newContext(), q = await c2.newPage(); await q.goto(p.url()); await q.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
+    assert.equal(await q.evaluate(() => game.save.pt.whale | 0), 0); await q.evaluate(c => game.acct.useCode(c.toLowerCase()), keyCode);
+    assert.deepEqual(await q.evaluate(() => [game.save.pt.whale, game.save.nick, game.eqStr()]), [3, '차고주인', '00a0']); assert.equal(await q.evaluate(() => game.save.pid), await p.evaluate(() => game.save.pid));
+    await assert.rejects(q.evaluate(() => game.acct.useCode('ABCDEFGHJKLM'))); await c2.close(); }
+  await p.evaluate(() => { game.save.pt = {}; game.save.eq = {}; game.save.win = {}; game.save.best = {}; game.save.by = {}; game.save.nick = ''; game.save.course = 0; document.getElementById('home').click(); }); await p.waitForTimeout(300);
   // EXTREME: 각자 일반 코스에서 1등을 해야 열리고, 열고 들어가 시간이 다 되면 잡힌다
   const X = Object.keys(COURSES).indexOf('carnivalx'), was = await p.evaluate(() => game.save.course), opened = () => p.evaluate(() => ['carnivalx', 'whalex'].map(k => game.exOpen(game.COURSES.find(c => c.id === k))));
   await p.evaluate(i => document.getElementById('course-' + i).click(), X); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('start').click());

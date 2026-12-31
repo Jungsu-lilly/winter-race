@@ -35,7 +35,7 @@ export class Room extends DurableObject {
   who(ws) { const a = ws.deserializeAttachment(); return a && this.r ? this.r.pl.find(p => p.i === a.i && p.c === a.c) : null; }
   to(ws, m) { try { ws.send(JSON.stringify(m)); } catch { } }
   all(m, not) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets()) if (w !== not && w.readyState === 1 && w.deserializeAttachment()) try { w.send(s); } catch { } }
-  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, on: !p.off, race: p.race })) }; }
+  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, parts: !!r.parts, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, eq: p.eq, on: !p.off, race: p.race })) }; }
   async push() { await this.save(); this.all(this.view()); await this.wake(); }
   // 다음에 깨어나야 할 때를 하나의 알람으로 맞춘다
   async wake() {
@@ -69,10 +69,10 @@ export class Room extends DurableObject {
     else {
       if (r.pl.length >= MAX) return no('full');
       const [x, y] = [0, 1].map(t => r.pl.filter(q => q.team === t).length);
-      p = { i: r.n++, key, c, nick: '', team: x <= y ? 0 : 1, ready: false, kart: 'rudolph', color: 0, off: 0, race: false }; r.pl.push(p);
+      p = { i: r.n++, key, c, nick: '', team: x <= y ? 0 : 1, ready: false, kart: 'rudolph', color: 0, eq: '0000', off: 0, race: false }; r.pl.push(p);
       if (r.pl.length === 1) r.host = p.i;
     }
-    this.look(p, { nick: u.searchParams.get('nick'), kart: u.searchParams.get('kart'), color: +u.searchParams.get('color') });
+    this.look(p, { nick: u.searchParams.get('nick'), kart: u.searchParams.get('kart'), eq: u.searchParams.get('eq'), color: +u.searchParams.get('color') });
     this.ctx.acceptWebSocket(b, ['p' + p.i]); b.serializeAttachment({ i: p.i, c });
     this.to(b, { t: 'hi', i: p.i, now: Date.now() }); await this.push();
     if (r.phase === 'race' && p.race && p.ms === null) this.to(b, this.go());
@@ -81,9 +81,10 @@ export class Room extends DurableObject {
   look(p, m) {
     if (m.nick !== undefined) p.nick = cleanNick(m.nick) || p.nick || '손님';
     if (KARTS.has(m.kart)) p.kart = m.kart;
+    if (typeof m.eq === 'string' && /^[0-9a-z]{4}$/.test(m.eq)) p.eq = m.eq; // 끼운 파츠 (겉모습)
     if (Number.isInteger(m.color) && m.color >= 0 && m.color < 4) p.color = m.color;
   }
-  go() { const r = this.r; return { t: 'go', at: r.at, now: Date.now(), course: r.course, pl: r.pl.filter(p => p.race).sort((a, b) => a.slot - b.slot).map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, color: p.color })) }; }
+  go() { const r = this.r; return { t: 'go', at: r.at, now: Date.now(), course: r.course, parts: !!r.parts, pl: r.pl.filter(p => p.race).sort((a, b) => a.slot - b.slot).map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, color: p.color, eq: p.eq })) }; }
   why() {
     const on = this.r.pl.filter(p => !p.off);
     if (![0, 1].every(t => on.some(p => p.team === t))) return 'team';
@@ -120,6 +121,7 @@ export class Room extends DurableObject {
       case 'ready': if (!lobby) return; p.ready = !!m.on; return this.push();
       case 'team': if (!lobby || p.ready) return; p.team = 1 - p.team; return this.push();
       case 'course': if (!host || !lobby || !IDS[m.n]) return; r.course = m.n; return this.push();
+      case 'parts': if (!host || !lobby) return; r.parts = !!m.on; return this.push();
       case 'kick': { const x = host && lobby && r.pl.find(y => y.i === m.i && y !== p); if (!x) return; r.ban.push(x.key); this.drop(x); const w = this.sock(x.i); if (w) { this.to(w, { t: 'bye', why: 'kick' }); w.close(4000, 'kick'); } return this.push(); }
       case 'leave':
         ws.close(1000, 'leave');

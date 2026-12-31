@@ -26,7 +26,7 @@
 html,body{height:100%;margin:0;overflow:hidden}
 body{color-scheme:dark;background:linear-gradient(#24124f,#8b2f8f 55%,#ff6f91 70%,#2a1746 71%);color:var(--ink);font:500 16px/1.4 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;container:app/size;overflow:hidden}
-body.rot{--st:0px;--sb:0px}body.rot #courses,body.rot #courses button,body.rot #rows{touch-action:none!important}
+body.rot{--st:0px;--sb:0px}#rows button,.ls button,.tm button,#ptL button,#nwL summary,#nwL details{touch-action:pan-y}body.rot *{touch-action:none!important}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
@@ -92,7 +92,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 <style>
 #garage{flex-direction:column;justify-content:space-between;background:linear-gradient(rgba(20,8,48,.6),rgba(20,8,48,0) 28%,rgba(20,8,48,0) 44%,rgba(20,8,48,.88) 62%)}
 #garage.layer{pointer-events:auto}
-#garage header{display:flex;justify-content:space-between;gap:12px}
+#garage header{display:flex;justify-content:space-between;gap:12px}#kC{position:relative;z-index:3}
 #kN{font:400 clamp(44px,13cqw,72px)/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:4px 0 6px;transform:skewX(-8deg);transform-origin:0 100%}
 #kT{font-weight:700;font-size:17px}
 #garage .pick{gap:11px}
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #kD{display:flex;justify-content:center;flex:1}#kD button{width:22px;height:44px;display:grid;place-items:center}#kD button::before{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75)}#kD .lk::before{background:none;box-shadow:inset 0 0 0 2px rgba(255,210,60,.9)}#kD button[aria-pressed=true]::before{background:var(--hot);transform:scale(1.35);box-shadow:none}
 #eU{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden]{display:none}
 .rr small{font-size:13px;opacity:.75;flex:none}
-@container app (max-height:560px){#garage{background:linear-gradient(90deg,rgba(20,8,48,.1) 45%,rgba(20,8,48,.85) 62%)}#garage .pick{position:absolute;right:16px;bottom:12px;width:46%;gap:7px}#kB{gap:4px}#kN{font-size:44px}#garage .go{height:44px;font-size:21px}#kS{font-size:14px}}
+@container app (max-height:560px){#garage{background:linear-gradient(90deg,rgba(20,8,48,.1) 45%,rgba(20,8,48,.85) 62%)}#garage .pick{position:absolute;right:16px;bottom:12px;width:46%;gap:7px}#kB{gap:4px}#kN{font-size:44px}#garage .go{height:44px;font-size:21px}#kS{font-size:14px}#garage .pick>.row:first-child{padding-right:54px;gap:4px}#kD button{width:20px}}
 </style>
 <section id="garage" class="layer" role="dialog" aria-label="차고">
   <header><div><h2 id="kN"></h2><span id="kT"></span></div><button class="icon" id="kC" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -277,10 +277,10 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 #kPt{height:42px;background:#2f6bff}
 #parts,#news,#acct{z-index:5;text-shadow:none;font-size:16px}#parts.layer,#news.layer,#acct.layer{pointer-events:auto}#news,#acct{background:rgba(20,8,48,.975);align-items:stretch;justify-content:center}
 #parts{flex-direction:column;justify-content:flex-end;background:linear-gradient(rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 40%)}
-#ptW{display:grid;gap:10px;height:68%;grid-template-rows:auto auto minmax(0,1fr) auto}.hd{display:flex;align-items:center;gap:10px}.hd h2{font:400 32px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0}.hd span{font-size:14px;opacity:.85;flex:1}
+#ptW{display:grid;gap:10px;height:74%;grid-template-rows:auto auto minmax(0,1fr) auto}.hd{display:flex;align-items:center;gap:10px}.hd h2{font:400 32px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0}.hd span{font-size:14px;opacity:.85;flex:1}
 #ptS{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ptS button{padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.1);text-align:left;overflow:hidden;min-height:48px}#ptS small{display:block;font-size:12px;opacity:.75}#ptS b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ptS .f{background:#2f6bff}
 #ptL{overflow:auto;touch-action:pan-y;min-height:0}#ptL h3{font-size:14px;margin:8px 0 5px;opacity:.8}#ptL h3:first-child{margin-top:0}.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pg button{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.1)}.pg i{grid-row:1/3;width:14px;height:30px;border-radius:5px;background:var(--c);box-shadow:0 0 10px var(--c)}.pg b{font-size:15px}.pg small{font-size:13px;color:#ffe27a}.pg .lk{opacity:.62}.pg .lk i{filter:grayscale(.75) brightness(.6);box-shadow:none}.pg .lk small{color:inherit}.pg .eq{background:rgba(47,107,255,.5)}.pg [aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
-#ptD{display:grid;gap:7px;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.1)}#ptD p{margin:0;font-size:15px;word-break:keep-all;line-height:1.35}#pdN{font-size:18px}#pdU{color:#8dffc0}#pdD{color:#ffb0a0}#pdG{display:grid;gap:2px;font-size:14px;word-break:keep-all}#pdG b{font-size:14px}#pdG span{opacity:.75}#pdG .ok{opacity:1;color:#ffe27a}#pdG em{font-style:normal;opacity:.75}#ptD .two button{height:44px;border-radius:11px;font-weight:700}#pdE{background:#2f6bff}#pdM{background:var(--hot)}#ptD button[hidden]{display:none}#ptD .two:has([hidden]){grid-template-columns:1fr}
+#ptD{display:flex;flex-direction:column;gap:9px;min-height:0;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.1)}#ptD p{margin:0;font-size:15px;word-break:keep-all;line-height:1.35}#pdN{font-size:18px}#pdU{color:#8dffc0}#pdD{color:#ffb0a0}#pdS{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:grid;gap:5px;align-content:start}#ptD .two{flex:none}#pdG{display:grid;gap:4px;font-size:14px;word-break:keep-all}#pdG b{font-size:14px}#ptD #pdG p{font-size:14px;opacity:.85}#pdG div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pdG span{padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.09);text-align:center;font-size:12px;line-height:1.25}#pdG span b{display:block;font-size:13px;white-space:nowrap}#pdG .ok{background:rgba(255,210,60,.2);color:#ffe27a}#pdN em{font:500 13px/1 "IBM Plex Sans KR",sans-serif;opacity:.75;margin-left:8px}#ptD .two button{height:44px;border-radius:11px;font-weight:700}#pdE{background:#2f6bff}#pdM{background:var(--hot)}#ptD button[hidden]{display:none}#ptD .two:has([hidden]){grid-template-columns:1fr}
 #news>div,#acct>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;min-height:0}#nwL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}
 #nwL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px}#nwL summary{display:flex;align-items:center;gap:9px;min-height:52px;cursor:pointer;list-style:none}#nwL summary::-webkit-details-marker{display:none}#nwL summary b{flex:1;font-size:17px;word-break:keep-all}#nwL time{font-size:13px;opacity:.75;flex:none}.nt{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--hot)}
 .gm{margin:0 0 8px;font-size:14px;opacity:.9}.gm i{font:700 12px/1 "IBM Plex Sans KR",sans-serif;padding:3px 7px;margin-right:7px;border-radius:6px;background:#ffd23c;color:#1b0f3a}#nwL h4{margin:12px 0 4px;font-size:16px;color:#ffe27a}#nwL ul{margin:0 0 12px;padding-left:18px}#nwL li{margin:4px 0;line-height:1.5;word-break:keep-all;font-size:15px}
@@ -288,13 +288,13 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 #menu .row:first-child{flex-wrap:wrap}#menu .row:first-child>*{order:3}#menu .row:first-child #garageB{order:0}#menu .row:first-child .tb{order:1;flex:1 1 0;padding:0 2px;min-width:0;font-size:14px;white-space:nowrap}#menu .row:first-child{gap:6px}#menu #garageB{flex:none;min-width:150px}.ex #goal{top:calc(196px + var(--st))}
 @container app (max-height:560px){#menu .row:first-child{flex-wrap:nowrap}#menu .row:first-child>*,#menu .row:first-child .tb{order:0}#menu .row:first-child .tb{flex:none;padding:0 16px;font-size:15px}#menu .row:first-child{gap:8px}#goal{top:calc(72px + var(--st));font-size:15px}.ex #goal{top:calc(70px + var(--st))}#kPt{height:36px}
 @container app (max-height:350px){#goal{top:calc(100px + var(--st));font-size:14px}.ex #goal{top:calc(62px + var(--st))}}
-#parts{background:linear-gradient(90deg,rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 44%);align-items:flex-end}#ptW{width:66%;height:100%;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px}.hd,#ptS{grid-column:1/3}.hd h2{font-size:26px}#ptS button{min-height:40px;padding:4px 9px}#ptD{overflow:auto;touch-action:pan-y;align-content:start}.pg{grid-template-columns:1fr}
+#parts{background:linear-gradient(90deg,rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 44%);align-items:flex-end}#ptW{width:76%;max-width:760px;height:100%;grid-template-columns:.85fr 1.15fr;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px}.hd,#ptS{grid-column:1/3}.hd h2{font-size:26px}#ptS button{min-height:40px;padding:4px 9px}#ptD{padding:9px 12px}#ptD p,#ptD #pdG p{font-size:13.5px;line-height:1.3}#pdS{gap:4px}#pdG span{padding:4px 2px}#pdN{font-size:17px}#ptD .two button{height:40px;font-size:15px}.pg{grid-template-columns:1fr;gap:5px}.pg button{grid-template-columns:auto 1fr auto;min-height:40px;padding:4px 10px}.pg i{grid-row:1;height:22px;width:10px}.pg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg small{font-size:12px}
 #acct>div{max-width:860px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:9px}#acct .hd,#acM{grid-column:1/3}}
 </style>
 <section id="parts" class="layer" role="dialog" aria-label="파츠"><div id="ptW">
   <div class="hd"><h2>파츠</h2><span id="ptT"></span><button class="icon" id="ptX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="ptS"></div><div id="ptL"></div>
-  <div id="ptD"><b id="pdN"></b><p id="pdU"></p><p id="pdD"></p><div id="pdG"></div><div class="two"><button id="pdE"></button><button id="pdM"></button></div></div>
+  <div id="ptD"><div id="pdS"><b id="pdN"></b><p id="pdU"></p><p id="pdD"></p><div id="pdG"></div></div><div class="two"><button id="pdE"></button><button id="pdM"></button></div></div>
 </div></section>
 <section id="news" class="layer" role="dialog" aria-label="업데이트 소식"><div>
   <div class="hd"><h2>업데이트 소식</h2><span></span><button class="icon" id="nwX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="nwL"></div>

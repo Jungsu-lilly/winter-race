@@ -2026,13 +2026,18 @@ const stick={id:null,ox:0,r:50,off(){this.id=null;key.a=0;$('stick').classList.r
 for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.classList.remove('dn')};
   b.addEventListener('pointerdown',e=>{e.preventDefault();key[k]=1;b.classList.add('dn');try{b.releasePointerCapture(e.pointerId)}catch(_){}});
   for(const e of['pointerup','pointercancel','pointerleave'])b.addEventListener(e,off);b.addEventListener('pointerenter',e=>{if(e.buttons){key[k]=1;b.classList.add('dn')}})}
-// 화면을 돌려 그릴 때는 브라우저 스크롤 방향이 어긋나므로 목록을 직접 민다
-for(const [id,ax] of[['courses',0],['rows',1],['chL',1]]){const e=$(id);if(!e)continue;let p=null,mv=0,v=0,lt=0;const pr=ax?'scrollTop':'scrollLeft';
-  e.addEventListener('pointerdown',ev=>{if(!rot&&ev.pointerType!=='mouse')return;p={x:local(ev)[ax],s:e[pr],id:ev.pointerId};mv=v=0});
-  addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.id)return;const x=local(ev)[ax],d=p.x-x;if(Math.abs(d)>7||mv){mv=1;e.style.scrollSnapType='none';const t=p.s+d;v=t-e[pr];e[pr]=t}});
-  const end=ev=>{if(!p||ev.pointerId!==p.id)return;p=null;const go=()=>{if(p||Math.abs(v)<.6){if(!p)e.style.scrollSnapType='';return}e[pr]+=v;v*=.92;requestAnimationFrame(go)};go();setTimeout(()=>mv=0,40)};addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  if(!ax)e.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){ev.preventDefault();e.scrollBy({left:ev.deltaY*1.6,behavior:'smooth'})}},{passive:false});
-  e.addEventListener('click',ev=>{if(mv){ev.stopPropagation();ev.preventDefault()}},true)}
+// 화면을 돌려 그릴 때는 브라우저 스크롤 방향이 어긋나므로 목록을 직접 민다. 나중에 만들어지는 목록까지 한곳에서 맡는다
+{const SC='#courses,#rows,#chL,#ptL,#pdS,#nwL,#acct>div,#ptW,.ls,.tm,#gate>div';let p=null,mv=0,v=0;
+  const find=t=>{for(let e=t.closest&&t.closest(SC);e;e=e.parentElement&&e.parentElement.closest(SC)){if(e.id==='courses')return[e,0];if(e.scrollHeight>e.clientHeight+2)return[e,1]}return null};
+  addEventListener('pointerdown',ev=>{mv=0;if(!rot&&ev.pointerType!=='mouse')return;const f=find(ev.target);if(!f)return;const [e,ax]=f,pr=ax?'scrollTop':'scrollLeft';p={e,ax,pr,x:local(ev)[ax],s:e[pr],id:ev.pointerId};v=0});
+  addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.id)return;const d=p.x-local(ev)[p.ax];if(Math.abs(d)>7||mv){mv=1;p.e.style.scrollSnapType='none';const t=p.s+d;v=t-p.e[p.pr];p.e[p.pr]=t}});
+  const end=ev=>{if(!p||ev.pointerId!==p.id)return;const {e,pr}=p;p=null;const go=()=>{if(p&&p.e===e||Math.abs(v)<.6){if(!p)e.style.scrollSnapType='';return}e[pr]+=v;v*=.92;requestAnimationFrame(go)};go();setTimeout(()=>mv=0,40)};addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  addEventListener('click',ev=>{if(mv){ev.stopPropagation();ev.preventDefault()}},true);
+  $('courses').addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){ev.preventDefault();$('courses').scrollBy({left:ev.deltaY*1.6,behavior:'smooth'})}},{passive:false})}
+// 목록을 민 직후의 첫 탭은 크롬이 '스크롤 멈춤'으로 보고 클릭을 없앤다. 클릭이 오지 않으면 직접 눌러 준다
+{let d=null,tm=0,syn=null,st=0;addEventListener('pointerdown',e=>{d=e.pointerType==='touch'&&e.isPrimary?{t:e.target,x:e.clientX,y:e.clientY,at:performance.now()}:null},true);addEventListener('pointercancel',()=>d=null,true);
+  addEventListener('pointerup',e=>{const q=d;d=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10||performance.now()-q.at>600)return;const b=q.t.closest&&q.t.closest('button,summary,a');if(!b||b.disabled||b.id==='bD'||b.id==='bN')return;clearTimeout(tm);tm=setTimeout(()=>{if(!b.isConnected)return;syn=b;st=performance.now();b.click()},80)},true);
+  addEventListener('click',e=>{if(!e.isTrusted)return;clearTimeout(tm);if(syn&&performance.now()-st<450&&syn.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}syn=null},true)}
 addEventListener('contextmenu',e=>e.preventDefault());
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'d',ArrowDown:'d',KeyS:'d',ShiftLeft:'n',ShiftRight:'n',ArrowUp:'n',KeyW:'n'};
 addEventListener('keydown',e=>{if(mode==='race'){if(e.code==='KeyP'||e.code==='Escape')return e.repeat||pause(!pausedF);if(!pausedF&&KM[e.code]){key[KM[e.code]]=1;e.preventDefault()}}});
@@ -2043,12 +2048,12 @@ $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 let ptSel=null;const mapName=p=>{const c=COURSES.find(c=>c.id===p.map);return c?full(c):''};
 const isNew=()=>PTS.some(p=>ptLv(p)&&!(save.gp['_'+p.id]>=ptLv(p)));
 function ptDraw(){const eq=eqNow(),L=$('ptL');if(!ptSel)ptSel=eq.find(Boolean)||PTV.find(ptLv)||PTV[0];
-  $('ptS').innerHTML=SLOT.map(([s,n],i)=>`<button id="slot-${s}" class="${eq[i]?'f':''}"><small>${n}</small><b>${eq[i]?eq[i].name:'비어 있음'}</b></button>`).join('');
-  SLOT.forEach(([s],i)=>$('slot-'+s).onclick=()=>{ptSel=eq[i]||PTV.find(p=>p.slot===s&&ptLv(p))||PTV.find(p=>p.slot===s);ptDraw()});
-  const y=L.scrollTop;L.innerHTML=SLOT.map(([s,n])=>`<h3>${n}</h3><div class="pg">`+PTV.filter(p=>p.slot===s).map(p=>`<button id="part-${p.id}" class="${ptLv(p)?'':'lk'}${eq.includes(p)?' eq':''}" aria-pressed="${p===ptSel}"><i style="--c:rgb(${p.c.map(v=>Math.min(255,v*105|0)).join(',')})"></i><b>${p.name}</b><small>${ptLv(p)?'★'.repeat(ptLv(p))+'☆'.repeat(3-ptLv(p)):'미획득'}</small></button>`).join('')+'</div>').join('');L.scrollTop=y;
+  $('ptS').innerHTML=SLOT.map(([s,n],i)=>`<button id="slot-${s}" class="${ptSel.slot===s?'f':''}" aria-pressed="${ptSel.slot===s}"><small>${n}</small><b>${eq[i]?eq[i].name:'비어 있음'}</b></button>`).join('');
+  SLOT.forEach(([s],i)=>$('slot-'+s).onclick=()=>{ptSel=eq[i]||PTV.find(p=>p.slot===s&&ptLv(p))||PTV.find(p=>p.slot===s);L.scrollTop=$('pdS').scrollTop=0;ptDraw()});
+  const y=L.scrollTop;L.innerHTML=SLOT.filter(([s])=>s===ptSel.slot).map(([s])=>`<div class="pg">`+PTV.filter(p=>p.slot===s).map(p=>`<button id="part-${p.id}" class="${ptLv(p)?'':'lk'}${eq.includes(p)?' eq':''}" aria-pressed="${p===ptSel}"><i style="--c:rgb(${p.c.map(v=>Math.min(255,v*105|0)).join(',')})"></i><b>${p.name}</b><small>${ptLv(p)?'★'.repeat(ptLv(p))+'☆'.repeat(3-ptLv(p)):'미획득'}</small></button>`).join('')+'</div>').join('');L.scrollTop=y;
   PTS.forEach(p=>{const b=$('part-'+p.id);if(b)b.onclick=()=>{ptSel=p;ptDraw()}});
-  const p=ptSel,l=ptLv(p),g=save.gp[p.id];if(l)save.gp['_'+p.id]=l;$('pdN').textContent=p.name;$('pdU').textContent='+ '+p.say[0];$('pdD').textContent='− '+p.say[1];
-  $('pdG').innerHTML=`<b>${mapName(p)}에서 혼자 완주</b>`+[1,2,3].map(n=>`<span class="${l>=n?'ok':''}">${'★'.repeat(n)}${'☆'.repeat(3-n)} ${gNeed(p,n)}</span>`).join('')+(g!==undefined?`<em>지금까지 최고: ${gNum(p,g)}${gU(p)}</em>`:'');
+  const p=ptSel,l=ptLv(p),g=save.gp[p.id];if(l)save.gp['_'+p.id]=l;$('pdN').innerHTML=p.name+(g!==undefined?`<em>최고 ${gNum(p,g)}${gU(p)}</em>`:'');$('pdU').textContent='+ '+p.say[0];$('pdD').textContent='− '+p.say[1];
+  $('pdG').innerHTML=`<p><b>${mapName(p)}</b> 혼자 완주: ${p.goal[2]}</p><div>`+[1,2,3].map(n=>`<span class="${l>=n?'ok':''}">${'★'.repeat(n)}<b>${p.goal[1][n-1]}${gU(p)}${gNeg(p)?p.goal[1][n-1]?' 이하':'':' 이상'}</b></span>`).join('')+'</div>';
   $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').textContent=l>=3?'이 맵으로 가기':'도전하러 가기';$('pdM').hidden=mode==='room'||garR;
   $('ptT').textContent=`${PTV.filter(ptLv).length}/${PTV.length} 모음, 별 ${PTV.reduce((a,p)=>a+ptLv(p),0)}/${PTV.length*3}`}
 function ptOpen(){if(!garage)garOpen(-1);$('garage').classList.remove('on');$('parts').classList.add('on');ptSel=null;ptDraw()}
@@ -2064,6 +2069,7 @@ const NEWS=[
   ['지름길',['거인의 방과 고장 난 게임 세상에 지름길이 두 개씩 생겼어요. 좁고 위험한 대신 훨씬 빨라요.','라이벌도 가끔 지름길로 가요. 방심하지 마세요.','표지판이 없는 지름길도 하나 있어요. 수상한 벽을 잘 보세요.']],
   ['고장 난 게임 세상 새 단장',['정신없던 배경과 장애물을 확 줄였어요. 이제 구간마다 볼거리가 하나씩이에요.','▶▶ 레인을 밟으면 빨라지고 ◀◀ 레인을 밟으면 느려져요.']],
   ['거인의 방 새 단장',['휴지심 터널과 자 다리가 지름길로 바뀌었어요.','로봇 청소기가 퇴근하고 커다란 선풍기가 출근했어요.']],
+  ['고친 점',['가로 화면에서 파츠 목록이 안 움직이고 아래 버튼이 잘리던 문제를 고쳤어요. 이제 엔진, 타이어, 니트로, 날개가 탭으로 나뉘어요.','목록을 민 다음 첫 터치가 안 먹던 문제와, 차고에서 닫기 버튼이 가려지던 문제도 고쳤어요.']],
   ['랭킹',['두 맵은 길이 새로 바뀌어서 랭킹도 처음부터 다시 시작해요. 얻은 파츠는 그대로예요.']]]},
  {id:'1231b',d:'2026.12.31',t:'새 맵 두 개, 파츠, 내 차고',p:[
   ['새 맵: 거인의 방',['장난감만큼 작아져서 방 안을 달려요. 길이 넓어서 누구나 달릴 만해요.','피아노 건반 위를 지나면 노래가 나오고, 토스터가 침대까지 쏘아 올려요.','고양이는 웬만하면 깨우지 마세요.']],

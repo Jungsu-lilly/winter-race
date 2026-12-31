@@ -63,6 +63,12 @@ try {
   await m.goto(U); await m.waitForSelector('#tap.rd', { timeout: 90000 }); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.tap.png' });
   await m.touchscreen.tap(60, 700); await m.waitForSelector('#tap', { state: 'hidden' });
   assert.ok(await m.evaluate(() => !!document.fullscreenElement && game.mode === 'menu')); if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT + '.menu.png' });
+  // 화면을 돌려 그리는 폰에서 파츠 탭과 아래 버튼이 화면 안에 있고 손가락으로 눌린다
+  const at = q => m.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, h = document.elementFromPoint(x, y); return { x, y, ok: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && !!h && e.contains(h) }; }, q);
+  const finger = async q => { const r = await at(q); assert.ok(r.ok, q + ' 가려지거나 화면 밖'); await m.touchscreen.tap(r.x, r.y); await m.waitForTimeout(300); };
+  await m.setViewportSize({ width: 360, height: 749 }); await m.evaluate(() => { game.save.pt = { cat: 1 }; }); await m.waitForTimeout(400);
+  await finger('#ptB'); for (const k of ['tire', 'nitro', 'wing']) { await finger('#slot-' + k); assert.ok(await m.evaluate(k => document.getElementById('slot-' + k).classList.contains('f'), k)); }
+  await finger('#part-cat'); assert.ok((await at('#pdM')).ok); await finger('#pdE'); assert.equal(await m.evaluate(() => game.save.eq.wing), 'cat'); await finger('#ptX'); await finger('#kC');
   await c.close();
   // 팀전: 방 만들기 → 초대 링크로 입장 → 끊겨도 다시 붙기 → 준비 → 시작 → 서로 보이기 → 완주 → 크레딧 → 추방
   const phone = async (nick, url) => { const x = await b.newContext({ viewport: { width: 480, height: 270 } }), q = await x.newPage(); q.on('pageerror', e => errs.push(nick + ' ' + e)); await q.addInitScript(n => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', course: 6, nick: n })); }, nick); await q.goto(url); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); return q; };

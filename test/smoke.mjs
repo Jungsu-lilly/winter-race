@@ -31,6 +31,9 @@ try {
     assert.deepEqual(await q.evaluate(() => [game.save.pt.whale, game.save.nick, game.eqStr()]), [3, '차고주인', '00a0']); assert.equal(await q.evaluate(() => game.save.pid), await p.evaluate(() => game.save.pid));
     await assert.rejects(q.evaluate(() => game.acct.useCode('ABCDEFGHJKLM'))); await c2.close(); }
   await p.evaluate(() => { game.save.pt = {}; game.save.eq = {}; game.save.win = {}; game.save.best = {}; game.save.by = {}; game.save.nick = ''; game.save.course = 0; document.getElementById('home').click(); }); await p.waitForTimeout(300);
+  // 새 맵의 장치(피아노, 도미노, 발사, 가짜 벽, 맵 밖 추락)를 한 바퀴 지나도 값이 깨지지 않는다
+  assert.deepEqual(await p.evaluate(() => ['giant', 'glitch'].map(id => { game.save.course = game.COURSES.findIndex(c => c.id === id); game.startRace(); let ok = true; for (let i = 0; i < 3600 && game.me.s < game.lap + 50; i++) { game.me.v = Math.max(game.me.v, 60); game.step(1 / 60); if (i % 60 === 0) game.render(1 / 60); ok = ok && Number.isFinite(game.me.s + game.me.x + game.me.h); } const r = ok && game.me.s > game.lap; document.getElementById('quit').click(); return r; })), [true, true]);
+  await p.evaluate(() => { game.save.course = 0; });
   // EXTREME: 각자 일반 코스에서 1등을 해야 열리고, 열고 들어가 시간이 다 되면 잡힌다
   const X = Object.keys(COURSES).indexOf('carnivalx'), was = await p.evaluate(() => game.save.course), opened = () => p.evaluate(() => ['carnivalx', 'whalex'].map(k => game.exOpen(game.COURSES.find(c => c.id === k))));
   await p.evaluate(i => document.getElementById('course-' + i).click(), X); await p.waitForTimeout(400); await p.evaluate(() => document.getElementById('start').click());

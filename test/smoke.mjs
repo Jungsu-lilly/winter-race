@@ -109,7 +109,7 @@ try {
     await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     const left = await q.evaluate(() => [document.documentElement.lang, document.getElementById('langB').textContent, (document.getElementById('menu').innerText.match(/[\uac00-\ud7a3][\uac00-\ud7a3 ]*/g) || []).join(' | '), document.querySelector('#menu h1').scrollWidth <= document.querySelector('#menu h1').parentElement.clientWidth + 1]);
     assert.deepEqual(left, ['en', 'KO', '', true]);
-    await q.click('#langB'); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    await q.click('#langB'); try { await q.waitForSelector('#start:not([disabled])', { timeout: 60000 }); } catch (e) { console.error('언어 전환 뒤 상태:', await q.evaluate(() => { const st = document.getElementById('start'), r = st.getBoundingClientRect(); return JSON.stringify({ url: location.href, lang: document.documentElement.lang, mode: window.game && game.mode, dis: st.disabled, txt: st.textContent, r: [r.x, r.y, r.width, r.height], disp: getComputedStyle(document.getElementById('menu')).display, on: [...document.querySelectorAll('.layer.on')].map(e => e.id) }); }).catch(x => String(x))); throw e; }
     assert.deepEqual(await q.evaluate(() => [document.documentElement.lang, document.getElementById('langB').textContent]), ['ko', 'EN']); await x.close(); }
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
 } finally { if (errs.length) console.error('페이지 오류:', errs); await b?.close(); try { process.kill(-srv.pid); } catch { } }

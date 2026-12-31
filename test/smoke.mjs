@@ -103,6 +103,8 @@ try {
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
+  // 팀전 두 화면은 여기서 닫는다. 계속 그리면 느린 CI에서 다음 페이지가 화면을 못 그려 기다림이 끝나지 않는다
+  for (const q of [g, h]) await q.context().close();
   // 영어 화면: 브라우저 언어가 영어면 영어로 열리고, 메뉴에 한국어가 남지 않으며, 언어 버튼으로 한국어로 바뀐다
   { const x = await b.newContext({ locale: 'en-US', viewport: { width: 360, height: 640 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('en ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

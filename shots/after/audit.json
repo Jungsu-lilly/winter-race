@@ -1,0 +1,2401 @@
+{
+ "p360": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      198,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      198,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "acct~scrolled": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      668,
+      328,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      475,
+      328,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      67,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      67,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      298,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      318,
+      328,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      394,
+      160,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      676,
+      328,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      668,
+      328,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      676,
+      328,
+      46
+     ]
+    }
+   }
+  },
+  "back": [
+   [
+    "garage>parts",
+    {
+     "on": [
+      "garage"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "news",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "acct",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "mission",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "faq",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "rank",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "install",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "race>pause>end",
+    {
+     "on": [
+      "paused"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    },
+    {
+     "on": [
+      "hud"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    }
+   ],
+   [
+    "end>rank",
+    {
+     "on": [
+      "end"
+     ],
+     "chat": false,
+     "mode": "end",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "room>chat",
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "button close keeps one entry",
+    {
+     "len": 3,
+     "st": null
+    }
+   ]
+  ]
+ },
+ "p412": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      244,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      244,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      843,
+      380,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      552,
+      380,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      350,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      394,
+      380,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      470,
+      186,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      851,
+      380,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      843,
+      380,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      851,
+      380,
+      46
+     ]
+    }
+   }
+  },
+  "back": [
+   [
+    "garage>parts",
+    {
+     "on": [
+      "garage"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "news",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "acct",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "mission",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "faq",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "rank",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "install",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "race>pause>end",
+    {
+     "on": [
+      "paused"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    },
+    {
+     "on": [
+      "hud"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    }
+   ],
+   [
+    "end>rank",
+    {
+     "on": [
+      "end"
+     ],
+     "chat": false,
+     "mode": "end",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "room>chat",
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "button close keeps one entry",
+    {
+     "len": 3,
+     "st": null
+    }
+   ]
+  ]
+ },
+ "pL": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      844,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "acct~scrolled": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      844,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      599,
+      340,
+      300,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      277,
+      560,
+      44
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      772,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      140,
+      560,
+      50
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      199,
+      276,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      468,
+      335,
+      432,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      599,
+      340,
+      300,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      468,
+      335,
+      432,
+      46
+     ]
+    }
+   }
+  },
+  "back": [
+   [
+    "garage>parts",
+    {
+     "on": [
+      "garage"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "news",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "acct",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "mission",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "faq",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "rank",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "install",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "race>pause>end",
+    {
+     "on": [
+      "paused"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    },
+    {
+     "on": [
+      "hud"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    }
+   ],
+   [
+    "end>rank",
+    {
+     "on": [
+      "end"
+     ],
+     "chat": false,
+     "mode": "end",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "room>chat",
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "button close keeps one entry",
+    {
+     "len": 3,
+     "st": null
+    }
+   ]
+  ]
+ },
+ "pc": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      205,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      205,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      18,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      696,
+      560,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      453,
+      490,
+      460,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      997,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      309,
+      560,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      385,
+      276,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      704,
+      560,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      696,
+      560,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      403,
+      704,
+      560,
+      46
+     ]
+    }
+   }
+  },
+  "back": [
+   [
+    "garage>parts",
+    {
+     "on": [
+      "garage"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "news",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "acct",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "mission",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "faq",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "rank",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "install",
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "race>pause>end",
+    {
+     "on": [
+      "paused"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    },
+    {
+     "on": [
+      "hud"
+     ],
+     "chat": false,
+     "mode": "race",
+     "len": 3
+    }
+   ],
+   [
+    "end>rank",
+    {
+     "on": [
+      "end"
+     ],
+     "chat": false,
+     "mode": "end",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "room>chat",
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "room"
+     ],
+     "chat": false,
+     "mode": "room",
+     "len": 3
+    },
+    {
+     "on": [
+      "menu"
+     ],
+     "chat": false,
+     "mode": "menu",
+     "len": 3
+    }
+   ],
+   [
+    "button close keeps one entry",
+    {
+     "len": 3,
+     "st": null
+    }
+   ]
+  ]
+ },
+ "inapp-kakao": {
+  "inB": true,
+  "h": "크롬에서 열어야 설치할 수 있어요",
+  "href": "kakaotalk://web/openExternal?url=http%3A%2F%2Flocalhost%3A8790%2F"
+ },
+ "inapp-insta-ios": {
+  "inB": true,
+  "h": "사파리에서 열어야 설치할 수 있어요",
+  "href": "#"
+ }
+}

@@ -379,7 +379,8 @@ const KARTS=[
    {g:loft([[-.02,.4,1.12,1.5,1.62],[.3,.46,1.1,1.56,1.7],[.7,.42,1.1,1.46,1.56]]),c:L},ball(.25,.25,.27,0,1.86,.3,'#d49355'),ball(.13,.11,.17,0,1.8,.06,L),...pair(s=>[ball(.07,.24,.055,s*.15,2.16,.38,'#d49355',[.1,0,-s*.25]),ball(.035,.045,.03,s*.1,1.92,.07,'#0c0a0a')]),
    box(1.1,.22,.05,0,.72,2.03,'#5a3417'),...pipe(.42,.42,2.02,.1),box(1.7,.07,3,0,.18,0,'#0c0c12'),...arch(-1.28,.4,.93),...arch(1.3,.42,1.05),...four(.86,-1.28,.35,.96,1.3,.37)],
   light:[...pair(s=>[round(s*.7,.78,1.98,.13,'#ff2438'),round(s*.62,.62,-1.86,.12,'#eaf6ff')])]}}}];
-KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=20*(1+(c-5)*.04);k.dp=.33*(1-(c-5)*.05);k.fill=.2*(1+(c-5)*.16);k.scrub=.22*(1-(c-5)*.15);k.m=.4+.12*d});
+// 드리프트(c): 2027.01.01에 모든 차를 조금씩 올렸다(꺾임 +5%, 미끄러짐 -4%, 부스터 모이는 속도 +5%, 속도 손실 -5%). 차마다의 차이(c-5 항)는 그대로다
+KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=21*(1+(c-5)*.04);k.dp=.317*(1-(c-5)*.05);k.fill=.21*(1+(c-5)*.16);k.scrub=.209*(1-(c-5)*.15);k.m=.4+.12*d});
 const kartGeo=k=>k.geo||(k.geo=(()=>{WP.length=0;const m=k.make(),wh=WP.slice();return{wh,body:merge(m.body),dark:merge(m.dark),light:merge(m.light)}})());
 const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t};
 const KR='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
@@ -1223,7 +1224,7 @@ function mapStep(dt){const s=lapS(me.s),c=course;
 const MAPS={giant:1,glitch:1};
 /* ---------- 장치: 부스터, 점프대, 갈림길, 웅덩이, 움직이는 장애물 ---------- */
 const DEC={polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:T.DoubleSide};
-const padM=mat(RV,RF+`void main(){float x=vU.x,s=vU.y;float e=smoothstep(1.5,1.38,abs(x));float a=fract((s-abs(x)*1.1)/2.6-uTime*2.4);float c=smoothstep(.0,.12,a)*smoothstep(.62,.5,a);vec3 k=mix(vec3(.02,.09,.22),vec3(.25,1.5,2.1),c*e);k=mix(vec3(1.1,1.8,2.2),k,smoothstep(1.52,1.44,abs(x)));gl_FragColor=vec4(fog(k,vW),1.);}`,DEC);
+const padM=mat(RV,RF+`void main(){float x=vU.x,s=vU.y;float e=smoothstep(1.5,1.38,abs(x));float a=fract((s+abs(x)*1.1)/2.6-uTime*2.4);float c=smoothstep(.0,.12,a)*smoothstep(.62,.5,a);vec3 k=mix(vec3(.02,.09,.22),vec3(.25,1.5,2.1),c*e);k=mix(vec3(1.1,1.8,2.2),k,smoothstep(1.52,1.44,abs(x)));gl_FragColor=vec4(fog(k,vW),1.);}`,DEC);
 const rampM=mat(`attribute vec3 t;varying vec3 vT;`+RV.replace('vU=uv;','vU=uv;vT=t;'),`varying vec3 vT;`+RF+`void main(){vec3 V=normalize(uCam-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float st=step(.5,fract((vT.x*16.-abs(vT.y-.5)*vT.z*.9)/3.4));vec3 al=mix(vec3(.06,.06,.1),vec3(1.,.62,.05),st);
 if(vT.y<-.5)al=vec3(.12,.11,.17);vec3 c=pbr(al,N,V,.45,.05,shadow(vW))+al*st*.55;c+=vec3(.3,1.5,2.)*smoothstep(.93,.97,vT.x)*step(-.5,vT.y);gl_FragColor=vec4(fog(c,vW),1.);}`,{side:T.DoubleSide});
 const slickM=mat(RV,RF+`uniform vec4 bx;void main(){vec2 p=vec2((vU.x-bx.z)/(bx.w-bx.z),(vU.y-bx.x)/(bx.y-bx.x));float n=texture2D(uNoise,vW.xz*.045).r;float d=min(min(p.x,1.-p.x)*(bx.w-bx.z),min(p.y,1.-p.y)*(bx.y-bx.x)*.5);float a=smoothstep(.25,.7,d*.55+n*.9-.45);if(a<.03)discard;
@@ -2087,7 +2088,8 @@ $('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)retu
 const NEWS=[
  {id:'0101a',d:'2027.01.01',t:'개인전이 생겼어요',p:[
   ['개인전',['친구와 대결 방에서 방장이 팀전과 개인전을 고를 수 있어요.','개인전은 팀 없이 1등부터 꼴찌까지 순위를 가려요.','순위대로 크레딧을 받아요. 1등은 20에 5를 더 받고, 꼴찌도 끝까지 달리면 8을 받아요. 사람이 많을수록 조금씩 더 받아요.']],
-  ['거인의 방',['침대 이불 위가 울렁거려서 어지럽다는 이야기가 있어서 평평하게 폈어요.']]]},
+  ['거인의 방',['침대 이불 위가 울렁거려서 어지럽다는 이야기가 있어서 평평하게 폈어요.']],
+  ['주행',['부스터 발판의 화살표가 거꾸로 그려져 있던 것을 달리는 방향으로 고쳤어요.','모든 차의 드리프트가 조금 좋아졌어요. 차와 파츠마다의 차이는 그대로예요.']]]},
  {id:'1231d',d:'2026.12.31',t:'오늘의 미션, 친구 초대, 유니크 파츠',p:[
   ['오늘의 미션',['메뉴의 선물 버튼에 매일 미션 세 개가 생겨요. 깨고 받기를 누르면 크레딧을 받아요.','세 개를 모두 받으면 연속 기록이 늘고, 보너스가 7일째까지 커져요.']],
   ['친구 초대',['선물 버튼 안의 초대 링크로 친구가 처음 들어와 한 판을 끝내면 나는 +150, 친구는 +100 크레딧을 받아요. 하루 5명까지예요.']],

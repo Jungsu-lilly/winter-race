@@ -111,7 +111,7 @@ try {
     await f.goto(invite, { waitUntil: 'domcontentloaded', timeout: 90000 }); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.deepEqual(await f.evaluate(() => [game.save.rf, location.search]), [await p.evaluate(() => game.save.pid), '']);
     await f.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
-    await f.waitForFunction(() => game.save.rfd === 1 && game.save.cr === 100 + WELCOME + SOLO_CR, null, { timeout: 30000 }); await c3.close(); }
+    await f.waitForFunction(w => game.save.rfd === 1 && game.save.cr === w, 100 + WELCOME + SOLO_CR, { timeout: 30000 }); await c3.close(); }
   { const was = await p.evaluate(() => game.save.cr); await p.evaluate(() => game.invPoll(true)); await p.waitForFunction(w => game.save.cr === w + 150, was, { timeout: 10000 }); }
   // itch.io처럼 다른 사이트 안의 iframe(저장소가 그 사이트 몫으로 따로 나뉨)에서도 계정, 지갑, 복구 코드가 된다
   { const { createServer } = await import('node:http'), { cpSync, readFileSync, rmSync, writeFileSync } = await import('node:fs'), { extname, join, normalize } = await import('node:path');

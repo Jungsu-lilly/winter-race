@@ -38,7 +38,7 @@ try {
   await p.evaluate(() => { game.save.cr = 99999; game.save.ce = 99999; }); await p.evaluate(() => game.acct.wget()); assert.equal(await p.evaluate(() => game.save.cr), 0);
   // 복구 코드: 새 기기에서 코드를 넣으면 파츠가 따라온다
   await p.evaluate(() => { game.save.nick = '차고주인'; }); const keyCode = await p.evaluate(() => game.acct.makeCode());
-  { const c2 = await b.newContext(), q = await c2.newPage(); await q.goto(p.url()); await q.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
+  { const c2 = await b.newContext(), q = await c2.newPage(); await q.goto(p.url(), { waitUntil: 'domcontentloaded', timeout: 90000 }); await q.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.equal(await q.evaluate(() => game.save.pt.whale | 0), 0); await q.evaluate(c => game.acct.useCode(c.toLowerCase()), keyCode);
     assert.deepEqual(await q.evaluate(() => [game.save.pt.whale, game.save.nick, game.eqStr()]), [3, '차고주인', '00a0']); assert.equal(await q.evaluate(() => game.save.pid), await p.evaluate(() => game.save.pid));
     await assert.rejects(q.evaluate(() => game.acct.useCode('ABCDEFGHJKLM'))); await c2.close(); }

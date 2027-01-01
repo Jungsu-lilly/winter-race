@@ -174,7 +174,9 @@ if(!COURSES[save.course])save.course=0;if(!PAINT[save.color])save.color=0;
 let onStore=null;const store=()=>{try{localStorage.setItem('winter-race',JSON.stringify(save))}catch(e){}if(onStore)onStore()};if(!(save.ce>=0)){save.ce=save.cr|0;save.cs=0}
 // 2027.01.01에 잠깐 팔았다가 뺀 차: 산 사람에게 산 값을 크레딧으로 돌려준다. rfk에 적어 두어 기기를 합쳐도 한 번만 준다
 const GONE={skipper:800,foxfire:1200,glider:2200};
-function kbGone(kb){let n=0;for(const id in GONE){if(kb&&kb[id]===1&&!save.rfk[id]){save.rfk[id]=1;save.ce=(save.ce|0)+GONE[id];n+=GONE[id]}delete save.kb[id]}if(n)save.cr=Math.max(0,save.ce-(save.cs|0));return n}
+// 서버가 있으면 크레딧은 서버가 정하므로 ce에만 적는다 (서버로 처음 옮길 때 이 값이 들어간다)
+const WAL0=(m=>!!m&&m!=='off')((document.querySelector('meta[name=race-api]')||{}).content||'');
+function kbGone(kb){let n=0;for(const id in GONE){if(kb&&kb[id]===1&&!save.rfk[id]){save.rfk[id]=1;save.ce=(save.ce|0)+GONE[id];n+=GONE[id]}delete save.kb[id]}if(n&&!WAL0)save.cr=Math.max(0,save.ce-(save.cs|0));return n}
 if(kbGone(save.kb))store();
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t*100%100)).padStart(2,'0');
 

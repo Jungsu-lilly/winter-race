@@ -71,11 +71,11 @@ test('친구 초대는 실제로 한 판을 끝낸 새 사람만, 하루 5명까
   // 아직 완주 기록이 없거나, 불가능한 기록뿐이면 안 된다
   await guest(21, { best: {} }); assert.equal((await from('invite', { ...P(21), by: host.id }, '1.1.1.1')).status, 422);
   await guest(21, { best: { dusk2: 1 } }); assert.equal((await from('invite', { ...P(21), by: host.id }, '1.1.1.1')).status, 422);
-  await guest(21); assert.deepEqual(await (await from('invite', { ...P(21), by: host.id }, '1.1.1.1')).json(), { ok: true, counted: true });
+  await guest(21); assert.deepEqual(await (await from('invite', { ...P(21), by: host.id }, '1.1.1.1')).json(), { ok: true, counted: true, got: 100 });
   assert.equal((await from('invite', { ...P(21), by: host.id }, '1.1.1.1')).status, 409);
   assert.equal((await from('invite', { ...host, by: P(21).id }, '1.1.1.9')).status, 409, '서로 초대하기는 안 된다');
   // 같은 곳에서 기기를 바꿔 들어오면 기록은 남지만 보상은 없다
-  await guest(22); assert.deepEqual(await (await from('invite', { ...P(22), by: host.id }, '1.1.1.1')).json(), { ok: true, counted: false });
+  await guest(22); assert.deepEqual(await (await from('invite', { ...P(22), by: host.id }, '1.1.1.1')).json(), { ok: true, counted: false, got: 100 });
   for (const n of [23, 24, 25, 26, 27]) { await guest(n); await from('invite', { ...P(n), by: host.id }, '2.2.2.' + n); }
   assert.deepEqual(await (await to('invites', host)).json(), { n: 5, today: 5, max: 5 });
   // 남의 키, 나 자신, 없는 사람, 차고를 저장한 적 없는 사람

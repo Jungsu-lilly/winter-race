@@ -1,0 +1,1825 @@
+{
+ "p360": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      198,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      198,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "acct~scrolled": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      300,
+      -14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      300,
+      -156,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      668,
+      328,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      475,
+      328,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      96,
+      67,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      96,
+      67,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      298,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      300,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      318,
+      328,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      394,
+      160,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      676,
+      328,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      668,
+      328,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      676,
+      328,
+      46
+     ]
+    }
+   }
+  },
+  "back": [],
+  "back-garage>parts~error": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation.",
+  "errors": [
+   "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "back-news~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-acct~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-mission~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-faq~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-rank~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-install~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:12)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-race>pause>end~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:9)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-end~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-room>chat~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-clean~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+ },
+ "p412": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      244,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      244,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      843,
+      380,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      552,
+      380,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      67,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      67,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      350,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      352,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      394,
+      380,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      470,
+      186,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      851,
+      380,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      16,
+      843,
+      380,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      16,
+      851,
+      380,
+      46
+     ]
+    }
+   }
+  },
+  "back": [],
+  "back-garage>parts~error": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation.",
+  "errors": [
+   "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "back-news~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-acct~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-mission~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-faq~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-rank~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-install~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:12)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-race>pause>end~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:9)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-end~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-room>chat~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-clean~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+ },
+ "pL": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      844,
+      -30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "acct~scrolled": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      844,
+      -74,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      734,
+      -394,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      734,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      599,
+      340,
+      300,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      277,
+      560,
+      44
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      772,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      855,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      140,
+      560,
+      50
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      178,
+      199,
+      276,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      468,
+      335,
+      432,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      599,
+      340,
+      300,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      468,
+      335,
+      432,
+      46
+     ]
+    }
+   }
+  },
+  "back": [],
+  "back-garage>parts~error": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation.",
+  "errors": [
+   "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "back-news~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-acct~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-mission~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-faq~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-rank~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-install~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:12)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-race>pause>end~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:9)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-end~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-room>chat~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-clean~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+ },
+ "pc": {
+  "menu": {
+   "on": [
+    "menu"
+   ],
+   "out": {}
+  },
+  "garage": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      205,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "garage-after-parts": {
+   "on": [
+    "garage"
+   ],
+   "out": {
+    "kC": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "parts": {
+   "on": [
+    "parts"
+   ],
+   "out": {
+    "ptX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      205,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "news~scrolled": {
+   "on": [
+    "menu",
+    "news"
+   ],
+   "out": {
+    "nwX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "nwL"
+   ]
+  },
+  "acct": {
+   "on": [
+    "menu",
+    "acct"
+   ],
+   "out": {
+    "acX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "mission~scrolled": {
+   "on": [
+    "menu",
+    "msn"
+   ],
+   "out": {
+    "msX": {
+     "inV": false,
+     "hit": false,
+     "r": [
+      959,
+      -38,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "DIV"
+   ]
+  },
+  "faq": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "faq~scrolled": {
+   "on": [
+    "menu",
+    "faq"
+   ],
+   "out": {
+    "fqX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   },
+   "sc": [
+    "fqL"
+   ]
+  },
+  "install": {
+   "on": [
+    "menu",
+    "inst"
+   ],
+   "out": {
+    "inX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      959,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "rank": {
+   "on": [
+    "menu",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      696,
+      560,
+      54
+     ]
+    }
+   }
+  },
+  "gate": {
+   "on": [
+    "menu",
+    "gate"
+   ],
+   "out": {
+    "gBack": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      453,
+      490,
+      460,
+      54
+     ]
+    }
+   }
+  },
+  "room-door": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-lobby": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "room-chat": {
+   "on": [
+    "room",
+    "chat"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    },
+    "chX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      997,
+      12,
+      46,
+      46
+     ]
+    }
+   }
+  },
+  "room-after-leave": {
+   "on": [
+    "room"
+   ],
+   "out": {
+    "rmX": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      14,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "race": {
+   "on": [
+    "hud"
+   ],
+   "out": {
+    "pause": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      1306,
+      30,
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "pause": {
+   "on": [
+    "paused"
+   ],
+   "out": {
+    "resume": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      309,
+      560,
+      62
+     ]
+    },
+    "quit": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      385,
+      276,
+      54
+     ]
+    }
+   }
+  },
+  "end": {
+   "on": [
+    "end"
+   ],
+   "out": {
+    "home": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      704,
+      560,
+      46
+     ]
+    }
+   }
+  },
+  "end-rank": {
+   "on": [
+    "end",
+    "rank"
+   ],
+   "out": {
+    "rClose": {
+     "inV": true,
+     "hit": true,
+     "r": [
+      403,
+      696,
+      560,
+      54
+     ]
+    },
+    "home": {
+     "inV": true,
+     "hit": false,
+     "r": [
+      403,
+      704,
+      560,
+      46
+     ]
+    }
+   }
+  },
+  "back": [],
+  "back-garage>parts~error": "Error: page.evaluate: Execution context was destroyed, most likely because of a navigation.",
+  "errors": [
+   "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "back-news~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-acct~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-mission~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-faq~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-rank~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-install~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:12)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-race>pause>end~error": "Error: page.evaluate: ReferenceError: game is not defined\n    at eval (eval at evaluate (:377:30), <anonymous>:1:9)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-end~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-room>chat~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+  "back-clean~error": "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:377:30), <anonymous>:1:32)\n    at UtilityScript.evaluate (<anonymous>:379:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)"
+ },
+ "inapp-kakao": {
+  "inB": false,
+  "h": "안드로이드",
+  "href": null
+ },
+ "inapp-insta-ios": {
+  "inB": true,
+  "h": "아이폰·아이패드",
+  "href": null
+ }
+}

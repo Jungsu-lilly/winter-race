@@ -1,7 +1,7 @@
 // 팀전·개인전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
 // 서버가 정하는 것: 방장, 경기 방식(팀전/개인전), 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
-import { COURSES, KARTS, RACE_DAY, SHORTCUT, SUS, badNick, badText, banned, clean, cleanNick, dayOf, extraWords, minMs } from './rules.js';
+import { COURSES, KARTS, RACE_DAY, SHORTCUT, WELCOME, SUS, badNick, badText, banned, clean, cleanNick, dayOf, extraWords, minMs } from './rules.js';
 
 export const MAX = 8, IDS = Object.keys(COURSES);
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -182,17 +182,20 @@ export class Room extends DurableObject {
     }
   }
   // 크레딧을 서버 지갑에 넣는다. 한 판에 한 사람 한 번(같은 계정으로 두 창을 열어도), 하루 RACE_DAY까지, 차단된 사람은 0.
-  // 실제로 들어간 만큼을 row.got에 적는다 (계정이 확인되지 않은 사람은 0)
+  // 실제로 들어간 만큼을 row.got에 적는다 (계정이 확인되지 않은 사람은 0). 처음 완주한 계정은 환영 선물(WELCOME)도 한 번 받고 row.wel에 적는다
   async pay(rows, pl) {
     const db = this.env.DB, now = Date.now(), day = dayOf(now), ref = this.r.code + ':' + this.r.at, pid = new Map(pl.map(p => [p.i, p.pid]));
-    for (const x of rows) x.got = 0;
+    for (const x of rows) { x.got = 0; x.wel = 0; }
     const due = rows.filter(x => x.cr > 0 && pid.get(x.i)); if (!db || !due.length) return;
     try {
       await db.batch(due.map(x => db.prepare(`INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at)
         SELECT ?1, 'race', ?2, MIN(?3, ?4 - t), ?5, ?6 FROM (SELECT COALESCE(SUM(amount), 0) AS t FROM wallet WHERE player_id = ?1 AND kind = 'race' AND day = ?5)
         WHERE ?4 - t > 0 AND NOT EXISTS (SELECT 1 FROM bans WHERE player_id = ?1 AND (until = 0 OR until > ?6))`).bind(pid.get(x.i), ref, x.cr, RACE_DAY, day, now)));
       const { results } = await db.prepare("SELECT player_id, amount FROM wallet WHERE kind = 'race' AND ref = ?").bind(ref).all(), got = new Map(results.map(r => [r.player_id, r.amount]));
-      const seen = new Set(); for (const x of due) { const id = pid.get(x.i); if (!seen.has(id)) { seen.add(id); x.got = got.get(id) || 0; } }
+      const seen = new Set(), one = due.filter(x => { const id = pid.get(x.i); if (seen.has(id)) return false; seen.add(id); x.got = got.get(id) || 0; return true; });
+      const w = await db.batch(one.map(x => db.prepare(`INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) SELECT ?1, 'wel', 'launch', ?2, ?3, ?4
+        WHERE NOT EXISTS (SELECT 1 FROM bans WHERE player_id = ?1 AND (until = 0 OR until > ?4))`).bind(pid.get(x.i), WELCOME, day, now)));
+      one.forEach((x, k) => { if (w[k].meta.changes) x.wel = WELCOME; });
     } catch (e) { console.error('pay', e); }
   }
   async finish() {

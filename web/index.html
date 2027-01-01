@@ -105,6 +105,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #kW{font-weight:700;font-size:15px;color:#ffe27a}#kW[hidden]{display:none}
 #kL{font-weight:700;background:rgba(255,210,60,.2);color:#ffe27a;border-radius:11px;padding:10px 14px}#kL[hidden]{display:none}
 #kD{display:flex;justify-content:center;flex:1}#kD button{width:22px;height:44px;display:grid;place-items:center}#kD button::before{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75)}#kD .lk::before{background:none;box-shadow:inset 0 0 0 2px rgba(255,210,60,.9)}#kD button[aria-pressed=true]::before{background:var(--hot);transform:scale(1.35);box-shadow:none}
+#eC{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px;font-size:15px;color:#ffe27a;font-weight:700}#eC[hidden]{display:none}#eC div{display:flex;gap:6px;align-items:baseline}#eC b{font-size:20px}
 #eU,#eM{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden],#eM[hidden]{display:none}#eM{background:#7ae06a}
 .rr small{font-size:13px;opacity:.75;flex:none}
 @container app (max-height:560px){#garage{background:linear-gradient(90deg,rgba(20,8,48,.1) 45%,rgba(20,8,48,.85) 62%)}#garage .pick{position:absolute;right:16px;bottom:12px;width:46%;gap:7px}#kB{gap:4px}#kN{font-size:44px}#garage .go{height:44px;font-size:21px}#kS{font-size:14px}#garage .pick>.row:first-child{padding-right:54px;gap:4px}#kD button{width:20px}}
@@ -211,7 +212,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 <section id="end" class="layer"><div>
-  <div><h2 id="eT"></h2><p id="eB"></p><button id="eG" hidden></button></div>
+  <div><h2 id="eT"></h2><p id="eB"></p><div id="eC" hidden aria-live="polite"></div><button id="eG" hidden></button></div>
   <div id="stats"></div>
   <button id="eU" hidden></button><button id="eM" hidden></button>
   <div class="rb"><p id="eR" aria-live="polite"></p><form id="nickF" class="nf" hidden><input id="nick" maxlength="12" placeholder="랭킹에 표시할 이름" autocomplete="off" aria-label="랭킹에 표시할 이름"><button>올리기</button></form></div>
@@ -308,11 +309,13 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
   <div class="hd"><h2>내 차고</h2><span></span><button class="icon" id="acX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bx"><b id="acN"></b><p id="acI"></p><p id="acS"></p><form id="acF" class="nf"><input id="acV" maxlength="20" placeholder="복구 코드 12자리" autocomplete="off" aria-label="복구 코드"><button id="acG">불러오기</button></form></div>
   <div class="bx"><b>복구 코드</b><p>브라우저 데이터를 지우거나 기기를 바꿔도, 이 코드를 넣으면 크레딧과 차, 파츠가 그대로 돌아와요.</p><b id="acC"></b><p class="wn">코드를 잃어버리면 되찾을 수 없어요. 꼭 적어 두거나 캡처해 두세요. 코드를 아는 사람은 누구나 열 수 있으니 남에게 보여주지 마세요.</p><div class="two"><button class="alt" id="acK"></button><button class="alt" id="acR">새 코드로 바꾸기</button></div></div>
+  <div class="bx"><b>계정 번호</b><p>운영자에게 문의할 때 알려 주는 번호예요. 이 번호로는 내 차고를 열 수 없어요.</p><b id="acP" class="num"></b></div>
   <p id="acM" aria-live="polite"></p>
 </div></section>
 <section id="msn" class="layer" role="dialog" aria-label="오늘의 미션"><div>
   <div class="hd"><h2>오늘의 미션</h2><span id="msT"></span><button class="icon" id="msX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bx"><p id="msC"></p><div id="msL"></div></div>
+  <div class="bx"><b>선물</b><p id="wkP"></p><p id="soP"></p></div>
   <div class="bx"><b>친구 초대</b><p id="ivP"></p><p id="ivS"></p><button class="go" id="share">초대 링크 보내기</button></div>
   <p id="msM" aria-live="polite"></p>
 </div></section>

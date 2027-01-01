@@ -8,10 +8,12 @@
 //   drop <아이디> [코스]        보류된 기록과 랭킹 기록 지우기
 //   word <말> / unword <말> / words   금지어
 //   wallet <아이디>             크레딧, 산 물건, 최근 50줄
-//   credit <아이디> <크레딧> [이유]  크레딧 더하기(음수면 빼기)
+//   credit <아이디> <크레딧> [이유]  크레딧 더하기(음수면 빼기, 한 번에 20,000까지)
+//   log                       최근 운영자 기록 100줄
+// 아이디 자리에는 게임 '내 차고'의 계정 번호 16자리를 그대로 넣어도 된다. 브라우저에서는 서버 주소/admin.html 운영자 페이지를 써도 된다
 const { RACE_API, ADMIN_TOKEN } = process.env, [cmd, a, b, c] = process.argv.slice(2);
-if (!RACE_API || !ADMIN_TOKEN || !cmd) { console.error('사용법: RACE_API=.../api ADMIN_TOKEN=... node scripts/admin.mjs list|find|ban|unban|ok|drop|word|unword|words|wallet|credit'); process.exit(2); }
-const body = { list: {}, words: {}, find: { nick: a }, ban: { id: a, why: b, days: c && Number(c) }, unban: { id: a }, ok: { id: a, course: b }, drop: { id: a, course: b }, word: { word: a }, unword: { word: a }, wallet: { id: a }, credit: { id: a, amount: b && Number(b), why: c } }[cmd];
+if (!RACE_API || !ADMIN_TOKEN || !cmd) { console.error('사용법: RACE_API=.../api ADMIN_TOKEN=... node scripts/admin.mjs list|find|ban|unban|ok|drop|word|unword|words|wallet|credit|log'); process.exit(2); }
+const body = { list: {}, words: {}, log: {}, find: { nick: a }, ban: { id: a, why: b, days: c && Number(c) }, unban: { id: a }, ok: { id: a, course: b }, drop: { id: a, course: b }, word: { word: a }, unword: { word: a }, wallet: { id: a }, credit: { id: a, amount: b && Number(b), why: c } }[cmd];
 if (!body) { console.error('모르는 명령: ' + cmd); process.exit(2); }
 const r = await fetch(RACE_API.replace(/\/$/, '') + '/admin', { method: 'POST', headers: { authorization: 'Bearer ' + ADMIN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ op: cmd, ...body }) });
 const j = await r.json().catch(() => ({}));

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
-import { SHOP, UNIQUE, startCredit } from '../worker/rules.js';
+import { ADM_MAX, SHOP, SOLO_CR, SOLO_DAY, UNIQUE, WEEK_CR, WELCOME, dayOf, dowOf, minMs, startCredit } from '../worker/rules.js';
 let mf, db; const O = 'https://race.test', TOKEN = 'test-admin-token-0123456789';
 before(async () => {
-  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'w', ADMIN_TOKEN: TOKEN } });
+  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'w', ADMIN_TOKEN: TOKEN, GIFT_DOW: '7' } });
   db = await mf.getD1Database('DB');
   for (const q of readdirSync('migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(`migrations/${f}`, 'utf8')).join(';').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
 });
@@ -87,4 +87,60 @@ test('차단되면 사거나 받지 못하고, 운영자는 지갑을 볼 수 �
   const [, j] = await admin({ op: 'wallet', id: P(1).id }); assert.ok(j.rows.some(r => r.kind === 'start')); assert.equal(typeof j.cr, 'number');
   assert.equal((await admin({ op: 'credit', id: P(1).id, amount: 1.5 }))[0], 400);
   await admin({ op: 'unban', id: P(1).id });
+});
+
+test('보상 값이 게임 화면과 같다', () => {
+  const g = readFileSync('web/game.js', 'utf8'), m = /const SOLO_CR=(\d+),SOLO_DAY=(\d+),WELCOME=(\d+),WEEK_CR=(\d+);/.exec(g);
+  assert.deepEqual(m.slice(1).map(Number), [SOLO_CR, SOLO_DAY, WELCOME, WEEK_CR]);
+  // 이벤트 크레딧(환영 + 한 달 토요일 선물)만으로는 유니크 파츠에 닿지 않는다
+  assert.ok(WELCOME + WEEK_CR * 5 < Math.min(...[...UNIQUE].map(k => SHOP[k])) / 2); assert.ok(WELCOME < SHOP.sled);
+  assert.equal(dowOf(Date.UTC(2027, 0, 1, 14, 59)), 5); assert.equal(dowOf(Date.UTC(2027, 0, 1, 15, 0)), 6); assert.equal(dowOf(Date.UTC(2027, 0, 3, 3)), 0);
+});
+test('혼자 달리기: 완주마다 조금, 처음 완주엔 환영 선물 한 번, 너무 빠른 판과 연달아 보내기는 안 준다, 하루 상한', async () => {
+  const me = P(20), ms = Math.round(minMs('dusk2') * 1.5), today = dayOf(Date.now());
+  await call('wallet', me);
+  let [s, j] = await call('wallet', { ...me, op: 'solo', course: 'nope', ms }); assert.equal(s, 400);
+  [s] = await call('wallet', { ...me, op: 'solo', course: 'dusk2~p', ms }); assert.equal(s, 400);
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'dusk2', ms: Math.round(minMs('dusk2')) }); assert.deepEqual([s, j.add, j.why, j.wel, j.cr], [200, 0, 'fast', undefined, 0]);
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'dusk2', ms }); assert.deepEqual([s, j.add, j.wel, j.solo, j.soloMax, j.cr], [200, WELCOME + SOLO_CR, WELCOME, SOLO_CR, SOLO_DAY, WELCOME + SOLO_CR]);
+  // 방금 받았으면 이 판을 달릴 시간이 지나기 전에는 또 못 받는다 (창 두 개로 보내도)
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'dusk2', ms }); assert.deepEqual([j.add, j.why, j.wel], [0, 'wait', undefined]);
+  // 지름길 코스는 평균 속도 검사를 느슨하게 한다
+  await db.prepare("UPDATE wallet SET at = at - 3600000 WHERE player_id = ? AND kind = 'solo'").bind(me.id).run();
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'giant2', ms: Math.round(minMs('giant2') * 1.05) }); assert.equal(j.add, SOLO_CR);
+  // 하루 상한에 가까우면 남은 만큼만, 다 차면 cap
+  await db.prepare("INSERT INTO wallet (player_id, kind, ref, amount, day, at) VALUES (?, 'solo', 'old', ?, ?, 0)").bind(me.id, SOLO_DAY - 2 * SOLO_CR - 5, today).run();
+  await db.prepare("UPDATE wallet SET at = at - 3600000 WHERE player_id = ? AND kind = 'solo'").bind(me.id).run();
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'dusk2', ms }); assert.deepEqual([j.add, j.solo], [5, SOLO_DAY]);
+  await db.prepare("UPDATE wallet SET at = at - 3600000 WHERE player_id = ? AND kind = 'solo'").bind(me.id).run();
+  [s, j] = await call('wallet', { ...me, op: 'solo', course: 'dusk2', ms }); assert.deepEqual([j.add, j.why], [0, 'cap']);
+  // 차단되면 못 받는다
+  const bad = P(21); await call('wallet', bad); await admin({ op: 'ban', id: bad.id, why: 't' });
+  [s, j] = await call('wallet', { ...bad, op: 'solo', course: 'dusk2', ms }); assert.deepEqual([j.add, j.why, j.cr], [0, 'ban', 0]);
+});
+test('토요일 선물: 그날 처음 지갑을 열 때 한 번, 다른 날에는 없다', async () => {
+  const mk = dow => new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'gift' + dow }, bindings: { GIFT_DOW: String(dow) } });
+  for (const [dow, got] of [[dowOf(Date.now()), WEEK_CR], [(dowOf(Date.now()) + 1) % 7, undefined]]) {
+    const m = mk(dow), d = await m.getD1Database('DB');
+    for (const q of readdirSync('migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(`migrations/${f}`, 'utf8')).join(';').replace(/--.*$/gm, '').split(';')) if (q.trim()) await d.prepare(q).run();
+    const w = async b => (await m.dispatchFetch(O + '/api/wallet', { method: 'POST', headers: { 'content-type': 'application/json', origin: O }, body: JSON.stringify(b) })).json();
+    let j = await w(P(30)); assert.deepEqual([j.gift, j.cr, j.wk], [got, got || 0, !!got]);
+    j = await w(P(30)); assert.deepEqual([j.gift, j.cr], [undefined, got || 0]);
+    j = await w({ ...P(30), op: 'mission', day: day(Date.now()), i: 0 }); assert.equal(j.gift, undefined);
+    await m.dispose();
+  }
+});
+test('운영자 충전: 계정 번호로, 한 번에 상한까지, 없는 계정은 안 되고, 기록이 남는다. 비밀 값을 여러 번 틀리면 막는다', async () => {
+  const me = P(40); await call('wallet', me);
+  const num = me.id.slice(2).toUpperCase().replace(/(.{4})(?=.)/g, '$1-');
+  let [s, j] = await admin({ op: 'credit', id: num, amount: 700, why: '이벤트 당첨' }); assert.deepEqual([s, j.cr, j.amount], [200, 700, 700]);
+  [s] = await admin({ op: 'credit', id: num, amount: ADM_MAX + 1, why: 'x' }); assert.equal(s, 400);
+  [s, j] = await admin({ op: 'credit', id: num, amount: -1000, why: '회수' }); assert.deepEqual([s, j.amount, j.cr], [200, -700, 0]);
+  [s, j] = await admin({ op: 'credit', id: num, amount: -5, why: '회수' }); assert.deepEqual([s, j.error], [409, 'nothing to take']);
+  [s, j] = await admin({ op: 'credit', id: 'p-00000000000000ff', amount: 5, why: '' }); assert.deepEqual([s, j.error], [404, 'no such player']);
+  [s, j] = await admin({ op: 'wallet', id: num }); assert.deepEqual([j.id, j.known, j.log.map(r => [r.op, r.amount, r.why])], [me.id, true, [['credit', -700, '회수'], ['credit', 700, '이벤트 당첨']]]);
+  [s, j] = await admin({ op: 'log' }); assert.ok(j.log.some(r => r.id === me.id && r.amount === 700 && r.ip.length === 12));
+  for (let i = 0; i < 10; i++) assert.equal((await call('admin', { op: 'list' }, '9.9.9.9', { authorization: 'Bearer wrong-token-0123456789' }))[0], 401);
+  assert.equal((await call('admin', { op: 'list' }, '9.9.9.9', { authorization: 'Bearer ' + TOKEN }))[0], 429);
+  assert.equal((await call('admin', { op: 'list' }, '8.8.8.8', { authorization: 'Bearer ' + TOKEN }))[0], 200);
 });

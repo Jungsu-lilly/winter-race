@@ -2,17 +2,20 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { COURSES } from '../worker/rules.js';
+import { COURSES, SOLO_CR, SOLO_DAY, WELCOME } from '../worker/rules.js';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 // itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
 const FRAME = 'http://localhost:8791', TOP = 'http://127.0.0.1:8792', ADMIN = 'smoke-admin-token-0123456789';
 execFileSync(W, ['d1', 'migrations', 'apply', 'DB', '--local', '--persist-to', '.wrangler/smoke'], { stdio: 'inherit', env });
-const srv = spawn(W, ['dev', '--port', PORT, '--persist-to', '.wrangler/smoke', '--var', 'ALLOW_ORIGIN:' + FRAME, '--var', 'ADMIN_TOKEN:' + ADMIN], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+const srv = spawn(W, ['dev', '--port', PORT, '--persist-to', '.wrangler/smoke', '--var', 'ALLOW_ORIGIN:' + FRAME, '--var', 'ADMIN_TOKEN:' + ADMIN, '--var', 'GIFT_DOW:7'], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
 let b; const errs = [];
 try {
   for (let i = 0; ; i++) { try { if ((await fetch(U + '/api/health')).ok) break; } catch { } if (i > 60) throw new Error('서버가 안 떴습니다\n' + log); await new Promise(r => setTimeout(r, 500)); }
   const home = await fetch(U + '/'); assert.ok(home.headers.get('content-security-policy')); assert.equal((await fetch(U + '/nope')).status, 404);
+  // 운영자 페이지: 검색 엔진에 안 잡히고, 비밀 값 없이는 API가 아무것도 주지 않는다
+  { const a = await fetch(U + '/admin.html'); assert.equal(a.status, 200); assert.match(a.headers.get('x-robots-tag') || '', /noindex/); assert.match(await a.text(), /noindex/);
+    assert.equal((await fetch(U + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"op":"list"}' })).status, 401); }
   b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   // 아래 검사는 한국어 화면 기준이다. 영어 화면은 맨 끝에서 따로 본다
   { const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = (o = {}) => nc({ locale: 'ko-KR', ...o }); b.newPage = (o = {}) => np({ locale: 'ko-KR', ...o }); }
@@ -66,6 +69,9 @@ try {
   // 화면 갱신을 기다리지 않고 물리만 빠르게 돌려 결승선까지 보낸다
   await p.evaluate(() => { for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
   await p.waitForFunction(() => game.mode === 'end');
+  // 혼자 달리기 완주: 처음이면 환영 선물과 완주 크레딧이 서버 지갑에 들어오고 끝 화면에 보인다
+  await p.waitForFunction(() => !document.getElementById('eC').hidden, null, { timeout: 20000 });
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#eC div')].map(d => d.textContent)), ['+' + WELCOME + '환영 선물: 첫 완주를 축하해요!', '+' + SOLO_CR + '혼자 달리기 오늘 ' + SOLO_CR + '/' + SOLO_DAY]);
   const nick = 'CI' + Date.now().toString(36).slice(-6); await p.fill('#nick', nick); await p.click('#nickF button');
   await p.waitForFunction(() => /전체 랭킹 \d+위/.test(document.getElementById('eR').textContent), null, { timeout: 20000 });
   const j = await (await fetch(U + '/api/scores')).json(); assert.ok(j.rows.some(r => r.nick === nick && r.best.dusk2 > 39));
@@ -105,7 +111,7 @@ try {
     await f.goto(invite, { waitUntil: 'domcontentloaded', timeout: 90000 }); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.deepEqual(await f.evaluate(() => [game.save.rf, location.search]), [await p.evaluate(() => game.save.pid), '']);
     await f.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
-    await f.waitForFunction(() => game.save.rfd === 1 && game.save.cr === 100, null, { timeout: 30000 }); await c3.close(); }
+    await f.waitForFunction(() => game.save.rfd === 1 && game.save.cr === 100 + WELCOME + SOLO_CR, null, { timeout: 30000 }); await c3.close(); }
   { const was = await p.evaluate(() => game.save.cr); await p.evaluate(() => game.invPoll(true)); await p.waitForFunction(w => game.save.cr === w + 150, was, { timeout: 10000 }); }
   // itch.io처럼 다른 사이트 안의 iframe(저장소가 그 사이트 몫으로 따로 나뉨)에서도 계정, 지갑, 복구 코드가 된다
   { const { createServer } = await import('node:http'), { cpSync, readFileSync, rmSync, writeFileSync } = await import('node:fs'), { extname, join, normalize } = await import('node:path');
@@ -149,7 +155,7 @@ try {
   for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
-  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.save.cr === 25, null, { timeout: 10000 }); await h.waitForFunction(() => game.save.cr === 8, null, { timeout: 10000 });
+  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(w => game.save.cr === 25 + w, WELCOME, { timeout: 10000 }); await h.waitForFunction(w => game.save.cr === 8 + w, WELCOME, { timeout: 10000 });
   // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다
   await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));

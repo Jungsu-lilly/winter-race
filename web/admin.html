@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Snow Drift Club 운영자</title>
+<style>
+:root{color-scheme:dark;--bg:#160a33;--bx:#24164d;--line:#3b2a72;--t:#f3efff;--m:#b9b0d8;--hot:#ff5a7a;--ok:#7ae06a;--gold:#ffe27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 14px 60px;display:grid;gap:14px}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}
+section{background:var(--bx);border-radius:12px;padding:14px;display:grid;gap:10px}section[hidden]{display:none}
+form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{font:inherit;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#120830;color:var(--t);min-width:0}input{flex:1 1 160px}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:0;background:#5b46c9;color:#fff;cursor:pointer}button.no{background:var(--hot)}button.ok{background:#2f8f4a}button.alt{background:#3b2a72}button:disabled{opacity:.5;cursor:default}
+.m{color:var(--m);font-size:13px}.big{font-size:26px;font-weight:800;color:var(--gold)}.err{color:var(--hot);font-weight:700}.good{color:var(--ok);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}th{color:var(--m);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.tag{background:#3b2a72;border-radius:6px;padding:1px 7px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Snow Drift Club 운영자</h1>
+  <p class="m">이 페이지는 운영자 비밀 값(ADMIN_TOKEN)을 아는 사람만 쓸 수 있어요. 비밀 값은 이 탭에만 기억되고, 탭을 닫으면 지워져요.</p>
+  <section id="login">
+    <h2>들어가기</h2>
+    <form id="lf"><input id="tk" type="password" autocomplete="off" placeholder="운영자 비밀 값" aria-label="운영자 비밀 값" required><button>들어가기</button></form>
+    <p id="lm" aria-live="polite"></p>
+  </section>
+  <section id="find" hidden>
+    <h2>계정 찾기</h2>
+    <form id="ff"><input id="q" autocomplete="off" placeholder="계정 번호 16자리 또는 랭킹 이름" aria-label="계정 번호 또는 이름" required><button>찾기</button><button type="button" class="alt" id="out">나가기</button></form>
+    <p class="m">계정 번호는 게임의 '내 차고'에 보이는 16자리예요(하이픈은 있어도 돼요). 복구 코드는 받지 마세요.</p>
+    <div id="fr"></div>
+  </section>
+  <section id="pl" hidden>
+    <div class="row"><h2 id="pN"></h2><span class="m" id="pI"></span><span id="pB"></span></div>
+    <div class="row"><span class="big" id="pC"></span><span class="m" id="pT"></span></div>
+    <p class="m" id="pO"></p>
+    <form id="cf"><input id="ca" type="number" step="1" inputmode="numeric" placeholder="크레딧 (빼려면 -)" aria-label="크레딧" required style="flex:0 1 160px"><input id="cw" maxlength="60" placeholder="이유 (기록에 남아요)" aria-label="이유" required><button>충전하기</button></form>
+    <p class="m" id="cm">한 번에 20,000까지 더하거나 뺄 수 있어요. 빼도 0 아래로는 내려가지 않아요.</p>
+    <form id="bf"><input id="bw" maxlength="100" placeholder="차단 이유" aria-label="차단 이유"><select id="bd" aria-label="차단 기간"><option value="1">1일</option><option value="7" selected>7일</option><option value="30">30일</option><option value="0">풀 때까지</option></select><button class="no">차단</button><button type="button" class="ok" id="ub">차단 풀기</button></form>
+    <p id="pm" aria-live="polite"></p>
+    <div id="pH"></div>
+    <h2>지갑 기록 (최근 50줄)</h2><div id="pW"></div>
+    <h2>이 계정의 운영자 기록</h2><div id="pL"></div>
+  </section>
+  <section id="all" hidden>
+    <div class="row"><h2>최근 운영자 기록</h2><button class="alt" id="rf">새로 고침</button></div><div id="aL"></div>
+    <h2>보류된 기록</h2><div id="aH"></div>
+    <h2>차단</h2><div id="aB"></div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

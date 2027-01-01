@@ -5,7 +5,7 @@ import { Miniflare } from 'miniflare';
 let mf; const O = 'https://race.test', PAGES = 'https://me.github.io';
 before(async () => {
   mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8').replace('const LEAD = 7000', 'const LEAD = -120000').replace('const GRACE = 60000', 'const GRACE = 700').replace('const LAST = 30000', 'const LAST = 900').replace('const LIST = 60000', 'const LIST = 1500') })),
-    modulesRoot: '.', compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, bindings: { ALLOW_ORIGIN: PAGES } });
+    modulesRoot: '.', compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, bindings: { ALLOW_ORIGIN: PAGES, GIFT_DOW: '7' } });
   const db = await mf.getD1Database('DB');
   for (const q of readdirSync('migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(`migrations/${f}`, 'utf8')).join(';').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
 });
@@ -76,8 +76,14 @@ test('계정을 확인한 사람만 완주 크레딧이 서버 지갑에 들어�
   b.say({ t: 'me', id: P(72).id, key: 'c'.repeat(48) }); assert.equal((await b.until(m => m.t === 'no')).why, 'me', '남의 아이디는 안 된다');
   b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
   b.say({ t: 'leave' }); await a.room(r => r.pl.length === 1); a.say({ t: 'fin', ms: 1 }); const e = await a.until(m => m.t === 'end');
-  assert.deepEqual([e.rows[0].cr, e.rows[0].got], [25, 25]);
-  assert.equal((await wal(P(71))).cr, 25); assert.equal((await wal(P(72))).cr, 0);
+  // 처음 완주한 계정은 환영 선물을 한 번 더 받는다
+  assert.deepEqual([e.rows[0].cr, e.rows[0].got, e.rows[0].wel], [25, 25, 300]);
+  assert.equal((await wal(P(71))).cr, 325); assert.equal((await wal(P(72))).cr, 0);
+  // 같은 계정이 다시 완주하면 환영 선물은 없다
+  const c = await join('AAAB8', 71, { make: 1 }), d = await join('AAAB8', 73); c.say({ t: 'me', ...P(71) }); await c.until(m => m.t === 'me');
+  d.say({ t: 'ready', on: true }); await c.room(r => me(r, 1)?.ready); c.say({ t: 'start' }); await d.until(m => m.t === 'go');
+  d.say({ t: 'leave' }); await c.room(r => r.pl.length === 1); c.say({ t: 'fin', ms: 1 }); const f = await c.until(m => m.t === 'end');
+  assert.deepEqual([f.rows[0].got, f.rows[0].wel], [25, 0]); assert.equal((await wal(P(71))).cr, 350);
 });
 test('잠깐 끊기면 자리를 지키고, 오래 끊기면 방장을 넘긴다', async () => {
   let a = await join('AAAA7', 1, { make: 1 }); const b = await join('AAAA7', 2); await b.until(m => m.t === 'room');

@@ -89,3 +89,12 @@ export function startCredit(dev) {
   if (d.kp === 1 || d.kp === true) keep.push('kangpu'); // 캥푸는 코드로도 열 수 있어서 그대로 둔다
   return { amount: Math.max(0, Math.min(earned - spent, n(d.ce) - n(d.cs))), keep, drop };
 }
+
+// ---------- 혼자 달리기 보상, 환영 선물, 토요일 선물 (game.js의 같은 이름 값과 같아야 한다) ----------
+// 혼자 달리기: 완주 한 판에 SOLO_CR, 하루(한국 시간) SOLO_DAY까지. 평균 시속이 불가능하게 빠른 판(보류되는 기록과 같은 기준)은 주지 않는다.
+// 환영 선물: 계정마다 딱 한 번, 처음 완주할 때(혼자 달리기나 대결). 첫 크레딧 차(썰매 택배 500)에 조금 못 미치게 둔다.
+// 토요일 선물: 한국 시간 토요일에 들어오면 한 번. 유니크 파츠(6,000~)는 이런 선물로 빨리 닿지 않게 작게 둔다.
+export const SOLO_CR = 10, SOLO_DAY = 200, WELCOME = 300, WEEK_CR = 100, GIFT_DOW = 6;
+export const dowOf = t => (dayOf(t) + 4) % 7; // 한국 시간 요일. 0 일요일 ~ 6 토요일 (1970-01-01은 목요일)
+// 운영자가 한 번에 더하거나 뺄 수 있는 크레딧 (잘못 누른 0 하나를 막는다)
+export const ADM_MAX = 20000;

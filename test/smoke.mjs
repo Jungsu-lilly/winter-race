@@ -150,6 +150,19 @@ try {
   await m.evaluate(() => { game.save.pt = { cat: 1 }; }); await m.waitForTimeout(400);
   await finger('#ptB'); for (const k of ['tire', 'nitro', 'wing']) { await finger('#slot-' + k); assert.ok(await m.evaluate(k => document.getElementById('slot-' + k).classList.contains('f'), k)); }
   await finger('#part-cat'); assert.ok((await at('#pdM')).ok); await finger('#pdE'); assert.equal(await m.evaluate(() => game.save.eq.wing), 'cat'); await finger('#ptX'); await finger('#kC');
+  // 내 차고·미션·앱 설치 창은 끝까지 내려도 닫기 버튼이 화면 안에 있고 눌린다
+  for (const [o, x] of [['#acB', '#acX'], ['#msB', '#msX'], ['#inB', '#inX']]) { await m.evaluate(o => document.querySelector(o).click(), o); await m.waitForTimeout(300);
+    await m.evaluate(() => document.querySelectorAll('.layer.on *').forEach(e => { if (e.scrollHeight > e.clientHeight) e.scrollTop = e.scrollHeight; })); await m.waitForTimeout(200); await finger(x); }
+  // 안드로이드 뒤로 키: 맨 위 창부터 하나씩 닫힌다. 달리다 누르면 멈추고, 다시 누르면 이어 달린다. 버튼으로 닫으면 쌓아 둔 기록을 치운다
+  const bk = async () => { await m.evaluate(() => history.back()); await m.waitForTimeout(400); return m.evaluate(() => [...document.querySelectorAll('.layer.on')].map(l => l.id).join(',')); };
+  await m.evaluate(() => { game.garOpen(0); document.getElementById('kPt').click(); }); await m.waitForTimeout(200); assert.deepEqual([await bk(), await bk()], ['garage', 'menu']);
+  for (const [o, l] of [['acB', 'acct'], ['msB', 'msn'], ['fqB', 'faq'], ['nwB', 'news'], ['rankB', 'rank'], ['inB', 'inst']]) { await m.evaluate(o => document.getElementById(o).click(), o); await m.waitForTimeout(200);
+    assert.match(await m.evaluate(() => [...document.querySelectorAll('.layer.on')].map(l => l.id).join(',')), new RegExp(l)); assert.equal(await bk(), 'menu', l + ' 뒤로'); }
+  await m.evaluate(() => { game.save.course = 0; game.startRace(); }); await m.waitForTimeout(200); assert.deepEqual([await bk(), await bk()], ['paused', 'hud']);
+  await m.evaluate(() => { for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); }); await m.waitForFunction(() => game.mode === 'end'); await m.evaluate(() => document.getElementById('rankE').click()); await m.waitForTimeout(200);
+  assert.match(await bk(), /^end$/); assert.equal(await bk(), 'menu');
+  await m.evaluate(() => document.getElementById('nwB').click()); await m.waitForTimeout(200); await m.evaluate(() => document.getElementById('nwX').click()); await m.waitForTimeout(500);
+  assert.deepEqual(await m.evaluate(() => [game.back.armed, !!(history.state && history.state.sdc)]), [false, false]);
   await c.close();
   // 안드로이드 폰: 메뉴에 앱 설치 버튼이 있고, 누르면 설치 방법이 나온다. 한 번 연 뒤에는 인터넷이 끊겨도 혼자 달리기가 된다
   { const x = await b.newContext({ viewport: { width: 749, height: 360 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }), q = await x.newPage(); q.on('pageerror', e => errs.push('offline ' + e));
@@ -164,6 +177,15 @@ try {
     await x.setOffline(true); await q.reload({ timeout: 90000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
     assert.ok(await q.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 300; i++) game.step(1 / 60); const ok = game.mode === 'race' && game.me.s > 5; document.getElementById('quit').click(); return ok; }), '오프라인 혼자 달리기');
     await x.setOffline(false); await x.close(); }
+  // 카카오톡·인스타그램 안의 브라우저: 앱 설치 버튼을 누르면 크롬(아이폰은 사파리)에서 여는 안내와 버튼이 나온다
+  for (const [ua, want] of [['Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36;KAKAOTALK 2610420', ['크롬에서 열어야 설치할 수 있어요', 'kakaotalk://web/openExternal?url=http', '브라우저에서 열기']],
+    ['Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 Instagram 350.0.0.0', ['크롬에서 열어야 설치할 수 있어요', '#', '주소 복사']],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0', ['사파리에서 열어야 설치할 수 있어요', '#', '주소 복사']]]) {
+    const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: ua }), q = await x.newPage(); q.on('pageerror', e => errs.push('inapp ' + e));
+    await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
+    await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
+    const r = await q.evaluate(() => { document.getElementById('inB').click(); const g = document.getElementById('inG'); return [document.getElementById('inB').hidden, document.getElementById('inH').textContent, g.hidden, g.getAttribute('href'), g.textContent, document.getElementById('kakao').hidden]; });
+    assert.deepEqual([r[0], r[1], r[2], r[3].startsWith(want[1]), r[4], r[5]], [false, want[0], false, true, want[2], true], JSON.stringify(r)); await x.close(); }
   // 아이폰 사파리: 공유 → 홈 화면에 추가 방법과 복구 코드를 보여 준다. 홈 화면 앱으로 열면 설치 버튼과 전체 화면 안내가 없다
   { const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }), q = await x.newPage(); q.on('pageerror', e => errs.push('ios ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

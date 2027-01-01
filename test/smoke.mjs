@@ -116,7 +116,7 @@ try {
     const top = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<!doctype html><iframe id=g src="${FRAME}/index.html" width=640 height=360 allow="fullscreen"></iframe>`); }).listen(8792);
     try {
       const x = await b.newContext(), t = await x.newPage(); t.on('pageerror', e => errs.push('frame ' + e)); await x.addInitScript(() => { try { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); } catch (e) { } });
-      const fr = async () => { await t.goto(TOP, { timeout: 90000 }); const h = await t.waitForSelector('#g'); const f = await h.contentFrame(); await f.waitForFunction(() => window.game && game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 90000 }); return f; };
+      const fr = async () => { await t.goto(TOP, { timeout: 90000 }); const h = await t.waitForSelector('#g', { state: 'attached', timeout: 90000 }); const f = await h.contentFrame(); await f.waitForFunction(() => window.game && game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 90000 }); return f; };
       let f = await fr(); const [pid, ac] = await f.evaluate(() => [game.save.pid, game.save.ac]); await credit(f, 700);
       assert.equal(await f.evaluate(() => game.save.cr), 700);
       // 저장소를 지우면 새 게스트가 되고, 복구 코드를 넣으면 원래 계정과 크레딧이 돌아온다

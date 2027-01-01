@@ -1,0 +1,25 @@
+# 임시: pc-ui 브랜치에 push하면 고치기 전(main)과 후 화면을 찍어 shots-result 브랜치에 올린다
+name: shots
+on:
+  push:
+    branches: [pc-ui]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build && OUT=/tmp/shots/after node test/shots.mjs
+      - run: git checkout origin/main -- web && npm run build && OUT=/tmp/shots/before node test/shots.mjs
+      - name: 결과 올리기
+        run: |
+          git config user.name shots-bot; git config user.email shots-bot@users.noreply.github.com
+          git checkout -- . ; git checkout --orphan shots-result; git rm -rq --cached . ; git clean -fdq -e node_modules
+          cp -r /tmp/shots shots; git add shots; git commit -qm "shots $GITHUB_SHA"; git push -f origin shots-result

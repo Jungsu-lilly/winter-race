@@ -1,5 +1,5 @@
-// 팀전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
-// 서버가 정하는 것: 방장, 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
+// 팀전·개인전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
+// 서버가 정하는 것: 방장, 경기 방식(팀전/개인전), 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
 import { COURSES, KARTS, clean, cleanNick, minMs } from './rules.js';
 
@@ -12,11 +12,16 @@ const LIMIT = 8 * 60000; // 한 판의 최대 길이
 
 // 크레딧: 양 팀에 실제 사람이 있고 끝까지 달린 판에서만. 캥푸(3,000)까지 이겨도 100판쯤 걸리게 잡았다.
 export const credit = (n, win, first) => (win ? 20 : 8) + (first ? 5 : 0) + Math.max(0, n - 2) * 2;
+// 개인전: 1등부터 꼴찌까지 순위대로 20에서 8까지 고르게 나눈다. 1등 +5와 인원 보너스는 팀전과 같아서 한 판 크레딧의 폭이 팀전과 같다.
+// n은 출발한 사람 수(미완주 포함), k는 순위(0이 1등)
+export const soloCredit = (n, k) => Math.round(8 + 12 * (n > 1 ? (n - 1 - k) / (n - 1) : 1)) + (k === 0 ? 5 : 0) + Math.max(0, n - 2) * 2;
 
 // rows: [{i, team, ms|null, s}] → 순위, 점수, 이긴 팀. 인원이 다를 수 있어서 팀 점수는 평균으로 겨룬다.
-export function judge(rows) {
+// 개인전(solo)은 팀 없이 순위만 매기고, 실제 사람이 두 명 이상 출발한 판에서 완주한 사람에게 순위별 크레딧을 준다.
+export function judge(rows, solo = false) {
   const r = [...rows].sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity) || b.s - a.s);
   r.forEach((x, k) => x.pts = x.ms === null ? 0 : POINTS[k]);
+  if (solo) { r.forEach((x, k) => x.cr = r.length > 1 && x.ms !== null ? soloCredit(r.length, k) : 0); return { rows: r, avg: [0, 0], win: -1, solo: true }; }
   const avg = [0, 1].map(t => { const m = r.filter(x => x.team === t); return m.length ? m.reduce((a, x) => a + x.pts, 0) / m.length : 0; });
   const done = r.some(x => x.ms !== null), win = !done ? -1 : avg[0] === avg[1] ? r[0].team : avg[0] > avg[1] ? 0 : 1;
   const real = [0, 1].every(t => r.some(x => x.team === t));
@@ -35,7 +40,7 @@ export class Room extends DurableObject {
   who(ws) { const a = ws.deserializeAttachment(); return a && this.r ? this.r.pl.find(p => p.i === a.i && p.c === a.c) : null; }
   to(ws, m) { try { ws.send(JSON.stringify(m)); } catch { } }
   all(m, not) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets()) if (w !== not && w.readyState === 1 && w.deserializeAttachment()) try { w.send(s); } catch { } }
-  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, parts: !!r.parts, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, eq: p.eq, on: !p.off, race: p.race })) }; }
+  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, parts: !!r.parts, solo: !!r.solo, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, eq: p.eq, on: !p.off, race: p.race })) }; }
   async push() { await this.save(); this.all(this.view()); await this.wake(); }
   // 다음에 깨어나야 할 때를 하나의 알람으로 맞춘다
   async wake() {
@@ -84,10 +89,10 @@ export class Room extends DurableObject {
     if (typeof m.eq === 'string' && /^[0-9a-z]{4}$/.test(m.eq)) p.eq = m.eq; // 끼운 파츠 (겉모습)
     if (Number.isInteger(m.color) && m.color >= 0 && m.color < 4) p.color = m.color;
   }
-  go() { const r = this.r; return { t: 'go', at: r.at, now: Date.now(), course: r.course, parts: !!r.parts, pl: r.pl.filter(p => p.race).sort((a, b) => a.slot - b.slot).map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, color: p.color, eq: p.eq })) }; }
+  go() { const r = this.r; return { t: 'go', at: r.at, now: Date.now(), course: r.course, parts: !!r.parts, solo: !!r.solo, pl: r.pl.filter(p => p.race).sort((a, b) => a.slot - b.slot).map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, color: p.color, eq: p.eq })) }; }
   why() {
     const on = this.r.pl.filter(p => !p.off);
-    if (![0, 1].every(t => on.some(p => p.team === t))) return 'team';
+    if (this.r.solo ? on.length < 2 : ![0, 1].every(t => on.some(p => p.team === t))) return this.r.solo ? 'two' : 'team';
     if (this.r.pl.some(p => p.off)) return 'off';
     if (on.some(p => p.i !== this.r.host && !p.ready)) return 'ready';
   }
@@ -119,9 +124,10 @@ export class Room extends DurableObject {
       }
       case 'look': this.look(p, m); return this.push();
       case 'ready': if (!lobby) return; p.ready = !!m.on; return this.push();
-      case 'team': if (!lobby || p.ready) return; p.team = 1 - p.team; return this.push();
+      case 'team': if (!lobby || p.ready || r.solo) return; p.team = 1 - p.team; return this.push();
       case 'course': if (!host || !lobby || !IDS[m.n]) return; r.course = m.n; return this.push();
       case 'parts': if (!host || !lobby) return; r.parts = !!m.on; return this.push();
+      case 'solo': if (!host || !lobby) return; r.solo = !!m.on; for (const x of r.pl) x.ready = false; return this.push();
       case 'kick': { const x = host && lobby && r.pl.find(y => y.i === m.i && y !== p); if (!x) return; r.ban.push(x.key); this.drop(x); const w = this.sock(x.i); if (w) { this.to(w, { t: 'bye', why: 'kick' }); w.close(4000, 'kick'); } return this.push(); }
       case 'leave':
         ws.close(1000, 'leave');
@@ -131,16 +137,16 @@ export class Room extends DurableObject {
         return this.r.pl.length ? this.push() : this.close();
       case 'start': {
         if (!host || !lobby) return; const e = this.why(); if (e) return this.to(ws, { t: 'no', why: e });
-        // 출발 자리는 매번 섞되 두 팀이 번갈아 선다
-        const mix = t => r.pl.filter(x => x.team === t).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-        let [a, b] = [mix(0), mix(1)]; if (Math.random() < .5) [a, b] = [b, a]; let s = 0; while (a.length || b.length) { for (const l of [a, b]) if (l.length) l.shift().slot = s++; }
+        // 출발 자리는 매번 섞되 팀전은 두 팀이 번갈아 선다. 개인전은 모두 한 줄에서 섞는다
+        const mix = t => r.pl.filter(x => t < 0 || x.team === t).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+        let [a, b] = r.solo ? [mix(-1), []] : [mix(0), mix(1)]; if (Math.random() < .5) [a, b] = [b, a]; let s = 0; while (a.length || b.length) { for (const l of [a, b]) if (l.length) l.shift().slot = s++; }
         r.phase = 'race'; r.at = now + LEAD; r.end = r.at + LIMIT; this.last = {}; for (const x of r.pl) { x.race = true; x.ms = null; x.ready = false; }
         await this.save(); this.all(this.go()); return this.wake();
       }
     }
   }
   async finish() {
-    const r = this.r, pl = r.pl.filter(p => p.race), j = judge(pl.map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, ms: p.ms, s: this.last[p.i] || 0 })));
+    const r = this.r, pl = r.pl.filter(p => p.race), j = judge(pl.map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, ms: p.ms, s: this.last[p.i] || 0 })), !!r.solo);
     for (const p of r.pl.filter(p => p.left)) this.drop(p);
     r.phase = 'lobby'; for (const p of r.pl) { p.race = false; p.ms = null; p.ready = false; }
     await this.save(); this.all({ t: 'end', ...j }); this.all(this.view()); await this.wake();

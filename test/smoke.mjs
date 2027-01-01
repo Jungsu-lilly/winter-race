@@ -102,6 +102,9 @@ try {
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);
+  // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다
+  await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
+  await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
   // 팀전 두 화면은 여기서 닫는다. 계속 그리면 느린 CI에서 다음 페이지가 화면을 못 그려 기다림이 끝나지 않는다
   for (const q of [g, h]) await q.context().close();

@@ -70,7 +70,7 @@ const PATHS={
  // 거인의 방: 장난감 크기가 되어 피아노 건반, 책 계단, 책상, 토스터, 침대, 고양이 앞을 지난다. 지름길은 휴지심 터널과 자 다리
  giant:[['s',168,{w:12,m:'toy',F:[['pad',0.4,-4],['pad',0.4,4]]}],['r',80.2,80,{bk:22,w:12,m:'toy'}],['s',260,{w:12,m:'key',F:[['say',0,'피아노 위를 달려!'],['piano',0,1],['pad',0.03,0]]}],['r',46.7,74,{bk:26,w:12,m:'toy',dy:4}],
   ['s',186,{w:12,m:'book',dy:26,el:1,F:[['ramp',0.26,-12,12,8.5],['ramp',0.52,-12,12,8.5],['ramp',0.78,-12,12,8.5]]}],['r',106,70,{bk:34,w:12,m:'toy',dy:16,el:1}],['s',238,{w:13,m:'rule',el:1,F:[['desk',0,1],['haz',0.2,'pen',7.5,3.4,0],['haz',0.45,'pen',7.5,3.4,1.6],['haz',0.7,'marb',8,3.2,0.6],['pad',0.92,0]]}],['s',320,{w:14,m:'rule',dy:-14,el:1,F:[['can',0,1,84,48,'toast',[[0.14,0],[0.26,-4],[0.38,0],[0.5,4],[0.62,0],[0.74,-4],[0.86,0]]]]}],
-  ['s',172,{w:14,m:'quilt',wh:[4.2,4],el:1,F:[['bed',-0.12,1],['pad',0.12,-5],['pad',0.62,5]]}],['l',49.5,70,{bk:36,w:12,m:'toy',dy:-20,el:1}],['loop',19,{sh:26,w:11,m:'toy'}],['s',50,{st:1,w:11,m:'toy'}],
+  ['s',172,{w:14,m:'quilt',el:1,F:[['bed',-0.12,1],['pad',0.12,-5],['pad',0.62,5]]}],['l',49.5,70,{bk:36,w:12,m:'toy',dy:-20,el:1}],['loop',19,{sh:26,w:11,m:'toy'}],['s',50,{st:1,w:11,m:'toy'}],
   ['s',130,{adj:1,w:12,m:'toy',F:[['cutA',0.45,0,{w:4.6,m:'card',tube:1,haz:[[0.5,'marb',2.2,2.6]],pads:[0.12]}]]}],['r',75,58,{fx:1,w:11,m:'toy'}],['l',150,56,{fx:1,w:11,m:'toy'}],['r',75,58,{fx:1,w:11,m:'toy'}],
   ['s',90,{w:12,m:'toy',F:[['cutB',0.75,0]]}],['r',117.8,72,{bk:30,w:12,m:'toy'}],['s',220,{adj:1,w:13,m:'book',F:[['say',0,'고양이가 깼다!!'],['cat',0.45],['haz',0.24,'paw',0,2.6,0,-6.5],['haz',0.24,'paw',0,2.6,0.5,3],['haz',0.52,'paw',0,2.5,0.3,6.5],['haz',0.52,'paw',0,2.5,0.8,-3],['haz',0.8,'paw',0,2.4,0.6,-6],['haz',0.8,'paw',0,2.4,0.1,5]]}],['r',75,76,{bk:28,w:12,m:'toy'}],
   ['s',251,{w:13,m:'blk',F:[['say',0,'도미노보다 빨리!'],['domi',0.06,0.94],['pad',0.02,0]]}],['s',90,{w:12,m:'toy',F:[['cutA',0.3,1,{w:4.4,m:'rule',open:1,up:5,gap:[0.42,0.56],vy:10}]]}],['r',75,58,{fx:2,w:11,m:'toy'}],['l',150,56,{fx:2,w:11,m:'toy'}],
@@ -1122,7 +1122,7 @@ function giantW(X){const {c,add,r,o3,at:_,ticks,base,gy,far,bx0,bx1,bz0,bz1,mx,m
     const clip=[...Array(14)].map((_,i)=>({g:new T.TorusGeometry(1.2+h1(i),.18,5,14,4.9).rotateX(1.57),p:[(h1(i*3)-.5)*16,.3,(h1(i*7)-.5)*22],r:[0,h1(i)*6,0],c:hue(h1(i*9),.7,.55)}));
     const its=[cup,mug,bk(4),lamp,bk(3),clip,mug,cup];let i=0;for(const [sd,f] of[[-1,l],[1,q]])for(let z=-L/2+24;z<L/2-18;z+=44){const w=o3(m).w+13;if(f<w+13){if(f>w-4)P.push(...B(clip,sd*(f-7),z,1));continue}P.push(...B(its[i++%its.length],sd*lerp(w,f-13,r()),z,r()*6))}
     if(P.length){const e=new T.Mesh(merge(P),solid);e.frustumCulled=false;g.add(tag(e,LS,LR))}}
-  // 침대: 이불 자체가 출렁인다
+  // 침대: 평평한 이불 위를 달린다 (출렁임은 어지러워서 뺐다)
   for(const k of feat.beds||[]){const l=free(k.a,k.b,-1),q=free(k.a,k.b,1),W=o3((k.a+k.b)/2).w,m=GM.quilt;add(ribbon(k.a,k.b,s=>[[-l,-13],[-l+2,-3.4],[-l+6,-1.4],[-W-6,-.7],[-W,-.35],[0,-.35],[W,-.35],[W+6,-.7],[q-6,-1.4],[q-2,-3.4],[q,-13]].map(([x,y])=>[x,y]),1,2.5),m,-6,LR);
     const g=frame((k.a+k.b)/2),L=k.b-k.a,P=[];P.push(box(l+q,13,L-3,(q-l)/2,-9.5,0,'#fbf7ee'),box(l+q+6,8,L+8,(q-l)/2,-19,0,'#b9743c'));for(const s of[-1,1]){const f=s<0?l:q;if(f>W+24)for(let z=-L/2+26;z<L/2-20;z+=52)P.push({g:new T.SphereGeometry(1,20,12),p:[s*(f-13),4.5,z],s:[12,6.4,24],c:'#ffffff'},{g:new T.SphereGeometry(1,20,12),p:[s*(f-9),12,z+4],r:[0,0,s*.7],s:[11,5,22],c:'#ffd9df'})}const e=new T.Mesh(merge(P),solid);e.frustumCulled=false;g.add(tag(e,LS));const wd=woodC('#a5642f');for(const x of[-l+4,q-4])for(const z of[-L/2+4,L/2-4])leg(g,x,z,g.position.y-22,7,wd)}
   // 토스터: 양옆 벽 사이로 들어가면 식빵과 함께 튀어 오른다
@@ -1921,18 +1921,19 @@ const board=(()=>{
   return{connect,draw,api,sync,open(id){view=id;draw();$('rank').classList.add('on');if(api&&api!=='off'&&!busy)call().then(apply,()=>{if(state!=='on')state='off'}).then(draw)},finished(id,t){lastRec={id,t};draw();push();keep()},get debug(){return{state,rows,uid,can}}}})();
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 
-/* ---------- 팀전: 방, 초대, 실시간 경주 (웹사이트 전용) ---------- */
+/* ---------- 팀전·개인전: 방, 초대, 실시간 경주 (웹사이트 전용) ---------- */
+// 방장이 대기실에서 팀전(두 팀 평균 점수)과 개인전(1등부터 꼴찌까지 순위별 크레딧)을 고른다
 // 서버가 방, 출발 시각, 순위, 크레딧을 정하고 각 폰은 자기 차만 계산한다. 상대 차는 받은 위치와 속도로 이어 그린다.
 const net=(()=>{
   const off={live:false,on:false};if(!$('room'))return off;
-  const api=(document.querySelector('meta[name=race-api]')||{}).content||'',ready=api&&api!=='off',TEAM=['빨강','파랑'],TC=['#ff5262','#4d9bff'];
-  let ws=null,R=null,me_=-1,code='',want=false,make=false,tries=0,tm=0,pg=0,off0=0,rtt=1e9,view='door',grid=[],res=null,fins=[],end=0,sent=0,note='',hist=null;
+  const api=(document.querySelector('meta[name=race-api]')||{}).content||'',ready=api&&api!=='off',TEAM=['빨강','파랑'],TC=['#ff5262','#4d9bff'],PC=['#ff5262','#4d9bff','#ffc03a','#4cbf74','#a274ea','#ff8a5a','#2fd0c8','#ff6fb5'];
+  let solo=false,ws=null,R=null,me_=-1,code='',want=false,make=false,tries=0,tm=0,pg=0,off0=0,rtt=1e9,view='door',grid=[],res=null,fins=[],end=0,sent=0,note='',hist=null;
   const N={live:false,on:ready,at:0,by:{},get off(){return off0}},E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-  const clock=()=>Date.now()+off0,say_=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))},mine=()=>R&&R.pl.find(p=>p.i===me_),host=()=>R&&R.host===me_;
+  const col=p=>solo?PC[p.i%8]:TC[p.team],clock=()=>Date.now()+off0,say_=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))},mine=()=>R&&R.pl.find(p=>p.i===me_),host=()=>R&&R.host===me_;
   const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const link=()=>SHARE||location.href.split(/[?#]/)[0]+'?room='+code;
   const url0=c=>{try{history.replaceState(null,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
-  const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
+  const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
     clearTimeout(tm);const u=new URL(api+'/room',location.href);u.protocol=u.protocol.replace('http','ws');
     for(const [k,v] of Object.entries({code,key:save.rk,nick:save.nick,kart:KARTS[ki].id,color:save.color,eq:eqStr(),...(make?{new:1}:{})}))u.searchParams.set(k,v);
@@ -1943,11 +1944,11 @@ const net=(()=>{
       if(++tries>(got||R?12:3)){leave(R?'연결이 끊겨서 방에서 나왔어요.':'서버에 연결하지 못했어요. 잠시 뒤 다시 해주세요.');return}note='다시 연결하는 중이에요.';draw();tm=setTimeout(dial,Math.min(4000,500*tries))}}
   /* 채팅: 입력칸과 새 글을 위에 둬서 키보드가 올라와도 가리지 않는다. 글은 이 화면에만 남고 나가면 사라진다 */
   const chOn=()=>$('chat').classList.contains('on');
-  function bubble(m){const L=$('chL'),d=E('div','cm'+(m.i===undefined?' sys':m.i===me_?' mine':''));if(m.i!==undefined){const b=E('b','',m.nick);b.style.color=TC[m.team];d.append(b)}d.append(E('span','',m.x));L.prepend(d);while(L.children.length>40)L.lastChild.remove();L.scrollTop=0}
+  function bubble(m){const L=$('chL'),d=E('div','cm'+(m.i===undefined?' sys':m.i===me_?' mine':''));if(m.i!==undefined){const b=E('b','',m.nick);b.style.color=col(m);d.append(b)}d.append(E('span','',m.x));L.prepend(d);while(L.children.length>40)L.lastChild.remove();L.scrollTop=0}
   function badge(){const b=$('chN');b.hidden=!unread;b.textContent=unread>9?'9+':unread}
   function heard(m){bubble(m);if(m.i===me_||chOn()&&mode==='room')return;unread++;badge();
     if(mode==='race'){say(m.nick+': '+m.x);msgT=2.6;return}
-    beep(1040,.07);const T0=$('chT');T0.textContent='';const b=E('b','',m.nick);b.style.color=TC[m.team];T0.append(b,E('span','',m.x));T0.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T0.classList.remove('on'),4200)}
+    beep(1040,.07);const T0=$('chT');T0.textContent='';const b=E('b','',m.nick);b.style.color=col(m);T0.append(b,E('span','',m.x));T0.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>T0.classList.remove('on'),4200)}
   function chat(on){$('chat').classList.toggle('on',on);if(on){unread=0;badge();$('chT').classList.remove('on')}else $('chI').blur()}
   function chatEnd(){chat(false);unread=0;badge();$('chL').textContent='';$('chT').classList.remove('on')}
   for(const t of['ㅋㅋㅋㅋㅋ','준비해!','한 판 더!','잘한다!','캥푸 반칙 ㅋㅋ','ㅠㅠㅠ']){const b=E('button','',t);b.type='button';b.onclick=()=>say_({t:'chat',x:t});$('chQ').append(b)}
@@ -1959,7 +1960,7 @@ const net=(()=>{
   function on_(m){
     if(m.t==='hi'){me_=m.i;make=false;tries=0;note='';off0=m.now-Date.now();sync();url0(code)}
     else if(m.t==='c'){const d=Date.now()-m.a;if(d<rtt){rtt=d;off0=m.now-(m.a+d/2)}}
-    else if(m.t==='room'){const was=R&&R.pl.length;R=m;if(view==='wait')view='lobby';if(was&&m.pl.length>was&&mode==='room')beep(880,.1);if(m.phase==='lobby'&&COURSES[m.course]&&mode==='room'&&course!==COURSES[m.course]&&view==='lobby'){clearTimeout(N.bt);N.bt=setTimeout(()=>{if(mode==='room'&&R&&!N.live)reset(R.course,1)},350)}draw()}
+    else if(m.t==='room'){const was=R&&R.pl.length;R=m;if(!N.live)solo=!!m.solo;if(view==='wait')view='lobby';if(was&&m.pl.length>was&&mode==='room')beep(880,.1);if(m.phase==='lobby'&&COURSES[m.course]&&mode==='room'&&course!==COURSES[m.course]&&view==='lobby'){clearTimeout(N.bt);N.bt=setTimeout(()=>{if(mode==='room'&&R&&!N.live)reset(R.course,1)},350)}draw()}
     else if(m.t==='bye'){if(m.why==='kick'||m.why==='none')N.inv='';hang();chatEnd();R=null;code='';url0('');cars(null);N.live=false;view='door';note=m.why==='taken'?'방 코드가 겹쳤어요. 한 번 더 눌러주세요.':BYE[m.why]||'방에서 나왔어요.';if(mode!=='room'){reset(save.course,1);goto('room')}draw()}
     else if(m.t==='chat')heard(m);
     else if(m.t==='no'&&m.why==='chat')bubble({x:'조금만 천천히 보내주세요.'});
@@ -1968,16 +1969,16 @@ const net=(()=>{
     else if(m.t==='p')take(m.i,m.d)
     else if(m.t==='fin'){end=m.end;fins.push(m);const q=grid.find(p=>p.i===m.i);if(q&&m.i!==me_&&mode==='race')say((fins.length===1?q.nick+' 1등 통과!':q.nick+' '+fins.length+'등 통과'));draw()}
     else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}if(x&&x.ms!=null)runDone({fin:1,team:1,turbo:me.turbos|0,near:me.near|0});
-      if(mode==='race'){$('msg').style.opacity=0;$('turn').style.opacity=0;me.tx=me.x}pausedF=false;view='result';goto('room');garBtn();if(x&&S.ac)(m.win===x.team?[523,659,784,1047]:[440,392,330]).forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130));draw()}}
+      if(mode==='race'){$('msg').style.opacity=0;$('turn').style.opacity=0;me.tx=me.x}pausedF=false;view='result';goto('room');garBtn();if(x&&S.ac)((m.solo?m.rows[0]===x:m.win===x.team)?[523,659,784,1047]:[440,392,330]).forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130));draw()}}
   // 상대 차로 바꿔 끼우기 (null이면 인공지능 라이벌로 되돌린다)
   function cars(pl){N.by={};if(!pl&&!hist)return;hist=pl;const L=pl?pl.filter(p=>p.i!==me_):[];
     riv.forEach((q,i)=>{const p=L[i],k=pl?Math.max(0,KARTS.findIndex(k=>k.id===(p||{}).kart)):RK[i];scene.remove(q.car);q.car.userData.p.dispose();q.car=dress(raceCar(pl?PAINT[p?p.color:0][1]:RC[i],k),p&&eqOf(p.eq));scene.add(q.car);const u=q.car.userData;Object.assign(q,{w:u.w,l:u.l,m:u.m,net:p||null,gone:!!pl&&!p,sm:null,bo:0,fall:0,tum:0});if(p)N.by[p.i]=q});
-    dots.forEach((d,i)=>{const q=i&&riv[i-1];if(q){d.hidden=!!q.gone;d.style.background=q.net?TC[q.net.team]:RC[i-1]}});$('pos').lastElementChild.textContent='/'+(pl?pl.length:8);
-    if(!pl)mapDots.forEach((d,i)=>{if(i<7){d.style.display='';d.setAttribute('fill',RC[i])}});const T0=$('tags');T0.textContent='';if(pl)riv.forEach(q=>{if(!q.net)return;const e=E('b','',q.net.nick);e.style.background=TC[q.net.team];T0.append(e);q.tag=e})}
-  function go(m){chat(false);grid=m.pl;fins=[];res=null;end=0;note='';N.at=m.at;off0=rtt<1e9?off0:m.now-Date.now();sync();audio();pausedF=false;cars(m.pl);N.parts=!!m.parts;N.going=1;reset(m.course);N.going=0;newSeed(m.at%9973+1);N.live=true;
+    dots.forEach((d,i)=>{const q=i&&riv[i-1];if(q){d.hidden=!!q.gone;d.style.background=q.net?col(q.net):RC[i-1]}});$('pos').lastElementChild.textContent='/'+(pl?pl.length:8);
+    if(!pl)mapDots.forEach((d,i)=>{if(i<7){d.style.display='';d.setAttribute('fill',RC[i])}});const T0=$('tags');T0.textContent='';if(pl)riv.forEach(q=>{if(!q.net)return;const e=E('b','',q.net.nick);e.style.background=col(q.net);T0.append(e);q.tag=e})}
+  function go(m){chat(false);solo=!!m.solo;grid=m.pl;fins=[];res=null;end=0;note='';N.at=m.at;off0=rtt<1e9?off0:m.now-Date.now();sync();audio();pausedF=false;cars(m.pl);N.parts=!!m.parts;N.going=1;reset(m.course);N.going=0;newSeed(m.at%9973+1);N.live=true;
     traf.forEach(t=>scene.remove(t.car));traf=[];m.pl.forEach((p,j)=>{const q=p.i===me_?me:N.by[p.i];if(!q)return;const s=j<4?9:0;q.s=s;q.x=q.tx=lane([1,2,0,3][j%4],HWs(s));q.v=0;q.nv=0;q.sm=null});
-    goto('race');lastC=0;nAt=9;cd=(m.at-clock())/1000+.6;$('count').textContent='';last.lf=0;$('left').textContent='곧 출발해요';mapDots.forEach((d,i)=>{if(i<7){d.style.display=riv[i].gone?'none':'';if(riv[i].net)d.setAttribute('fill',TC[riv[i].net.team])}});if(S.ac)S.ac.resume();
-    pop(TEAM[(m.pl.find(p=>p.i===me_)||{}).team||0]+' 팀!','b2');sent=0}
+    goto('race');lastC=0;nAt=9;cd=(m.at-clock())/1000+.6;$('count').textContent='';last.lf=0;$('left').textContent='곧 출발해요';mapDots.forEach((d,i)=>{if(i<7){d.style.display=riv[i].gone?'none':'';if(riv[i].net)d.setAttribute('fill',col(riv[i].net))}});if(S.ac)S.ac.resume();
+    pop(solo?'개인전! 1등을 노려요':TEAM[(m.pl.find(p=>p.i===me_)||{}).team||0]+' 팀!','b2');sent=0}
   // [출발 뒤 시간, s, x, s 방향 속도, 속도, 차체 각도, 높이, 상태]
   function take(i,d){const q=N.by[i];if(!q||!N.live)return;q.sm=d;q.v=d[4];q.bo=d[7]&2;q.fall=d[7]&4?1:0;if(d[7]&8&&!(q.spin>0))q.spin=.9}
   N.tick=dt=>{ // 매 물리 단계: 시계 맞추기, 상대 차 이어 그리기, 내 위치 보내기
@@ -1995,28 +1996,34 @@ const net=(()=>{
   function row(p){const d=E('div','pl'+(p.i===me_?' mine':'')+(p.on?'':' off')),k=KARTS.find(k=>k.id===p.kart)||KARTS[0],i=E('i');i.style.background=PAINT[p.color][1];const n=E('span');n.append(E('b','',p.nick),E('small','',p.on?k.name:'연결 끊김'));d.append(i,n);
     d.append(E('em',p.i===R.host?'h':p.ready?'y':'',p.i===R.host?'방장':p.ready?'준비':R.phase==='race'?'경기 중':'대기'));if(host()&&p.i!==me_&&R.phase==='lobby'){const x=bt('kx','내보내기',()=>{if(x.dataset.s)say_({t:'kick',i:p.i});else{x.dataset.s=1;x.textContent='정말요?';setTimeout(()=>{if(x.isConnected){delete x.dataset.s;x.textContent='내보내기'}},4000)}});x.setAttribute('aria-label',p.nick+' 내보내기');d.append(x)}return d}
   function draw(){
-    const el=$('roomC'),lob=view==='lobby'&&R;$('room').dataset.v=view;$('chB').hidden=!(R&&(lob||view==='result'));$('rmT').textContent=view==='result'?(res?'':'완주!'):view==='door'?'친구와 팀전':code?'방 '+code:'팀전';$('rmX').style.visibility=view==='result'&&!res?'hidden':'';$('rmN').textContent=note;$('cred').textContent='크레딧 '+(save.cr|0).toLocaleString();el.textContent='';
+    const el=$('roomC'),lob=view==='lobby'&&R;$('room').dataset.v=view;$('chB').hidden=!(R&&(lob||view==='result'));$('rmT').textContent=view==='result'?(res?'':'완주!'):view==='door'?'친구와 대결':code?'방 '+code:'친구와 대결';$('rmX').style.visibility=view==='result'&&!res?'hidden':'';$('rmN').textContent=note;$('cred').textContent='크레딧 '+(save.cr|0).toLocaleString();el.textContent='';
     if(view==='door'){
       if(!ready){el.append(E('p','note','팀전 서버를 준비하고 있어요. 조금만 기다려 주세요!'));return}
       const L=E('div','door'),f=E('form','nf'),n=E('input');n.id='rmNick';n.maxLength=12;n.placeholder='내 이름';n.value=save.nick;n.autocomplete='off';n.setAttribute('aria-label','내 이름');n.oninput=()=>{const v=n.value.trim().slice(0,12);save.nick=v;store();for(const i of['nick','nick2'])$(i).value=v};f.onsubmit=e=>{e.preventDefault();n.blur()};typ(n);f.append(n);
       const need=()=>{if(save.nick.trim())return true;note='이름부터 정해주세요.';$('rmN').textContent=note;n.focus();return false};
       const g=E('form','nf'),c=E('input');c.id='rmCode';c.maxLength=5;c.placeholder='방 코드 5자리';c.autocomplete='off';c.autocapitalize='characters';c.setAttribute('aria-label','방 코드');c.value=N.inv||'';typ(c);g.append(c,E('button','',"들어가기"));g.onsubmit=e=>{e.preventDefault();if(!need())return;const v=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{5}$/.test(v)){$('rmN').textContent='코드는 영어와 숫자 5자리예요.';return}c.blur();enter(v,false)};
       const mk=bt(N.inv?'alt':'go',N.inv?'새 방 만들기':'방 만들기',()=>{if(!need())return;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';enter([...crypto.getRandomValues(new Uint8Array(5))].map(b=>A[b%32]).join(''),true)});
-      if(N.inv){g.lastChild.textContent='초대받은 방 들어가기';L.append(f,g,mk)}else L.append(f,mk,g);el.append(L,E('p','tip','2명부터 8명까지, 실제 사람끼리 두 팀으로 겨뤄요. 끝까지 달리면 크레딧을 받아요.'));return}
+      if(N.inv){g.lastChild.textContent='초대받은 방 들어가기';L.append(f,g,mk)}else L.append(f,mk,g);el.append(L,E('p','tip','2명부터 8명까지 실제 사람끼리 겨뤄요. 방장이 팀전과 개인전을 골라요. 끝까지 달리면 크레딧을 받아요.'));return}
     if(view==='wait'){el.append(E('p','note',note||'연결하는 중이에요.'));return}
-    if(lob){const M=mine();if(!M)return;const T2=E('div','teams');for(const t of[0,1]){const c=E('div','tm t'+t),l=R.pl.filter(p=>p.team===t);c.append(E('h3','',TEAM[t]+' 팀 '+l.length));l.forEach(p=>c.append(row(p)));if(!l.length)c.append(E('p','mt','아직 아무도 없어요'));T2.append(c)}el.append(T2);
+    if(lob){const M=mine();if(!M)return;const h0=host()&&R.phase!=='race',md=E('div','md');md.setAttribute('role','group');md.setAttribute('aria-label','경기 방식');
+      for(const [v,t] of[[false,'팀전'],[true,'개인전']]){const sel=!!R.solo===v,b=bt(sel?'on':'',t,()=>{if(!!R.solo!==v)say_({t:'solo',on:v})},!h0&&!sel);b.setAttribute('aria-pressed',sel);if(!h0)b.tabIndex=-1;md.append(b)}el.append(md);
+      const T2=E('div','teams'+(R.solo?' solo':''));if(R.solo){const c=E('div','tm s0');c.append(E('h3','','개인전 '+R.pl.length));R.pl.forEach(p=>c.append(row(p)));T2.append(c)}
+      else for(const t of[0,1]){const c=E('div','tm t'+t),l=R.pl.filter(p=>p.team===t);c.append(E('h3','',TEAM[t]+' 팀 '+l.length));l.forEach(p=>c.append(row(p)));if(!l.length)c.append(E('p','mt','아직 아무도 없어요'));T2.append(c)}el.append(T2);
       const C=COURSES[R.course],h=host(),run=R.phase==='race',cs=E('div','cs');cs.style.background=C.css;const mv=d=>say_({t:'course',n:(()=>{let i=R.course;do i=(i+d+COURSES.length)%COURSES.length;while(!exOpen(COURSES[i]));return i})()});if(h&&!run){const a=bt('ar','‹',()=>mv(-1));a.setAttribute('aria-label','이전 코스');cs.append(a)}const ct_=E('div');ct_.append(E('b','',full(C)),E('span','st'+(C.x?' pu':''),stars(C.star)));cs.append(ct_);if(h&&!run){const a=bt('ar','›',()=>mv(1));a.setAttribute('aria-label','다음 코스');cs.append(a)}
-      const inv=bt('alt inv','초대하기',async()=>{const d={title:'Snow Drift Club',text:T_(save.nick+'님이 팀전에 초대했어요! 방 코드 '+code),url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
-      const all=R.pl.length>1&&[0,1].every(t=>R.pl.some(p=>p.team===t&&p.on))&&R.pl.every(p=>p.on&&(p.i===R.host||p.ready));
-      const b=E('div','btm');const pb=bt('alt pt'+(R.parts?' on':''),'파츠 '+(R.parts?'켬':'끔'),()=>say_({t:'parts',on:!R.parts}),!h||run);b.append(cs,inv,pb,bt('alt','차 바꾸기',()=>garOpen(-1),run||M.ready),bt('alt','팀 바꾸기',()=>say_({t:'team'}),run||M.ready));
+      const inv=bt('alt inv','초대하기',async()=>{const d={title:'Snow Drift Club',text:T_(save.nick+(R.solo?'님이 개인전에 초대했어요! 방 코드 ':'님이 팀전에 초대했어요! 방 코드 ')+code),url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
+      const all=R.pl.length>1&&(R.solo||[0,1].every(t=>R.pl.some(p=>p.team===t&&p.on)))&&R.pl.every(p=>p.on&&(p.i===R.host||p.ready));
+      const b=E('div','btm');const pb=bt('alt pt'+(R.parts?' on':''),'파츠 '+(R.parts?'켬':'끔'),()=>say_({t:'parts',on:!R.parts}),!h||run);b.append(cs,inv,pb,bt('alt'+(R.solo?' w2':''),'차 바꾸기',()=>garOpen(-1),run||M.ready));if(!R.solo)b.append(bt('alt','팀 바꾸기',()=>say_({t:'team'}),run||M.ready));
       const G=run?bt('go','경기 중이에요',0,1):h?bt('go',all?'시작!':R.pl.length<2?'친구를 초대하세요':'모두 준비하면 시작',()=>say_({t:'start'}),!all):bt('go'+(M.ready?' rdy':''),M.ready?'준비 취소':'준비!',()=>{audio();say_({t:'ready',on:!M.ready})});b.append(G);el.append(b);return}
     if(view==='result'){const B=E('div','rs');
       if(!res){B.append(E('p','note','다른 사람들이 들어오길 기다리는 중이에요.'));fins.forEach((f,i)=>{const p=grid.find(p=>p.i===f.i);if(p)B.append(line({...p,ms:f.ms},i))});el.append(B);return}
-      const x=res.rows.find(r=>r.i===me_);$('rmT').textContent=res.win<0?'무승부':x?(res.win===x.team?'우리 팀 승리!':'아쉽게 졌어요'):TEAM[res.win]+' 팀 승리!';
-      const s=E('div','sc');[0,1].forEach(t=>{const d=E('div','t'+t+(res.win===t?' w':''));d.append(E('span','',TEAM[t]+' 팀'),E('b','num',String(+res.avg[t].toFixed(1))));s.append(d)});B.append(s,E('p','tip2','팀원 점수의 평균으로 겨뤄요'));
+      const x=res.rows.find(r=>r.i===me_),xk=res.rows.indexOf(x);
+      if(res.solo){$('rmT').textContent=x?(x.ms===null?'미완주':(xk+1)+'등!'):res.rows[0].nick+' 1등!';B.append(E('p','tip2','개인전은 순위대로 크레딧을 받아요'))}
+      else{$('rmT').textContent=res.win<0?'무승부':x?(res.win===x.team?'우리 팀 승리!':'아쉽게 졌어요'):TEAM[res.win]+' 팀 승리!';
+      const s=E('div','sc');[0,1].forEach(t=>{const d=E('div','t'+t+(res.win===t?' w':''));d.append(E('span','',TEAM[t]+' 팀'),E('b','num',String(+res.avg[t].toFixed(1))));s.append(d)});B.append(s,E('p','tip2','팀원 점수의 평균으로 겨뤄요'))}
       const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const c=E('div','cr');c.append(E('b','num','+'+x.cr),E('span','',x.cr?'크레딧':'완주하면 크레딧을 받아요'));sd.append(c);if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
       sd.append(bt('go','대기실로',()=>{view='lobby';res=null;if(!R){view='door'}draw()}));el.append(B,l,sd)}}
-  const line=(r,i,p)=>{const d=E('div','rr t'+r.team+(r.i===me_?' mine':''));d.append(E('b','num',r.ms===null?'-':i+1),E('span','',r.nick),E('small','',(KARTS.find(k=>k.id===r.kart)||KARTS[0]).name),E('em','num',r.ms===null?'미완주':fmt(r.ms/1000)));if(p)d.append(E('u','num','+'+r.pts));return d};
+  // 결과 한 줄. 팀전은 팀 색과 순위 점수, 개인전은 받은 크레딧을 붙인다
+  const line=(r,i,p)=>{const d=E('div','rr'+(solo?i===0&&r.ms!==null?' top':'':' t'+r.team)+(r.i===me_?' mine':''));d.append(E('b','num',r.ms===null?'-':i+1),E('span','',r.nick),E('small','',(KARTS.find(k=>k.id===r.kart)||KARTS[0]).name),E('em','num',r.ms===null?'미완주':fmt(r.ms/1000)));if(p)d.append(E('u','num','+'+(solo?r.cr:r.pts)));return d};
   const typ=i=>{i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)})};
   typ($('chI'));
   const show=()=>{if(mode==='menu')goto('room');view=R?view:'door';draw()};
@@ -2078,6 +2085,9 @@ $('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)retu
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0101a',d:'2027.01.01',t:'개인전이 생겼어요',p:[
+  ['개인전',['친구와 대결 방에서 방장이 팀전과 개인전을 고를 수 있어요.','개인전은 팀 없이 1등부터 꼴찌까지 순위를 가려요.','순위대로 크레딧을 받아요. 1등은 20에 5를 더 받고, 꼴찌도 끝까지 달리면 8을 받아요. 사람이 많을수록 조금씩 더 받아요.']],
+  ['거인의 방',['침대 이불 위가 울렁거려서 어지럽다는 이야기가 있어서 평평하게 폈어요.']]]},
  {id:'1231d',d:'2026.12.31',t:'오늘의 미션, 친구 초대, 유니크 파츠',p:[
   ['오늘의 미션',['메뉴의 선물 버튼에 매일 미션 세 개가 생겨요. 깨고 받기를 누르면 크레딧을 받아요.','세 개를 모두 받으면 연속 기록이 늘고, 보너스가 7일째까지 커져요.']],
   ['친구 초대',['선물 버튼 안의 초대 링크로 친구가 처음 들어와 한 판을 끝내면 나는 +150, 친구는 +100 크레딧을 받아요. 하루 5명까지예요.']],
@@ -2154,7 +2164,7 @@ const MS=[
  {id:'near',n:15,t:'아슬아슬 추월 15번'},
  {id:'win',n:1,t:'혼자 달려서 1등 하기'},
  {id:'hard',n:1,t:'별 3개 이상 코스 완주'},
- {id:'team',n:1,t:'팀전 한 판 완주'}];
+ {id:'team',n:1,t:'팀전이나 개인전 한 판 완주'}];
 // 초대 보상: 친구가 내 링크로 처음 와서 한 판을 끝내면 나는 INV_GET, 친구는 INV_NEW. 하루 인원 한도는 서버(INVITE_DAY)가 정한다
 const MS_CR=30,MS_ALL=40,MS_DAY=10,INV_GET=150,INV_NEW=100;
 const dayStr=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -2208,12 +2218,12 @@ msDot();
 const FAQ=[
  ['기록과 크레딧은 어디에 저장되나요?','이 기기의 브라우저에 저장되고, 서버에 연결되면 내 차고에도 자동으로 저장돼요. 브라우저 데이터를 지우기 전에 이어하기 코드를 만들어 두세요.'],
  ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 이어하기 코드를 만들고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
- ['크레딧은 어떻게 모아요?','팀전을 끝까지 달리면 받아요 (이기면 20, 지면 8). 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
+ ['크레딧은 어떻게 모아요?','친구와 팀전이나 개인전을 끝까지 달리면 받아요. 팀전은 이기면 20, 지면 8이고, 개인전은 1등 20부터 꼴찌 8까지 순위대로 받아요. 1등은 5를 더 받고, 사람이 많을수록 조금씩 더 받아요. 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
  ['크레딧으로 무엇을 할 수 있나요?','캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
  ['친구 초대 보상은 언제 들어와요?','친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 +150 크레딧이 쌓여요. 하루 5명까지이고, 같은 곳에서 여러 번 들어온 건 한 번만 쳐요. 미션 창을 열거나 게임을 다시 열면 들어와요. 친구도 +100 크레딧을 받아요.'],
  ['파츠는 어떻게 얻어요?','맵마다 전용 파츠가 있어요. 그 맵을 혼자 달려 도전을 깨면 얻고, 더 어려운 도전을 깨면 ★★★까지 강해져요. 유니크 파츠는 크레딧으로만 얻어요.'],
  ['파츠를 끼우면 랭킹은 어떻게 돼요?','파츠를 끼운 기록은 파츠 랭킹에서 따로 겨뤄요. 순정 랭킹은 파츠 없이 달린 기록만 있어요.'],
- ['친구와 같이 하려면?','메뉴의 친구와 팀전에서 방을 만들고 초대 링크나 방 코드 5자리를 보내세요. 최대 8명이 두 팀으로 겨뤄요.'],
+ ['친구와 같이 하려면?','메뉴의 친구와 대결에서 방을 만들고 초대 링크나 방 코드 5자리를 보내세요. 최대 8명까지 들어와요. 방장이 두 팀으로 겨루는 팀전과 1등부터 꼴찌까지 가리는 개인전 중에서 골라요.'],
  ['EXTREME 코스는 어떻게 열어요?','같은 이름의 일반 코스에서 혼자 달려 1등을 하면 열려요.'],
  ['랭킹에 나오는 이름을 바꾸고 싶어요','랭킹 화면의 이름 칸에 새 이름을 적으세요. 12자까지예요.'],
  ['게임이 느리거나 끊겨요','메뉴의 그래픽 버튼을 눌러 그래픽을 낮춰 보세요. 다른 탭을 닫아도 도움이 돼요.'],
@@ -2271,7 +2281,7 @@ function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()
 // 캥푸: 크레딧으로 사거나 비밀 코드로 연다. 코드는 해시로만 넣어 둔다
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-race:'+v.normalize('NFC').replace(/\s/g,'').toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const CODE='65d1f5ebe73d023ff617699133da4962685a7180e7e54d44c1bf69a8ff8f97ac',codeF=$('codeF');
-function kpDraw(k,ok){if(!codeF)return;const w=k.id==='kangpu'&&!ok,c=save.cr|0;codeF.hidden=!w;if(!w)return;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+PRICE.toLocaleString()+' (팀전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<PRICE;$('kGo').textContent=c<PRICE?'크레딧이 모자라요':'크레딧 '+PRICE.toLocaleString()+'으로 열기'}
+function kpDraw(k,ok){if(!codeF)return;const w=k.id==='kangpu'&&!ok,c=save.cr|0;codeF.hidden=!w;if(!w)return;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+PRICE.toLocaleString()+' (팀전, 개인전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<PRICE;$('kGo').textContent=c<PRICE?'크레딧이 모자라요':'크레딧 '+PRICE.toLocaleString()+'으로 열기'}
 function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);$('kS').textContent='캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.'}
 if(codeF){const i=$('code');i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)});codeF.addEventListener('submit',async e=>{e.preventDefault();const v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===CODE)kpOpen();else{$('kL').textContent='그 코드는 아니에요.';buzz(60)}})}
 const garMove=d=>{gi=(gi+d+KARTS.length)%KARTS.length;garDraw()};

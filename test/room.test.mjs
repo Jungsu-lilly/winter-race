@@ -48,6 +48,19 @@ test('위치를 나누고, 순위와 팀 점수와 크레딧을 준다', async (
   const e = await c.until(m => m.t === 'end'); assert.deepEqual(e.rows.map(r => [r.i, r.pts, r.cr]), [[1, 10, 27], [0, 8, 10], [2, 0, 0]]); assert.equal(e.win, 1); assert.deepEqual(e.avg, [4, 10]);
   assert.equal((await a.room(r => r.phase === 'lobby')).pl.some(p => p.ready), false);
 });
+test('개인전: 방장만 고르고, 두 명이면 팀 없이 시작하고, 순위대로 크레딧을 준다', async () => {
+  const a = await join('AAAA9', 1, { make: 1 }); a.say({ t: 'solo', on: true }); assert.equal((await a.room(r => r.solo)).solo, true);
+  a.say({ t: 'start' }); assert.equal((await a.until(m => m.t === 'no')).why, 'two');
+  const b = await join('AAAA9', 2), c = await join('AAAA9', 3); await a.room(r => r.pl.length === 3);
+  b.say({ t: 'solo', on: false }); b.say({ t: 'team' }); b.say({ t: 'ready', on: true }); c.say({ t: 'ready', on: true });
+  const r = await a.room(r => r.pl.filter(p => p.ready).length === 2); assert.equal(r.solo, true); assert.deepEqual(r.pl.map(p => p.team), [0, 1, 0], '개인전에서는 팀을 못 바꾼다');
+  a.say({ t: 'start' }); const g = await c.until(m => m.t === 'go'); assert.equal(g.solo, true); assert.equal(g.pl.length, 3);
+  b.say({ t: 'fin', ms: 1000 }); const f = await a.until(m => m.t === 'fin'); a.say({ t: 'fin', ms: f.ms + 50 });
+  // 1등 20+5, 2등은 가운데 14, 미완주는 0. 세 명이라 완주한 사람은 +2씩
+  const e = await c.until(m => m.t === 'end'); assert.deepEqual(e.rows.map(r => [r.i, r.cr]), [[1, 27], [0, 16], [2, 0]]); assert.equal(e.solo, true); assert.equal(e.win, -1);
+  assert.equal((await a.room(r => r.phase === 'lobby')).solo, true, '판이 끝나도 개인전이 그대로');
+  a.say({ t: 'solo', on: false }); assert.equal((await b.room(r => !r.solo)).solo, false);
+});
 test('상대가 달리다 나가도 완주하면 크레딧을 받는다', async () => {
   const a = await join('AAAA6', 1, { make: 1 }), b = await join('AAAA6', 2); b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
   b.say({ t: 'leave' }); await a.room(r => r.pl.length === 1); a.say({ t: 'fin', ms: 1 }); const e = await a.until(m => m.t === 'end'); assert.equal(e.win, 0); assert.equal(e.rows[0].cr, 25);

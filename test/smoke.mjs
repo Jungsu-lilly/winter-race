@@ -31,7 +31,7 @@ try {
   // 크레딧은 서버가 정한다. 시험에서는 운영자 도구로 넣고, 기기가 지갑을 다시 받게 한다
   const credit = async (q, n) => { const id = await q.evaluate(() => game.save.pid); const r = await fetch(U + '/api/admin', { method: 'POST', headers: { authorization: 'Bearer ' + ADMIN, 'content-type': 'application/json' }, body: JSON.stringify({ op: 'credit', id, amount: n, why: 'smoke' }) }); assert.equal(r.status, 200); await q.evaluate(() => game.acct.wget()); };
   // 처음 들어오면 서버에 계정과 지갑이 생기고 복구 코드가 저절로 만들어진다. 메뉴의 사람 버튼에 빨간 점이 뜬다
-  await p.waitForFunction(() => game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 30000 });
+  await p.waitForFunction(() => game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 60000 }).catch(async e => { console.error('지갑·복구 코드 상태', await p.evaluate(() => [game.acct.state, game.acct.wst, game.save.ac, game.save.pid])); throw e; });
   assert.deepEqual(await p.evaluate(() => [game.save.cr, document.getElementById('acB').classList.contains('dot')]), [0, true]);
   assert.deepEqual(await p.evaluate(() => { document.getElementById('acB').click(); const r = [document.getElementById('acC').textContent.replace(/-/g, ''), document.getElementById('acB').classList.contains('dot')]; document.getElementById('acX').click(); return r; }), [await p.evaluate(() => game.save.ac), false]);
   // 기기에서 크레딧을 고쳐 써도 서버 값으로 돌아온다
@@ -168,4 +168,4 @@ try {
     await q.click('#langB'); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     assert.deepEqual(await q.evaluate(() => [document.documentElement.lang, document.getElementById('langB').textContent]), ['ko', 'EN']); await x.close(); }
   assert.deepEqual(errs, []); console.log('스모크 통과:', nick, j.rows.find(r => r.nick === nick).best);
-} finally { if (errs.length) console.error('페이지 오류:', errs); await b?.close(); try { process.kill(-srv.pid); } catch { } }
+} catch (e) { console.error('서버 기록 끝부분:\n' + log.slice(-6000)); throw e; } finally { if (errs.length) console.error('페이지 오류:', errs); await b?.close(); try { process.kill(-srv.pid); } catch { } }

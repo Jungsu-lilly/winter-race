@@ -2296,9 +2296,11 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   $('acV').addEventListener('focus',()=>{typing=true;size()});$('acV').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
   onStore=()=>soon();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+  // 복구 코드가 없으면 저절로 만든다. 서버가 잠깐 안 되면 조금 뒤에 몇 번 더 해 본다
+  async function auto(k){if(save.ac||state!=='on'||k>4)return;try{await makeCode();save.acn=1;store();acDot();draw()}catch(e){setTimeout(()=>auto(k+1),5000*(k+1))}}
   // 시작: 차고 불러오기 → 지갑(처음이면 기기 값 옮기기) → 복구 코드가 없으면 자동으로 만들기 → 초대 보상 확인
   acDot();
-  return{start(){if(!ok)return;pull().catch(()=>{state='off';draw()}).then(wget).then(async()=>{if(state==='on'&&!save.ac){try{await makeCode();save.acn=1;store();acDot();draw()}catch(e){}}}).then(()=>invPoll(true))},
+  return{start(){if(!ok)return;pull().catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
     push,pull,makeCode,useCode,wget,buy,mission,wal:ok,get state(){return state},get wst(){return wst}}})();
 /* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
 // 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.

@@ -307,7 +307,7 @@ const round=(x,y,z,r,c)=>({g:(()=>{const g=new T.CylinderGeometry(r,r,.05,18);g.
 const wing=(w,y,z,d,c='#0c0c14',e=.14)=>[box(w,.05,d,0,y,z,c),...pair(s=>[box(.05,e,d+.06,s*w/2,y,z,c)])];
 const four=(x1,z1,r1,x2,z2,r2)=>pair(s=>[...wheelParts(s*x1,r1,z1,r1),...wheelParts(s*x2,r2,z2,r2)]);
 // 새 차 운전사용: 타원 공, 눈(흰자와 눈동자)
-const egg=(rx,ry,rz,x,y,z,c,r)=>({g:new T.SphereGeometry(1,16,12).scale(rx,ry,rz),p:[x,y,z],c,r});
+const egg=(rx,ry,rz,x,y,z,c,r)=>({g:new T.SphereGeometry(1,12,9).scale(rx,ry,rz),p:[x,y,z],c,r});
 const eyes=(y,z,dx,r=.075)=>pair(s=>[egg(r,r*1.15,r*.6,s*dx,y,z,'#ffffff'),egg(r*.5,r*.6,r*.35,s*dx,y,z-r*.45,'#0c0a0a')]);
 const KARTS=[
  {id:'rudolph',name:'루돌프',type:'GT 쿠페',st:[5,5,5,5,5],say:'모난 데 없는 균형형. 처음이라면 이 차예요.',w:1.95,l:4.4,tail:[.66,.74,2.25],ex:[.6,.41,2.26],plate:[.53,2.185],make:()=>({

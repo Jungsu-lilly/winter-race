@@ -161,17 +161,21 @@ COURSES.forEach(c=>{c.old=base(c.id);c.laps=c.laps||1;c.w=c.w||8.4;if(c.path){c.
 const PAINT=[['빨강','#d40f28'],['흰색','#e6e9f0'],['파랑','#1048dc'],['노랑','#ffb400']];
 
 /* ---------- 저장 (이전 판의 기록은 코스 이름으로 옮긴다) ---------- */
-let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},kb:{},nw:''};
+let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},kb:{},rfk:{},nw:''};
 // 영어 화면일 때 글자를 바꾼다 (i18n.js). 공유 문구와 줄바꿈해서 그리는 글씨처럼 DOM 밖에서 쓰는 글자에만 직접 쓴다
 const T_=s=>window.L?window.L(s):s;
 // itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
-for(const k of['ex','exp','ext','pt','eq','gp','kb'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
+for(const k of['ex','exp','ext','pt','eq','gp','kb','rfk'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
 const exOpen=c=>!c.ex||Object.keys(save.win).some(k=>base(k)===c.need)||!!save.ext[c.id]||c.need==='carnival'&&!!(save.ex.all||save.ex[c.id]),full=c=>c.name+(c.ex?' EXTREME':'');
 if(!COURSES[save.course])save.course=0;if(!PAINT[save.color])save.color=0;
 let onStore=null;const store=()=>{try{localStorage.setItem('winter-race',JSON.stringify(save))}catch(e){}if(onStore)onStore()};if(!(save.ce>=0)){save.ce=save.cr|0;save.cs=0}
+// 2027.01.01에 잠깐 팔았다가 뺀 차: 산 사람에게 산 값을 크레딧으로 돌려준다. rfk에 적어 두어 기기를 합쳐도 한 번만 준다
+const GONE={skipper:800,foxfire:1200,glider:2200};
+function kbGone(kb){let n=0;for(const id in GONE){if(kb&&kb[id]===1&&!save.rfk[id]){save.rfk[id]=1;save.ce=(save.ce|0)+GONE[id];n+=GONE[id]}delete save.kb[id]}if(n)save.cr=Math.max(0,save.ce-(save.cs|0));return n}
+if(kbGone(save.kb))store();
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t*100%100)).padStart(2,'0');
 
 /* ---------- 렌더러 ---------- */
@@ -378,33 +382,6 @@ const KARTS=[
    box(.12,.08,.36,.12,1.36,.22,R,0,[.5,0,0]),...pair(s=>[egg(.09,.26,.13,s*.38,1.18,-.22,B,[.8,0,s*.55])]),
    ...pipe(.36,.38,1.95),box(1.78,.07,2.9,0,.17,0,'#0c0c12'),...arch(-1.2,.4,.91),...arch(1.15,.41,.93),...four(.83,-1.2,.33,.85,1.15,.34)],
   light:[...pair(s=>[round(s*.56,.62,-1.955,.11,'#fff2c8'),box(.16,.22,.04,s*.62,1.32,1.74,'#ff2438',1)]),box(.5,.06,.04,0,1.55,1.74,'#ffb14a',1)]}}},
- {id:'skipper',name:'물수제비',type:'수륙양용차',who:'몽실',st:[6,6,6,5,6],buy:800,perk:{wet:.6,fs:.3},pk:'웅덩이에서 덜 미끄러지고, 떨어져도 빨리 돌아와요',say:'수달 뱃사공 몽실의 차. 물에 빠져도 웃으며 올라와요.',hi:'몽실: 물 좋은 날이네요! 같이 가요.',w:1.95,l:4.6,tail:[.6,.82,2.12],ex:[.16,.86,2.5],flame:[.4,.9,1.4],make:()=>{const Br='#8a5a3a',Mz='#e3c49c',N='#1c2e5c';return{
-  body:[{g:loft([[-2.3,.16,.52,.78,.82],[-2,.5,.38,.86,.9],[-1.4,.8,.3,.9,.95],[-.5,.92,.3,.9,.96],[.6,.94,.3,.9,.96],[1.5,.92,.32,.9,.96],[2.1,.86,.36,.9,.96]],.9)},...pair(s=>[box(.08,.1,3.6,s*.93,.62,0)])],
-  dark:[...pair(s=>[box(.02,.07,3.9,s*.935,.44,-.05,'#3f8ff0'),box(.02,.03,3.9,s*.936,.36,-.05,'#f4f6fb')]),box(1.6,.04,3,0,.97,.35,'#b27a45'),...[-.6,-.3,0,.3,.6].map(x=>box(.02,.045,3,x,.975,.35,'#7d5230')),box(.9,.04,.7,0,.965,-1.6,'#f4f6fb'),
-   box(1.5,.38,.04,0,1.18,-.82,'#0b1a2a',0,[-.35,0,0]),box(1.56,.05,.05,0,1.36,-.88,'#c9cfda'),...pair(s=>[box(.05,.4,.05,s*.76,1.15,-.82,'#c9cfda',0,[-.35,0,0])]),
-   ...pair(s=>[{g:new T.TorusGeometry(.21,.065,8,18),p:[s*.95,.72,.55],r:[0,Math.PI/2,0],c:'#ff7a2a'},...[0,1,2,3].map(i=>box(.02,.08,.13,s*.99,.72+Math.sin(i*1.571)*.21,.55+Math.cos(i*1.571)*.21,'#f4f6fb',0,[i*1.571,0,0]))]),
-   box(.42,.62,.36,0,1.12,2.3,'#2a2f3a'),box(.46,.12,.4,0,1.46,2.3,'#e8303c'),box(.1,.5,.1,0,.6,2.42,'#2a2f3a'),{g:new T.CylinderGeometry(.02,.02,.9,6),p:[-.55,1.42,2],c:'#c9cfda'},box(.02,.22,.34,-.55,1.76,2.14,'#ffd23c'),
-   box(1.6,.2,.2,0,.42,-2.08,'#15151d'),
-   // 운전사 몽실: 수달 뱃사공
-   {g:new T.TorusGeometry(.2,.035,8,20),p:[0,1.2,-.36],r:[-.7,0,0],c:'#f4f6fb'},
-   egg(.34,.4,.3,0,1.26,.18,Br),egg(.24,.3,.16,0,1.24,.02,Mz),egg(.29,.26,.27,0,1.74,.14,Br),egg(.18,.13,.13,0,1.67,-.07,Mz),egg(.055,.04,.035,0,1.72,-.2,'#1c1210'),
-   ...eyes(1.8,-.07,.12,.05),...pair(s=>[egg(.075,.075,.05,s*.24,1.93,.2,Br),box(.2,.01,.01,s*.16,1.66,-.16,'#f4f6fb',0,[0,s*.25,s*.15]),egg(.08,.22,.1,s*.34,1.3,-.08,Br,[.9,0,s*.5])]),
-   {g:new T.CylinderGeometry(.21,.24,.14,16),p:[0,1.98,.14],c:'#f4f6fb'},{g:new T.CylinderGeometry(.245,.245,.05,16),p:[0,1.93,.14],c:N},box(.3,.03,.16,0,1.92,-.14,N),
-   box(1.8,.07,3.3,0,.2,0,'#0c0c12'),...arch(-1.35,.42,.95,.4),...arch(1.3,.42,.97,.4),...four(.87,-1.35,.34,.89,1.3,.35)],
-  light:[...pair(s=>[round(s*.42,.78,-2.11,.1,'#fff2c8'),box(.12,.2,.04,s*.6,.82,2.14,'#ff2438',1),box(.05,.05,.05,s*.94,.66,-1.6,s>0?'#3aff7a':'#ff3a4a',1)])]}}},
- {id:'foxfire',name:'여우불',type:'로드스터',who:'불씨',st:[6,6,9,3,6],buy:1200,perk:{tm:.3},pk:'드리프트 부스터가 더 오래 가요',say:'여우 곡예사 불씨의 차. 꼬리를 흔들며 코너를 돌아요.',hi:'불씨: 꼬리 잘 따라와요!',w:1.95,l:4.6,tail:[.64,.7,2.24],ex:[.42,.34,2.26],flame:[1.4,.62,.18],plate:[.5,2.25],make:()=>{const F='#e8742a',Wt='#fff4e6',D='#3a2418';return{
-  body:[{g:loft([[-2.3,.6,.22,.42,.46],[-2,.82,.18,.52,.56],[-1.2,.9,.16,.62,.66],[-.5,.92,.16,.64,.68],[.4,.94,.16,.66,.72],[1.3,.95,.17,.72,.78],[1.9,.9,.24,.74,.8],[2.2,.82,.34,.7,.76]],.9)},...pair(s=>[box(.34,.1,1.2,s*.42,.66,-1.2,0,0,[.04,0,0])]),box(1.5,.12,.5,0,.8,1.35)],
-  dark:[box(1.1,.04,1.1,0,.7,.22,'#0b0b15'),box(1.34,.22,.04,0,.82,-.42,'#0b0b15',0,[-.55,0,0]),...pair(s=>[box(.04,.2,.5,s*.93,.5,-.2,'#15151d'),box(.02,.04,2.4,s*.955,.4,.1,Wt)]),
-   box(1.66,.2,.05,0,.56,2.24,'#0b0a12'),box(1.4,.18,.2,0,.32,-2.24,'#101018'),...pipe(.42,.34,2.24,.08),
-   // 꼬리: 차 뒤에서 위로 휘어 올라간다
-   ...[...Array(16)].map((_,i)=>{const t=i/15,r=.13+.17*Math.sin(t*2.9);return egg(r,r,r*1.15,0,.8+1.05*t**1.5,1.8+.62*Math.sin(t*1.5),t>.8?Wt:F)}),
-   // 운전사 불씨: 여우 곡예사
-   {g:new T.TorusGeometry(.19,.035,8,20),p:[0,.98,-.12],r:[-.7,0,0],c:'#15151d'},
-   egg(.3,.34,.27,0,.98,.36,F),egg(.2,.24,.13,0,.98,.2,Wt),egg(.28,.26,.27,0,1.44,.3,F),egg(.18,.14,.13,0,1.38,.12,Wt),{g:new T.ConeGeometry(.12,.3,10).rotateX(-Math.PI/2),p:[0,1.38,.02],c:F},egg(.045,.04,.04,0,1.39,-.14,D),
-   ...eyes(1.5,.1,.11,.05),...pair(s=>[{g:new T.ConeGeometry(.1,.3,4),p:[s*.17,1.72,.33],r:[0,.785,s*-.3],c:F},{g:new T.ConeGeometry(.05,.12,4),p:[s*.205,1.84,.33],r:[0,.785,s*-.3],c:D},egg(.08,.2,.1,s*.3,1.02,.14,F,[.9,0,s*.5])]),
-   {g:new T.TorusGeometry(.27,.035,8,24),p:[0,1.58,.3],r:[Math.PI/2+.25,0,0],c:'#2a2c38'},...pair(s=>[{g:new T.CylinderGeometry(.08,.08,.05,14).rotateX(Math.PI/2),p:[s*.1,1.64,.06],c:'#2a2c38'}]),
-   box(1.84,.07,3,0,.15,0,'#0c0c12'),...arch(-1.35,.4,.975),...arch(1.35,.41,1.005),...four(.9,-1.35,.34,.93,1.35,.35)],
-  light:[...pair(s=>[box(.34,.04,.04,s*.6,.56,-2.25,'#dff4ff',1,[0,-s*.3,0]),box(.03,.03,2.6,s*.94,.2,0,'#ff8a2a',1),box(.3,.05,.03,s*.62,.66,2.27,'#ff2438',1)]),...pair(s=>[{g:new T.CylinderGeometry(.055,.055,.02,14).rotateX(Math.PI/2),p:[s*.1,1.64,.03],c:'#8fe9ff'}])]}}},
  {id:'clunker',name:'덜컹이',type:'몬스터 트럭',who:'땅콩',st:[5,4,4,10,6],buy:1600,perk:{sh:1},pk:'한 판에 한 번은 장애물에 맞아도 버텨요',say:'너구리 정비사 땅콩이 고철로 만든 차. 덜컹거려도 절대 안 멈춰요.',hi:'땅콩: 덜컹덜컹, 그래도 간다!',w:2.35,l:4.45,tail:[.8,1.2,2.16],ex:[.78,2.05,1.55],flame:[1.2,.6,.2],plate:[.98,2.19],cam:.45,make:()=>{const G='#8c8c94',M='#2a2a32',Wt='#f0eee8',Cg='#3a3d48';return{
   body:[{g:loft([[-2.15,.88,.8,1.08,1.14],[-1.95,.98,.74,1.18,1.24],[-1.2,1.02,.72,1.24,1.3],[0,1.03,.72,1.26,1.32],[1.2,1.03,.72,1.26,1.32],[1.95,1,.76,1.24,1.3],[2.15,.94,.82,1.2,1.26]],.94)},...pair(s=>[box(.32,.12,1.1,s*1.08,1.3,-1.35),box(.32,.12,1.1,s*1.08,1.3,1.35)])],
   dark:[box(.6,.03,.5,.4,1.335,-1.45,'#a0603a'),box(.5,.42,.03,-.55,.98,2.17,'#8a9098'),...pair(s=>[box(.03,.34,.5,s*1.035,1.0,s*.5,s>0?'#a0603a':'#6a8a5a')]),
@@ -420,18 +397,46 @@ const KARTS=[
    ...[...Array(7)].map((_,i)=>egg(.12,.12,.15,-.6-i*.04,1.5-i*.05,.5+i*.17,i%2?M:G)),
    box(2,.1,3.2,0,.62,0,'#0c0c12'),...pair(s=>[-1.35,1.35].flatMap(z=>[box(.5,.08,.08,s*.7,.6,z,'#8a8d98',0,[0,0,s*.35])])),...four(1.06,-1.35,.55,1.06,1.35,.55)],
   light:[...pair(s=>[round(s*.55,2.28,-.58,.11,'#fff2c8'),round(s*.62,.88,-2.4,.09,'#fff2c8'),box(.16,.22,.04,s*.8,1.2,2.2,'#ff2438',1),{g:new T.CylinderGeometry(.075,.075,.03,10),p:[s*.78,2.11,1.55],c:'#ffb14a'}])]}}},
- {id:'glider',name:'한밤 글라이더',type:'제트 글라이더',who:'밤톨',st:[8,7,6,4,7],buy:2200,perk:{af:.8},pk:'공중에서 방향을 훨씬 잘 바꿔요',say:'부엉이 야간 비행사 밤톨의 차. 밤하늘을 날던 솜씨 그대로예요.',hi:'밤톨: 이륙 준비 끝. 부엉!',w:2.05,l:4.9,tail:[.36,.76,2.38],ex:[.22,.62,2.48],flame:[.35,.8,1.45],make:()=>{const Ow='#7a5a40',Lt='#d9c09a',Y='#ffd23c';return{
-  body:[{g:loft([[-2.5,.2,.35,.5,.56],[-2.1,.5,.28,.62,.7],[-1.4,.72,.24,.72,.82],[-.5,.78,.22,.74,.84],[.5,.8,.22,.76,.86],[1.4,.8,.24,.78,.88],[2.1,.7,.3,.76,.82],[2.45,.55,.38,.7,.76]],.85)},
-   ...pair(s=>[box(.62,.05,.78,s*1.02,.6,.6,0,0,[0,s*.5,s*-.08]),box(.04,.4,.42,s*.44,1.02,2.08,0,0,[-.45,0,s*.15])])],
-  dark:[box(1.08,.04,1.2,0,.86,.1,'#0b0b15'),box(1.2,.3,.05,0,1.0,-.6,'#0b1a2a',0,[-.6,0,0]),...pair(s=>[box(.04,.04,2.4,s*.79,.56,-.1,'#f4f6fb')]),
-   {g:new T.CylinderGeometry(.24,.3,.5,16).rotateX(Math.PI/2),p:[0,.62,2.35],c:'#2a2c38'},{g:new T.CylinderGeometry(.18,.18,.06,16).rotateX(Math.PI/2),p:[0,.62,2.6],c:'#0a0a10'},box(1.5,.2,.15,0,.34,-2.2,'#101018'),
-   // 운전사 밤톨: 부엉이 야간 비행사
-   {g:new T.TorusGeometry(.19,.035,8,20),p:[0,1.12,-.3],r:[-.7,0,0],c:'#15151d'},
-   egg(.34,.38,.3,0,1.14,.14,Ow),egg(.24,.3,.14,0,1.12,-.02,Lt),egg(.35,.32,.31,0,1.62,.08,Ow),...pair(s=>[egg(.15,.15,.08,s*.14,1.64,-.17,Lt),egg(.1,.1,.05,s*.14,1.65,-.22,Y),egg(.055,.06,.03,s*.14,1.65,-.26,'#0c0a0a'),{g:new T.ConeGeometry(.07,.22,6),p:[s*.24,1.96,.08],r:[0,0,s*-.35],c:Ow},egg(.08,.22,.12,s*.35,1.16,-.06,Ow,[.9,0,s*.5])]),
-   {g:new T.ConeGeometry(.05,.13,6).rotateX(-Math.PI/2+.6),p:[0,1.52,-.28],c:'#e0a030'},egg(.36,.14,.33,0,1.82,.1,'#5a3a24'),box(.6,.04,.04,0,1.8,-.18,'#2a2c38'),...pair(s=>[{g:new T.TorusGeometry(.07,.025,6,14),p:[s*.13,1.86,-.2],c:'#2a2c38'}]),
-   ...[0,1,2].map(i=>box(.12,.04,.4,-.08+i*.05,1.36-i*.04,.5+i*.32,'#f4f6fb',0,[.2+i*.15,0,0])),
-   box(1.8,.06,3.2,0,.13,0,'#0c0c12'),...arch(-1.42,.4,.78,.36),...arch(1.38,.41,.8,.36),...four(.84,-1.42,.34,.86,1.38,.35)],
-  light:[...pair(s=>[round(s*.28,.55,-2.52,.13,Y),round(s*.28,.55,-2.525,.05,'#fff8e0'),box(.05,.05,.12,s*1.3,.58,.66,s>0?'#3aff7a':'#ff3a4a',1),box(.2,.04,.03,s*.35,.76,2.43,'#ff2438',1)]),{g:new T.TorusGeometry(.2,.03,8,22),p:[0,.62,2.61],c:'#8fd8ff'}]}}},
+ // 차 자체가 캐릭터인 카트. rig는 따로 움직이는 부품(축 at을 기준으로 돈다), fx는 부스터 연출, round는 둥근 몸(벽·장애물에 미끄러져 튕긴다)
+ {id:'bungeo',name:'팥붕',type:'붕어빵 카트',st:[6,7,9,3,6],buy:1200,perk:{dq:.3},fx:'steam',pk:'꼬리를 흔들며 헤엄치듯 드리프트해서, 드리프트 부스터가 빨리 모여요',say:'갓 구운 붕어빵 카트. 속에 팥이 가득해서 부스터를 쓰면 따끈한 김이 모락모락 나요.',hi:'팥붕: 바삭하게 달려 볼까요? 팔딱!',w:1.95,l:4.1,tail:[.3,.78,1.3],ex:[.2,.66,1.45],flame:[1.6,.9,.35],cam:.2,
+  rig:{kind:'tail',at:[0,.8,1.22],make:()=>{const G='#d9923a',E='#a8601f';return{body:[],dark:[egg(.09,.22,.24,0,0,.1,G),egg(.05,.34,.46,0,.24,.42,G,[-.55,0,0]),egg(.05,.34,.46,0,-.16,.42,G,[.55,0,0]),
+   ...[-.2,-.07,.07,.2].map((y,i)=>box(.11,.025,.5,0,y*1.6+.05,.44,E,0,[(i-1.5)*-.32,0,0]))]}}},make:()=>{const G='#d9923a',E='#b06a26',D='#8a4a18',P='#5e1f1c',
+  st=[[-2.2,.28,.55,.74,.86],[-2,.6,.4,.82,1.06],[-1.6,.84,.32,.88,1.26],[-1,.96,.3,.92,1.36],[-.3,.97,.3,.92,1.33],[.4,.89,.32,.9,1.23],[1,.66,.38,.86,1.06],[1.35,.42,.48,.8,.93]],
+  hw=z=>{for(let i=0;i<st.length-1;i++)if(z<=st[i+1][0]){const t=(z-st[i][0])/(st[i+1][0]-st[i][0]);return lerp(st[i][1],st[i+1][1],t)}return st.at(-1)[1]};return{
+  // 종이 봉투를 허리에 두른다: 고른 색이 칠해지는 곳
+  body:[{g:loft([[-.75,1,.28,.93,1.38],[-.1,1.01,.29,.93,1.37]],.75)}],
+  dark:[{g:loft(st,.75),c:G},{g:loft(st.map(([z,w])=>[z,w+.09,.8,.81,.83]),.98),c:E},
+   // 비늘: 양옆에 붕어빵 틀 자국
+   ...pair(s=>[[-.35,1.08],[.05,1.05],[.45,1.0],[-.15,.9],[.25,.88],[.65,.86],[.05,.72],[.45,.7]].filter(([z])=>z<-.75||z>-.1).map(([z,y])=>egg(.025,.11,.13,s*(hw(z)*.955),y,z,E))),
+   ...pair(s=>[[.2,1.12],[.55,1.0],[.85,.9]].map(([z,y])=>egg(.025,.1,.12,s*(hw(z)*.955),y,z,E))),
+   // 얼굴: 옆눈, 볼, 웃는 입
+   ...pair(s=>[egg(.05,.17,.17,s*.86,1.06,-1.42,'#ffffff'),egg(.04,.1,.1,s*.9,1.05,-1.47,'#1a1210'),egg(.02,.035,.035,s*.93,1.1,-1.51,'#ffffff'),egg(.025,.06,.11,s*.9,.78,-1.62,'#ff8a8a'),
+    egg(.05,.16,.32,s*.95,.62,-.95,G,[0,0,s*.7]),box(.02,.03,.28,s*1.0,.6,-.95,E,0,[0,0,s*.7])]),
+   {g:new T.TorusGeometry(.2,.035,6,16,Math.PI),p:[0,.7,-2.08],r:[0,0,Math.PI],c:D},egg(.06,.05,.03,0,.92,-2.12,D),
+   // 등지느러미와 베어 문 자리의 팥
+   egg(.045,.3,.62,0,1.42,-.55,G),...[-.85,-.55,-.25].map(z=>box(.05,.22,.025,0,1.5,z,E,0,[.2,0,0])),
+   egg(.3,.12,.24,.42,1.1,.72,P),egg(.08,.06,.07,.55,1.2,.62,'#7a2a26'),egg(.07,.05,.06,.3,1.19,.82,'#7a2a26'),egg(.32,.08,.27,.42,1.05,.72,'#f0c68a'),
+   box(1.72,.07,3,0,.2,-.4,'#0c0c12'),...pipe(.2,.62,1.38,.06),...four(.82,-1.3,.33,.8,.92,.32)],
+  light:[...pair(s=>[round(s*.3,.52,-2.03,.07,'#fff2c8'),round(s*.24,.78,1.33,.06,'#ff2438')])]}}},
+ {id:'flush',name:'콸콸이',type:'변기 카트',st:[7,6,6,5,7],buy:2400,round:1,fx:'water',pk:'몸이 둥글어서 벽이나 장애물에 부딪혀도 미끄러지듯 튕겨 나가요',say:'늘 반짝반짝한 변기 카트. 부스터를 쓰면 뚜껑이 들썩이고 물을 콸콸 뿜으며 달려요.',hi:'콸콸이: 준비 완료! 물 내려갑니다~',w:1.95,l:4,tail:[.5,1.3,1.57],ex:[.42,.5,1.86],flame:[.35,.95,2.4],cam:.3,
+  rig:{kind:'lid',at:[0,1.1,.3],make:()=>({body:[{g:new T.CylinderGeometry(.7,.7,.08,28),p:[0,.04,-.92],s:[1,1,1.32]},box(.3,.05,.12,0,.02,-1.86)],dark:[{g:new T.CylinderGeometry(.5,.5,.02,24),p:[0,.09,-.92],s:[1,1,1.3],c:'#ffffff'},...pair(s=>[{g:cyl(.06,.2,10),p:[s*.35,0,0],c:'#c9cfda'}])]})},
+  make:()=>{const W='#f4f6fa',Ch='#c9cfda',R='#2a2c38';return{
+  // 고른 색은 변기 시트와 물탱크 뚜껑에 칠한다. 도자기는 늘 흰색
+  body:[{g:new T.TorusGeometry(.62,.1,10,32).rotateX(Math.PI/2),p:[0,1.04,-.62],s:[1.08,1,1.42]},box(1.62,.12,.86,0,2,1.16)],
+  dark:[{g:loft([[-1.92,.42,.32,.82,.98],[-1.72,.72,.26,.9,1.03],[-1.2,.9,.24,.96,1.05],[-.5,.94,.24,.98,1.06],[.2,.9,.26,.96,1.05],[.7,.8,.3,.92,1.02],[1.1,.66,.34,.88,.98]],.97),c:W},
+   {g:new T.CylinderGeometry(.56,.42,.3,24),p:[0,.9,-.62],s:[1,1,1.4],c:'#d7e3ee'},{g:new T.CylinderGeometry(.5,.5,.02,24),p:[0,1.0,-.62],s:[1,1,1.38],c:'#5ab8f0'},
+   {g:loft([[.62,.66,.95,1.86,1.95],[.8,.77,.92,1.9,1.98],[1.4,.77,.92,1.9,1.98],[1.56,.66,.95,1.86,1.95]],.96),c:W},
+   box(.26,.06,.06,-.86,1.78,.82,Ch),egg(.07,.07,.07,-.99,1.78,.82,Ch),
+   // 휴지 스포일러와 뚫어뻥 안테나
+   {g:cyl(.21,.9,20),p:[0,2.3,1.22],c:'#ffffff'},...pair(s=>[{g:cyl(.08,.02,12),p:[s*.455,2.3,1.22],c:'#b98a5a'},box(.05,.2,.05,s*.38,2.12,1.22,Ch)]),box(.5,.012,.62,0,2.2,1.6,'#ffffff',0,[-.55,0,0]),
+   {g:new T.CylinderGeometry(.025,.025,.7,8),p:[.55,2.4,1.42],c:'#8a5a34'},{g:new T.SphereGeometry(.15,14,10,0,Math.PI*2,0,Math.PI/2),p:[.55,2.72,1.42],r:[Math.PI,0,0],c:'#e8303c'},
+   // 얼굴: 변기 앞쪽이 얼굴이다
+   ...pair(s=>[egg(.16,.2,.06,s*.19,.74,-1.93,'#ffffff'),egg(.08,.11,.04,s*.17,.72,-1.98,'#1a1c28'),egg(.03,.035,.02,s*.14,.78,-2.01,'#ffffff'),egg(.08,.05,.04,s*.36,.5,-1.86,'#ff9aa8'),box(.2,.04,.04,s*.2,.99,-1.9,'#1a1c28',0,[0,0,s*-.22])]),
+   {g:new T.TorusGeometry(.13,.028,6,16,Math.PI),p:[0,.48,-1.95],r:[0,0,Math.PI],c:'#1a1c28'},
+   // 범퍼카처럼 몸을 두른 고무 띠, 물 분사구
+   {g:new T.TorusGeometry(1,.11,8,44).rotateX(Math.PI/2),p:[0,.42,-.2],s:[.94,1,1.82],c:R},...pair(s=>[{g:new T.CylinderGeometry(.11,.14,.3,14).rotateX(Math.PI/2),p:[s*.42,.5,1.72],c:Ch},{g:new T.CylinderGeometry(.08,.08,.02,14).rotateX(Math.PI/2),p:[s*.42,.5,1.875],c:'#0a0a10'}]),
+   box(1.5,.08,3,0,.2,-.2,'#0c0c12'),...four(.78,-1.2,.32,.8,1.12,.34)],
+  light:[...pair(s=>[round(s*.55,.42,-1.98,.08,'#fff2c8'),round(s*.5,1.3,1.59,.08,'#ff2438')]),{g:new T.CylinderGeometry(.07,.07,.02,14).rotateX(Math.PI/2),p:[0,1.6,1.59],c:'#5ab8f0'}]}}},
  // 단체전 크레딧이나 코드로만 여는 차. 몸은 털색 그대로, 고른 색은 권투 장갑과 조끼에 칠한다
  {id:'kangpu',name:'캥푸',type:'개사기차',st:[13,13,10,9,13],lock:['kp',1,'팀전 크레딧 3,000개 또는 비밀 코드'],say:'이건 반칙이에요. 니트로를 켜면 폴짝 뛰어서 앞차를 넘어가요.',w:2,l:4.5,tail:[.7,.78,2.02],ex:[.42,.42,2.1],cam:.45,hop:1,flame:[1.3,.55,.12],make:()=>{const F='#b8743a',L='#f0cf9d',D='#7d4a22',ball=(rx,ry,rz,x,y,z,c,r)=>({g:new T.SphereGeometry(1,18,13).scale(rx,ry,rz),p:[x,y,z],c,r});return{
   body:[...pair(s=>[ball(.33,.31,.36,s*.72,.98,-2.2),ball(.13,.15,.17,s*.47,1.08,-2.24),{g:cyl(.24,.16,16).rotateY(Math.PI/2),p:[s*.72,.96,-1.86]}]),{g:loft([[-1.42,.4,.62,1,1.2],[-1.1,.76,.5,1.12,1.42],[-.6,.92,.44,1.14,1.36],[-.1,.955,.42,1.08,1.28],[.16,.93,.44,1.04,1.22]],.9)},box(.6,.05,.5,0,1.36,1.02,0,0,[.35,0,0])],
@@ -452,7 +457,7 @@ const KARTS=[
 // 드리프트(c): 2027.01.01에 모든 차를 조금씩 올렸다(꺾임 +5%, 미끄러짐 -4%, 부스터 모이는 속도 +5%, 속도 손실 -5%). 차마다의 차이(c-5 항)는 그대로다
 KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=21*(1+(c-5)*.04);k.dp=.317*(1-(c-5)*.05);k.fill=.21*(1+(c-5)*.16);k.scrub=.209*(1-(c-5)*.15);k.m=.4+.12*d});
 // 새 차의 특기는 파츠 효과와 같은 이름(p_*)으로 차에 붙는다. 파츠를 끼우면 그 위에 더해진다
-KARTS.forEach(k=>{for(const f in k.perk||{})k['p_'+f]=k.perk[f]});
+KARTS.forEach(k=>{for(const f in k.perk||{})if(f==='dq')k.dq=1+k.perk.dq;else k['p_'+f]=k.perk[f];if(k.round)k.scrub*=.8});
 const kartGeo=k=>k.geo||(k.geo=(()=>{WP.length=0;const m=k.make(),wh=WP.slice();return{wh,body:merge(m.body),dark:merge(m.dark),light:merge(m.light)}})());
 const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t};
 const KR='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
@@ -460,7 +465,10 @@ const plateM=noBlur(new T.MeshBasicMaterial({map:canvasTex(256,56,(x,w,h)=>{x.fi
 const plateG=new T.PlaneGeometry(.52,.115);
 function raceCar(hex,ki=0){const k=KARTS[ki],G=kartGeo(k),o=new T.Group,p=std({color:C(hex),roughness:.36,metalness:.55,clearcoat:1,clearcoatRoughness:.05});
   o.add(new T.Mesh(G.body,p),new T.Mesh(G.dark,darkM),new T.Mesh(G.light,glowM));if(k.plate){const pl=new T.Mesh(plateG,plateM);pl.position.set(0,k.plate[0],k.plate[1]);o.add(pl)}
-  tag(o,LS,LR);o.userData={p,ki,kind:'race',w:k.w,l:k.l,tail:k.tail,ex:k.ex,m:k.m,hop:k.hop};return o}
+  let rig=null;if(k.rig){const g=k.rigGeo||(k.rigGeo=(()=>{const m=k.rig.make();return{body:merge(m.body||[]),dark:merge(m.dark||[])}})());rig=new T.Group;rig.position.set(...k.rig.at);rig.add(new T.Mesh(g.body,p),new T.Mesh(g.dark,darkM));o.add(rig)}
+  tag(o,LS,LR);o.userData={p,ki,kind:'race',w:k.w,l:k.l,tail:k.tail,ex:k.ex,m:k.m,hop:k.hop,rig,rk:k.rig&&k.rig.kind};return o}
+// 움직이는 부품: 붕어빵 꼬리는 늘 살랑이고 드리프트하면 크게 흔든다. 변기 뚜껑은 부스터를 쓰면 들썩인다
+function rigTick(u,dr,bo,dt){const r=u.userData.rig;if(!r)return;if(u.userData.rk==='tail')r.rotation.y=Math.sin(time*(dr?15:6))*(dr?.55:.2);else{const a=bo?.55+.5*Math.abs(Math.sin(time*16)):0;r.rotation.x=damp(r.rotation.x,a,bo?30:8,dt||.016)}}
 // 일반 차량
 const sedan=(c,extra=[])=>({m:1.05,w:1.9,l:4.6,tail:[.72,.82,2.32],body:merge([{g:loft([[-2.3,.66,.32,.6,.66],[-2.1,.84,.24,.72,.78],[-1.4,.92,.2,.86,.92],[-.7,.92,.2,.9,.97],[.8,.92,.2,.93,.99],[1.7,.92,.22,.95,1.02],[2.15,.88,.3,.93,1],[2.3,.8,.4,.86,.93]]),c},
   {g:loft([[-1.05,.6,.9,.95,.97],[-.4,.72,.9,1.32,1.41],[.3,.73,.9,1.4,1.48],[.9,.72,.9,1.36,1.44],[1.7,.6,.9,1.02,1.05]]),c:'#11131f'},{g:loft([[-.35,.6,1.36,1.4,1.43],[0,.66,1.38,1.44,1.5],[.7,.66,1.38,1.44,1.5],[1,.6,1.34,1.38,1.41]]),c},
@@ -1679,7 +1687,7 @@ const beams=headG.map(g=>{const m=new T.Mesh(g,headM);m.renderOrder=3;m.frustumC
 function setKart(i){if(i!==ki){ki=i;const o=me.car;tune();me.car=dress(raceCar(PAINT[save.color][1],i),eqNow());beams.forEach(b=>me.car.add(b));scene.remove(o);scene.add(me.car);o.userData.p.dispose()}}
 const RC=['#e9ecf2','#0f938d','#ffae00','#2434c8','#7c828e','#f0661a','#16171d'];
 // 라이벌이 타는 차. 새 차도 몇 대 섞어서 보여 준다
-const RK=['rudolph','sled','icicle','foxfire','blizzard','clunker','glider'].map(id=>Math.max(0,KARTS.findIndex(k=>k.id===id)));const riv=RC.map((c,i)=>{const car=raceCar(c,RK[i]);scene.add(car);return{car,s:0,x:0,v:0,tx:0,i,w:car.userData.w,l:car.userData.l,m:car.userData.m,race:1,yaw:0,dy:0}});
+const RK=['rudolph','sled','icicle','bungeo','blizzard','clunker','flush'].map(id=>Math.max(0,KARTS.findIndex(k=>k.id===id)));const riv=RC.map((c,i)=>{const car=raceCar(c,RK[i]);scene.add(car);return{car,s:0,x:0,v:0,tx:0,i,w:car.userData.w,l:car.userData.l,m:car.userData.m,race:1,yaw:0,dy:0}});
 /* EXTREME: 차가 폭주하고, 제한 시간이 끝나면 검은 캥푸에게 잡힌다 */
 let exs=false,tl=0,caught=0,exT=0,darkV=0,hb_=0;
 // 폭주한 차: 최고 속도, 가속, 드리프트가 모두 오른다. 드리프트 중에는 오히려 더 빨라진다
@@ -1702,6 +1710,13 @@ function exTick(dt){const q=chaser(),L=course.lim,WH=course.theme==='whale';if(!
 let exS=0;function strip(h,from=2){if(!h)return;const c=chain(h,lapOf(me.s),1);$('strip').innerHTML='<b>순서를 외워라</b><div>'+c.slice(2,h.n).map((l,i)=>`<span class="${i+2<from?'pa':''}">${[0,1,2].map(k=>`<i class="${k===l?'o':''}"></i>`).join('')}</span>`).join('')+'</div>'}
 const pct=()=>cl(Math.floor(me.s/course.len*100),0,99);
 let traf=[],onc=[];const parts=[];
+// 변기 카트는 뒤로 물줄기를 뿜고 변기 안에서도 물이 튄다. 붕어빵 카트는 등에서 따끈한 김이 나고 바삭한 부스러기가 튄다
+function boostFx(dt){const k=me.k,e=k.ex,b=me.car.position,q=me.car.quaternion,f=U.uCarD.value,R=Math.random,P=(x,y,z)=>new V3(x,y,z).applyQuaternion(q).add(b);
+  if(k.fx==='water'){if(parts.length<420)for(let i=0;i<Math.ceil(dt*70);i++)for(const s of[-e[0],e[0]]){const v=f.clone().multiplyScalar(me.v*.5-11-R()*5);v.x+=(R()-.5)*1.6;v.z+=(R()-.5)*1.6;v.y+=2.5+R()*2.5;parts.push({p:P(s+(R()-.5)*.1,e[1],e[2]),v,t:.4+R()*.35,l:.75,c:[.45,1.25,2.8],z:.07+R()*.06})}
+    if(parts.length<420&&R()<dt*26){const v=f.clone().multiplyScalar(me.v*.85);v.x+=(R()-.5)*2;v.z+=(R()-.5)*2;v.y+=5+R()*3;parts.push({p:P((R()-.5)*.6,1.15,-.6),v,t:.5,l:.5,c:[.6,1.4,2.8],z:.08})}
+    if(R()<dt*12)puff(P(0,.6,e[2]+.6),f.clone().multiplyScalar(me.v*.4),.45,.6,.35,2.4)}
+  else if(k.fx==='steam'){if(R()<dt*20){const v=f.clone().multiplyScalar(me.v*.6);v.y+=1.6+R();puff(P((R()-.5)*.5,1.35,-.2+R()*.8),v,.35+R()*.2,1,.42,1.5)}
+    if(parts.length<420&&R()<dt*30){const v=f.clone().multiplyScalar(me.v*.45-6);v.y+=2+R()*2;v.x+=(R()-.5)*2;parts.push({p:P((R()-.5)*.4,.7,1.5),v,t:.4,l:.4,c:[2.4,1.2,.35],z:.06})}}}
 const lane=(i,w=8.4)=>(-5.4+i*3.6)*(w-1.9)/6.5,key={l:0,r:0,d:0,n:0,a:0};
 let hitT=0,shake=0,msgT=0,draft=0,scr=0,nAt=9;
 const say=t=>{$('msg').textContent=t;$('msg').style.opacity=1;msgT=1.1};
@@ -1800,13 +1815,13 @@ function step(dt){
     // 벽, 난간 없는 끝, 섬
     if(feat.brs.length)Object.assign(o,sample(me.s));const ax=Math.abs(me.x),sg=Math.sign(me.x),lim=o.w-.75+(feat.brs.length?cutLim(me.s,sg):0);
     if(ax>lim&&me.hp){me.x=sg*lim;me.vx=0}else if(ax>lim){if(openAt(me.s,sg)&&!c.city){if(ax>o.w+.7&&!me.fall){me.fall=1;me.vy=Math.max(me.vy,1);pop('추락!','bad');if(on())tone('sawtooth',420,70,.7,.2)}}
-      else{const im=Math.abs(me.vx);me.x=sg*lim;if(im>3&&me.h<1.6){if(!(run.wt>0)){run.wall++;run.wt=.5}me.v*=1-Math.min(.16,im*.011);const n=cl(im/17,0,1);impact(at(me.s,me.x+sg*.7,.7,new V3),.18+.5*n,{side:-sg,back:-.3,glass:0});spark(me.s,me.x+sg,12+20*n|0);if(n>.4)shatter(at(me.s,me.x,.6,new V3),7,c.snow>.3?2:0,U.uCarD.value.clone().multiplyScalar(me.v*.6))}
-        if(me.h<1.6){me.v-=me.v>30?20*dt:0;scr=.12;if(Math.random()<dt*70)spark(me.s,me.x+sg,2);if(Math.random()<dt*12)jolt(-sg*.5*o.w/8,Math.random()*.6,0,-sg*.12)}me.vx=-sg*Math.min(6,im*.45)}}
+      else{const im=Math.abs(me.vx);me.x=sg*lim;if(im>3&&me.h<1.6){if(!(run.wt>0)){run.wall++;run.wt=.5}me.v*=1-Math.min(.16,im*.011)*(me.k.round?.35:1);const n=cl(im/17,0,1);impact(at(me.s,me.x+sg*.7,.7,new V3),.18+.5*n,{side:-sg,back:-.3,glass:0});spark(me.s,me.x+sg,12+20*n|0);if(n>.4)shatter(at(me.s,me.x,.6,new V3),7,c.snow>.3?2:0,U.uCarD.value.clone().multiplyScalar(me.v*.6))}
+        if(me.h<1.6){me.v-=me.v>30?(me.k.round?7:20)*dt:0;scr=.12;if(Math.random()<dt*70)spark(me.s,me.x+sg,2);if(Math.random()<dt*12)jolt(-sg*.5*o.w/8,Math.random()*.6,0,-sg*.12)}me.vx=-sg*Math.min(6,im*.45)}}
     const fk=forkAt(me.s);if(fk&&me.x>fk.l-.9&&me.x<fk.r+.9&&me.h<1.1){const m=(fk.l+fk.r)/2,sd=me.x<m?-1:1,edge=sd<0?fk.l-.9:fk.r+.9,dep=Math.abs(me.x-edge);
       if(lapS(me.s)-fk.a<5&&dep>.8&&me.inv<=0){me.v*=.4;me.inv=.8;impact(at(me.s+2,me.x,.8,new V3),.95,{back:-1,side:sd*.5});shatter(at(me.s+2,me.x,.8,new V3),16,0,U.uCarD.value.clone().multiplyScalar(me.v));spark(me.s+2,me.x,30);pop('쾅!','bad')}else if(Math.abs(me.vx)>3){impact(at(me.s,edge,.6,new V3),.28,{side:sd,glass:0});spark(me.s,edge,12)}
       me.x=edge;me.vx=sd*Math.max(3,Math.abs(me.vx)*.4)}
     // 움직이는 장애물
-    if(me.inv<=0)for(const {h,g} of hazT){if(h.off||!same(h))continue;let d=(lapS(h.s)-lapS(me.s))*brR(me.s);const z=HZ[h.kind];if(Math.abs(d)<z[1]+me.k.l/2-.2&&Math.abs(h.x-me.x)<z[0]+me.k.w/2-.15&&me.h<z[2]){if(run.sh>0){run.sh--;me.inv=1.2;const p=me.car.position.clone();ring(p,5,.45,[2.2,1.1,1.6]);ring(p,3.4,.35,[1.2,1.6,2.4]);pop('보호막!'+(run.sh?' '+run.sh+'번 남음':''),'sm b2');buzz(26);if(on()){tone('sine',900,300,.3,.4);tone('triangle',1400,700,.2,.2)}continue}run.haz++;const sd=me.x>=h.x?1:-1,m=1.5-me.k.m*.5;me.v*=1-.55*m;me.vx=sd*12+(h.vx||0)*.5;me.vy=6;me.h=Math.max(me.h,.1);me.air=true;me.at=-1;me.spin=.9;me.inv=1.1;me.on=false;me.dt=0;
+    if(me.inv<=0)for(const {h,g} of hazT){if(h.off||!same(h))continue;let d=(lapS(h.s)-lapS(me.s))*brR(me.s);const z=HZ[h.kind];if(Math.abs(d)<z[1]+me.k.l/2-.2&&Math.abs(h.x-me.x)<z[0]+me.k.w/2-.15&&me.h<z[2]){if(run.sh>0){run.sh--;me.inv=1.2;const p=me.car.position.clone();ring(p,5,.45,[2.2,1.1,1.6]);ring(p,3.4,.35,[1.2,1.6,2.4]);pop('보호막!'+(run.sh?' '+run.sh+'번 남음':''),'sm b2');buzz(26);if(on()){tone('sine',900,300,.3,.4);tone('triangle',1400,700,.2,.2)}continue}if(me.k.round){run.haz++;const sd=me.x>=h.x?1:-1;me.vx=sd*10+(h.vx||0)*.3;me.v*=.88;me.inv=.9;const p=me.car.position.clone();ring(p,4.4,.35,[.6,1.5,2.6]);pop('미끄덩!','sm b1');buzz(18);if(on())tone('sine',700,260,.22,.35);continue}run.haz++;const sd=me.x>=h.x?1:-1,m=1.5-me.k.m*.5;me.v*=1-.55*m;me.vx=sd*12+(h.vx||0)*.5;me.vy=6;me.h=Math.max(me.h,.1);me.air=true;me.at=-1;me.spin=.9;me.inv=1.1;me.on=false;me.dt=0;
       const p=at(me.s,(me.x+h.x)/2,1.1,new V3);impact(p,1,{side:sd,back:-1,up:5});shatter(p,24,{ball:c.x?0:2,log:3,cargo:0,hammer:4,glove:1,ship:3,bolt:4,crush:1,mill:4}[h.kind]||0,U.uCarD.value.clone().multiplyScalar(me.v*.7),9);spark(me.s,me.x,h.kind==='cargo'?34:8);pop({ball:'퍽!',log:'쿵!',cargo:'쾅!',hammer:'와장창!',met:'콰앙!',bolt:'찌릿!',glove:'캥펀치!!',ship:'철썩!',crush:'납작!!',mill:'휙!!'}[h.kind],'bad')}}
     // 급커브 안내는 3성까지만
     const T1=$('turn');if(c.star<4&&!c.city){const s=lapS(me.s);let z=null;for(const q of zones){let d=q.a-s;if(LAP&&d<-20)d+=LAP;if(d>-8&&d<me.v*1.9){z=q;break}}if(z!==last.turn){last.turn=z;if(z){T1.classList.toggle('left',z.dir<0);$('tt').textContent=(z.dir<0?'왼쪽':'오른쪽')+' 급커브';beep(620,.07)}T1.style.opacity=z?1:0}}
@@ -1843,6 +1858,7 @@ function step(dt){
   if(go&&!net.live)raceT+=dt;me.best=Math.max(me.best,me.v);
   if(race&&me.s>=c.len&&!caught)net.live?net.finish():finish(rk);
   me.roll=damp(me.roll,-me.st*(me.dr?.09:.035)*Math.min(1,me.v/30),7,dt);
+  if(me.k.fx&&(me.on||me.tb>0)&&mode==='race')boostFx(dt);
   // 입자: 불꽃, 눈가루, 타이어 연기
   for(let i=parts.length;i--;){const p=parts[i];p.t-=dt;if(p.t<=0){parts.splice(i,1);continue}p.v.y-=9*dt;p.v.multiplyScalar(1-1.6*dt);p.p.addScaledVector(p.v,dt)}
   for(let i=puffs.length;i--;){const p=puffs[i];p.t-=dt;if(p.t<=0){puffs.splice(i,1);continue}p.v.multiplyScalar(1-.45*dt);p.p.addScaledVector(p.v,dt);p.z+=p.g*dt}
@@ -1877,7 +1893,7 @@ function render(dt){BR=me.br||null;
   const c=course,o=Object.assign({},sample(me.s));place(me);{const z=me.sq;me.car.scale.set(1+(1-z)*.45,z,1+(1-z)*.25)}const fx=Math.sin(o.h),fz=-Math.cos(o.h);
   U.uCarP.value.copy(me.car.position);if(X3)U.uCarD.value.set(0,0,-1).applyQuaternion(me.car.quaternion).normalize();else{const yw=-o.h-me.yaw;U.uCarD.value.set(-Math.sin(yw),o.g,-Math.cos(yw)).normalize()};U.uTime.value=time;
   if(me.dr&&!me.air||shake>0)me.car.position.y+=Math.random()*.02;
-  riv.forEach(q=>place(q));if(chs){if(exs&&mode!=='menu'&&course.theme!=='whale')place(chs);else chs.car.visible=false}traf.forEach(q=>place(q));onc.forEach(q=>place(q,1));
+  riv.forEach(q=>place(q));rigTick(me.car,me.dr,me.on||me.tb>0,dt);riv.forEach(q=>rigTick(q.car,0,0,dt));if(chs){if(exs&&mode!=='menu'&&course.theme!=='whale')place(chs);else chs.car.visible=false}traf.forEach(q=>place(q));onc.forEach(q=>place(q,1));
   for(const q of chunks){const dx=q.x-me.car.position.x,dz=q.z-me.car.position.z,f=X3?0:dx*fx+dz*fz;q.m.visible=dx*dx+dz*dz<(c.city?680:c.fd>.006?330:X3?lvl?560:380:600)**2&&f>-170}
   if(world.userData.lh)world.userData.lh.visible=true;for(const q of hazT)q.g.visible=q.g.position.distanceTo(me.car.position)<420;
   if(beam)beam.rotation.y=time*.5;if(world.userData.sea){world.userData.sea.position.x=me.car.position.x;world.userData.sea.position.z=me.car.position.z}
@@ -2180,9 +2196,10 @@ $('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)retu
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
- {id:'0101car',d:'2027.01.01',t:'크레딧으로 사는 새 차 다섯 대',p:[
-  ['새 차',['차고에서 크레딧으로 바로 살 수 있는 차 다섯 대가 생겼어요. 500부터 2,200까지예요.','차마다 운전사가 한 명씩 타고, 특기가 하나씩 있어요.']],
-  ['운전사',['펭귄 택배기사 뽀득, 수달 뱃사공 몽실, 여우 곡예사 불씨, 너구리 정비사 땅콩, 부엉이 야간 비행사 밤톨이에요.','라이벌들도 가끔 새 차를 타고 나와요.']]]},
+ {id:'0101car2',d:'2027.01.01',t:'캐릭터 카트: 팥붕과 콸콸이',p:[
+  ['팥붕',['갓 구운 붕어빵이 카트가 됐어요. 크레딧 1,200이에요.','꼬리를 흔들며 헤엄치듯 드리프트해서 드리프트 부스터가 빨리 모여요. 부스터를 쓰면 따끈한 김이 나요.']],
+  ['콸콸이',['반짝반짝한 변기 카트예요. 크레딧 2,400이에요.','부스터를 쓰면 뚜껑이 들썩이고 물을 콸콸 뿜어요. 몸이 둥글어서 벽이나 장애물에 부딪혀도 미끄러지듯 튕겨 나가요.']],
+  ['크레딧 차 정리',['크레딧 차는 썰매 택배(500), 팥붕(1,200), 덜컹이(1,600), 콸콸이(2,400) 네 대예요.','물수제비, 여우불, 한밤 글라이더는 빠졌어요. 이미 산 분께는 산 값만큼 크레딧을 돌려드렸어요.']]]},
  {id:'0101a',d:'2027.01.01',t:'개인전이 생겼어요',p:[
   ['개인전',['친구와 대결 방에서 방장이 팀전과 개인전을 고를 수 있어요.','개인전은 팀 없이 1등부터 꼴찌까지 순위를 가려요.','순위대로 크레딧을 받아요. 1등은 20에 5를 더 받고, 꼴찌도 끝까지 달리면 8을 받아요. 사람이 많을수록 조금씩 더 받아요.']],
   ['거인의 방',['침대 이불 위가 울렁거려서 어지럽다는 이야기가 있어서 평평하게 폈어요.']],
@@ -2220,7 +2237,7 @@ $('nwB').onclick=()=>{newsDraw();$('news').classList.add('on');$('nwL').scrollTo
 /* ---------- 내 차고 저장: 가입 없이 만들어지는 계정과 이어하기 코드 ---------- */
 const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',te=new TextEncoder,H=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),UH=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
   let state=ok?'load':'off',last='',tm=0,at=0,busy=false,msg='';
-  const F=['best','by','win','mis','turbo','kp','kb','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
+  const F=['best','by','win','mis','turbo','kp','kb','rfk','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
   const data=()=>{const o={};for(const f of F)if(save[f]!==undefined)o[f]=save[f];return o};
   const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw{status:r.status};return r.json()};
   // 두 기기의 기록을 합친다: 좋은 쪽만 남기므로 어느 쪽도 잃지 않는다
@@ -2228,7 +2245,7 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
     for(const [c,t] of Object.entries(O('best')))if(typeof t==='number'&&t>0&&!(save.best[c]<=t)){save.best[c]=t;save.by[c]=O('by')[c]||'rudolph'}
     for(const f of['win','mis','ex'])Object.assign(save[f],O(f));for(const [k,v] of Object.entries(O('kb')))if(v===1&&KARTS.some(q=>q.id===k&&q.buy))save.kb[k]=1;for(const f of['exp','ext','pt'])for(const [k,v] of Object.entries(O(f)))if(typeof v==='number')save[f][k]=Math.max(save[f][k]|0,v|0);
     for(const p of PTS){save.pt[p.id]=Math.min(3,save.pt[p.id]|0);const v=O('gp')[p.id],m=save.gp[p.id];if(typeof v==='number'&&(m===undefined||(gNeg(p)?v<m:v>m)))save.gp[p.id]=v}
-    save.turbo=Math.max(save.turbo|0,d.turbo|0);if(d.kp)save.kp=1;if(!save.ci||typeof save.ci!=='object')save.ci={};for(const [k,v] of Object.entries(O('ci')))if(typeof v==='number')save.ci[k]=Math.max(save.ci[k]|0,v|0);if(d.rfd)save.rfd=1;if(!save.rf&&typeof d.rf==='string'&&/^p-[0-9a-f]{16}$/.test(d.rf))save.rf=d.rf;save.ce=Math.max(save.ce|0,d.ce|0);save.cs=Math.max(save.cs|0,d.cs|0);save.cr=Math.max(0,save.ce-save.cs);
+    save.turbo=Math.max(save.turbo|0,d.turbo|0);if(d.kp)save.kp=1;if(!save.ci||typeof save.ci!=='object')save.ci={};for(const [k,v] of Object.entries(O('ci')))if(typeof v==='number')save.ci[k]=Math.max(save.ci[k]|0,v|0);if(d.rfd)save.rfd=1;if(!save.rf&&typeof d.rf==='string'&&/^p-[0-9a-f]{16}$/.test(d.rf))save.rf=d.rf;save.ce=Math.max(save.ce|0,d.ce|0);save.cs=Math.max(save.cs|0,d.cs|0);save.cr=Math.max(0,save.ce-save.cs);for(const [k,v] of Object.entries(O('rfk')))if(v===1)save.rfk[k]=1;kbGone(O('kb'));
     for(const [s] of SLOT)if(adopt||!save.eq[s])if(ptId(O('eq')[s]))save.eq[s]=O('eq')[s];
     if(adopt||!save.nick)if(typeof d.nick==='string'&&d.nick)save.nick=d.nick.slice(0,12);if(adopt){if(KARTS.some(k=>k.id===d.kart))save.kart=d.kart;if(PAINT[d.color])save.color=d.color}}
   const show=()=>{if(mode!=='menu'||garage)return;setKart(Math.max(0,KARTS.findIndex(k=>k.id===save.kart&&open(k))));me.car.userData.p.color.set(PAINT[save.color][1]);dress(me.car,eqNow());menu();board.sync()};
@@ -2318,7 +2335,7 @@ const FAQ=[
  ['기록과 크레딧은 어디에 저장되나요?','이 기기의 브라우저에 저장되고, 서버에 연결되면 내 차고에도 자동으로 저장돼요. 브라우저 데이터를 지우기 전에 이어하기 코드를 만들어 두세요.'],
  ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 이어하기 코드를 만들고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
  ['크레딧은 어떻게 모아요?','친구와 팀전이나 개인전을 끝까지 달리면 받아요. 팀전은 이기면 20, 지면 8이고, 개인전은 1등 20부터 꼴찌 8까지 순위대로 받아요. 1등은 5를 더 받고, 사람이 많을수록 조금씩 더 받아요. 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
- ['크레딧으로 무엇을 할 수 있나요?','차고에서 새 차 다섯 대(500~2,200)와 캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
+ ['크레딧으로 무엇을 할 수 있나요?','차고에서 크레딧 차 네 대(500~2,400)와 캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
  ['친구 초대 보상은 언제 들어와요?','친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 +150 크레딧이 쌓여요. 하루 5명까지이고, 같은 곳에서 여러 번 들어온 건 한 번만 쳐요. 미션 창을 열거나 게임을 다시 열면 들어와요. 친구도 +100 크레딧을 받아요.'],
  ['파츠는 어떻게 얻어요?','맵마다 전용 파츠가 있어요. 그 맵을 혼자 달려 도전을 깨면 얻고, 더 어려운 도전을 깨면 ★★★까지 강해져요. 유니크 파츠는 크레딧으로만 얻어요.'],
  ['파츠를 끼우면 랭킹은 어떻게 돼요?','파츠를 끼운 기록은 파츠 랭킹에서 따로 겨뤄요. 순정 랭킹은 파츠 없이 달린 기록만 있어요.'],
@@ -2398,7 +2415,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={kbBuy,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={kbBuy,kbGone,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

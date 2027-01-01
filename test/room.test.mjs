@@ -41,8 +41,8 @@ test('방장은 추방할 수 있고, 추방되면 다시 못 들어온다', asy
   assert.equal((await (await join('AAAA4', 2)).until(m => m.t === 'bye')).why, 'kick');
 });
 test('위치를 나누고, 순위와 팀 점수와 크레딧을 준다', async () => {
-  const a = await join('AAAA5', 1, { make: 1 }), b = await join('AAAA5', 2, { kart: 'glider' }), c = await join('AAAA5', 3, { kart: 'kangpu' });
-  assert.deepEqual((await a.room(r => r.pl.length === 3)).pl.map(p => p.kart), ['bunny', 'glider', 'kangpu']); b.say({ t: 'ready', on: true }); c.say({ t: 'ready', on: true }); await a.room(r => r.pl.filter(p => p.ready).length === 2); a.say({ t: 'start' }); await c.until(m => m.t === 'go');
+  const a = await join('AAAA5', 1, { make: 1 }), b = await join('AAAA5', 2, { kart: 'flush' }), c = await join('AAAA5', 3, { kart: 'kangpu' });
+  assert.deepEqual((await a.room(r => r.pl.length === 3)).pl.map(p => p.kart), ['bunny', 'flush', 'kangpu']); b.say({ t: 'ready', on: true }); c.say({ t: 'ready', on: true }); await a.room(r => r.pl.filter(p => p.ready).length === 2); a.say({ t: 'start' }); await c.until(m => m.t === 'go');
   a.say({ t: 'p', d: [1, 50, 0, 40, 40, 0, 0, 0] }); a.say({ t: 'p', d: [1, 'x', 0, 40, 40, 0, 0, 0] }); a.say({ t: 'p', d: [2, 60, 0, 40, 40, 0, 0, 0] });
   assert.deepEqual((await b.until(m => m.t === 'p')).d[1], 50); assert.equal((await b.until(m => m.t === 'p')).d[1], 60);
   b.say({ t: 'fin', ms: 1000 }); const f = await a.until(m => m.t === 'fin'); assert.ok(f.ms > 100000, '터무니없는 시간은 서버 시간으로'); a.say({ t: 'fin', ms: f.ms + 50 });

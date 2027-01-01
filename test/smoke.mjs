@@ -184,7 +184,7 @@ try {
     const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: ua }), q = await x.newPage(); q.on('pageerror', e => errs.push('inapp ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
     await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
-    const r = await q.evaluate(() => { document.getElementById('inB').click(); const g = document.getElementById('inG'); return [document.getElementById('inB').hidden, document.getElementById('inH').textContent, g.hidden, g.getAttribute('href'), g.textContent, document.getElementById('kakao').hidden]; });
+    const r = await q.evaluate(() => { document.getElementById('inB').click(); const g = document.getElementById('inG'); return [document.getElementById('inB').hidden, document.getElementById('inH').textContent, g.hidden, g.getAttribute('href'), g.textContent, document.getElementById('kakao').hidden && getComputedStyle(document.getElementById('inK')).display === 'none']; });
     assert.deepEqual([r[0], r[1], r[2], r[3].startsWith(want[1]), r[4], r[5]], [false, want[0], false, true, want[2], true], JSON.stringify(r)); await x.close(); }
   // 아이폰 사파리: 공유 → 홈 화면에 추가 방법과 복구 코드를 보여 준다. 홈 화면 앱으로 열면 설치 버튼과 전체 화면 안내가 없다
   { const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }), q = await x.newPage(); q.on('pageerror', e => errs.push('ios ' + e));

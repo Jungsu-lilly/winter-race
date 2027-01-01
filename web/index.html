@@ -88,9 +88,9 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 .keys,.kk{display:none}.keys{flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font-size:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px rgba(20,8,48,.85)}
 .keys span{display:flex;align-items:center;gap:4px}.keys b{margin-left:3px;font-weight:700}
 kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:rgba(27,15,58,.6);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.4);color:#fff;text-shadow:none}
-#menu .keys{grid-column:1/-1}#keysR{position:absolute;left:0;right:0;top:calc(26% + 196px)}
+#menu .keys{grid-column:1/-1}#keysR{position:absolute;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(36px + var(--sb));padding:8px 14px;border-radius:12px;background:rgba(20,8,48,.55)}
 .kk{margin-top:3px;height:20px;min-width:0;font-size:11px;background:rgba(255,255,255,.14)}
-@container app (max-height:560px){#keysR{top:calc(34% + 136px)}}
+@container app (max-height:560px){#keysR{bottom:auto;top:calc(34% + 136px)}}
 @media (hover:hover) and (pointer:fine){#keysM,#keysR.on{display:flex}.kk{display:inline-grid}}
 </style>
 <section id="menu" class="layer on">
@@ -418,6 +418,14 @@ body.rot #chL{touch-action:none}@container app (max-width:560px){#rmT{font-size:
 #fqL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}#fqL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px;touch-action:pan-y}#fqL summary{display:flex;align-items:center;min-height:52px;cursor:pointer;list-style:none;touch-action:pan-y}#fqL summary::-webkit-details-marker{display:none}#fqL summary b{flex:1;font-size:16px;word-break:keep-all}#fqL details p,#fqL .fn{margin:0 0 12px;line-height:1.55;word-break:keep-all;font-size:15px}#fqL .fn{opacity:.8;margin:6px 4px}#fqC{display:grid;place-items:center;height:50px;font-size:20px;text-decoration:none;color:inherit}#fqC[hidden]{display:none}
 #msB{position:relative}#msB.dot::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px #1b0f3a}#menu .tools{gap:6px}#menu .tools .icon{width:40px;height:40px}
 #ptL button.uq b{color:#ffd23c}#ptL button.uq{box-shadow:inset 0 0 0 2px rgba(255,210,60,.55)}#pdG .gz{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0}#pdG .gz i{display:block;height:100%;background:linear-gradient(90deg,#ffb400,#ffe27a)}
+</style>
+<style>
+/* PC 넓은 화면: 배치는 그대로 두고 폭·크기만 맞춘다 */
+.rl .qk{width:auto;flex:none}.rl h3>span:first-child{white-space:nowrap}
+@media (hover:hover) and (pointer:fine){#view1,#view2{display:none}}
+@container app (min-width:900px) and (min-height:561px){#menu .pick{max-width:720px}#menu .row:first-child{flex-wrap:nowrap}#menu .row:first-child>*,#menu .row:first-child .tb{order:0}#menu .row:first-child .tb{flex:none;padding:0 14px;font-size:15px}}
+@container app (min-width:1600px) and (min-height:900px){#menu header,#menu .pick,#garage header,#garage .pick,#news>div,#acct>div,#msn>div,#faq>div,#rank>div,#room header,#roomC,#end>div,#paused .pick,#keysR{zoom:1.2}}
+@container app (min-width:2200px) and (min-height:1250px){#menu header,#menu .pick,#garage header,#garage .pick,#news>div,#acct>div,#msn>div,#faq>div,#rank>div,#room header,#roomC,#end>div,#paused .pick,#keysR{zoom:1.5}}
 </style>
 <button id="tap"><b>Snow Drift Club</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>화면을 눌러 시작하세요</span></button>
 </div>

@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   shots:
-    strategy: { matrix: { which: [before, after] } }
+    strategy: { matrix: { which: [after] } }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

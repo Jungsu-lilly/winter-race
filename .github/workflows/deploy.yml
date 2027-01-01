@@ -80,6 +80,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
       WORKERS_SUBDOMAIN: ${{ vars.WORKERS_SUBDOMAIN }}
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
     steps:
       - name: Cloudflare 연결 확인
         id: gate
@@ -108,6 +109,11 @@ jobs:
       - name: DB 마이그레이션
         if: steps.gate.outputs.ready == 'true'
         run: npx wrangler d1 migrations apply DB --remote --config wrangler.deploy.json
+      # 운영자 도구(scripts/admin.mjs)를 켜는 비밀 값. 저장소 시크릿 ADMIN_TOKEN이 있을 때만 서버에 넣는다
+      - name: 운영자 토큰
+        if: steps.gate.outputs.ready == 'true' && env.ADMIN_TOKEN != ''
+        continue-on-error: true
+        run: printf '%s' "$ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN --config wrangler.deploy.json
       - name: 배포
         if: steps.gate.outputs.ready == 'true'
         id: release

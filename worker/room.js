@@ -1,7 +1,7 @@
 // 팀전·개인전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
 // 서버가 정하는 것: 방장, 경기 방식(팀전/개인전), 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
-import { COURSES, KARTS, clean, cleanNick, minMs } from './rules.js';
+import { COURSES, KARTS, SHORTCUT, SUS, badNick, badText, clean, cleanNick, extraWords, minMs } from './rules.js';
 
 export const MAX = 8, IDS = Object.keys(COURSES);
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -69,6 +69,7 @@ export class Room extends DurableObject {
     if (make && this.r && !this.r.pl.some(p => p.key === key)) return no('taken');
     if (!this.r) { if (!make) return no('none'); this.r = { code, host: 0, course: 3, phase: 'lobby', n: 0, ban: [], pl: [] }; }
     const r = this.r; if (r.ban.includes(key)) return no('kick');
+    this.extra = await extraWords(this.env.DB);
     let p = r.pl.find(x => x.key === key); const c = crypto.randomUUID();
     if (p) { const old = this.sock(p.i); p.c = c; p.off = 0; if (old) { this.to(old, { t: 'bye', why: 'dup' }); old.close(4000, 'dup'); } }
     else {
@@ -77,17 +78,20 @@ export class Room extends DurableObject {
       p = { i: r.n++, key, c, nick: '', team: x <= y ? 0 : 1, ready: false, kart: 'rudolph', color: 0, eq: '0000', off: 0, race: false }; r.pl.push(p);
       if (r.pl.length === 1) r.host = p.i;
     }
-    this.look(p, { nick: u.searchParams.get('nick'), kart: u.searchParams.get('kart'), eq: u.searchParams.get('eq'), color: +u.searchParams.get('color') });
+    const bad = this.look(p, { nick: u.searchParams.get('nick'), kart: u.searchParams.get('kart'), eq: u.searchParams.get('eq'), color: +u.searchParams.get('color') });
     this.ctx.acceptWebSocket(b, ['p' + p.i]); b.serializeAttachment({ i: p.i, c });
-    this.to(b, { t: 'hi', i: p.i, now: Date.now() }); await this.push();
+    this.to(b, { t: 'hi', i: p.i, now: Date.now() }); if (bad) this.to(b, { t: 'no', why: 'nick' }); await this.push();
     if (r.phase === 'race' && p.race && p.ms === null) this.to(b, this.go());
     return new Response(null, { status: 101, webSocket: a });
   }
+  // 이름에 금지어나 사칭이 있으면 '손님'으로 두고 true를 돌려준다
   look(p, m) {
-    if (m.nick !== undefined) p.nick = cleanNick(m.nick) || p.nick || '손님';
+    let bad = false;
+    if (m.nick !== undefined) { const n = cleanNick(m.nick); bad = !!n && !!badNick(n, this.extra || []); p.nick = (!bad && n) || (bad ? '손님' : p.nick) || '손님'; }
     if (KARTS.has(m.kart)) p.kart = m.kart;
     if (typeof m.eq === 'string' && /^[0-9a-z]{4}$/.test(m.eq)) p.eq = m.eq; // 끼운 파츠 (겉모습)
     if (Number.isInteger(m.color) && m.color >= 0 && m.color < 4) p.color = m.color;
+    return bad;
   }
   go() { const r = this.r; return { t: 'go', at: r.at, now: Date.now(), course: r.course, parts: !!r.parts, solo: !!r.solo, pl: r.pl.filter(p => p.race).sort((a, b) => a.slot - b.slot).map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, color: p.color, eq: p.eq })) }; }
   why() {
@@ -110,7 +114,8 @@ export class Room extends DurableObject {
       case 'c': return this.to(ws, { t: 'c', a: m.a, now });
       case 'fin': {
         if (r.phase !== 'race' || !p.race || p.ms !== null) return;
-        const real = now - r.at, id = IDS[r.course]; if (real < minMs(id)) return;
+        // 지름길 없는 코스에서 평균 100 m/s보다 빠른 완주는 받지 않는다 (랭킹의 속도 검사와 같은 기준)
+        const real = now - r.at, id = IDS[r.course]; if (real < minMs(id) * (SHORTCUT.has(id) ? 1 : SUS)) return;
         // 폰이 잰 시간을 쓰되, 서버가 본 시간과 크게 다르면 서버 시간을 쓴다
         const ms = Number.isFinite(m.ms) && m.ms >= minMs(id) && Math.abs(real - m.ms) < 2500 ? Math.round(m.ms) : real;
         const first = !r.pl.some(x => x.race && x.ms !== null); p.ms = ms; if (first) r.end = Math.min(r.end, now + LAST);
@@ -119,10 +124,11 @@ export class Room extends DurableObject {
       }
       case 'chat': { // 저장하지 않고 지금 방에 있는 사람에게만 보낸다. 5초에 5번까지
         const x = clean(m.x, 60); if (!x) return;
+        if (badText(x, this.extra = await extraWords(this.env.DB))) return this.to(ws, { t: 'no', why: 'word' });
         const t = (this.talk.get(p.i) || []).filter(v => now - v < 5000); if (t.length >= 5) return this.to(ws, { t: 'no', why: 'chat' });
         t.push(now); this.talk.set(p.i, t); return this.all({ t: 'chat', i: p.i, nick: p.nick, team: p.team, x });
       }
-      case 'look': this.look(p, m); return this.push();
+      case 'look': this.extra = await extraWords(this.env.DB); if (this.look(p, m)) this.to(ws, { t: 'no', why: 'nick' }); return this.push();
       case 'ready': if (!lobby) return; p.ready = !!m.on; return this.push();
       case 'team': if (!lobby || p.ready || r.solo) return; p.team = 1 - p.team; return this.push();
       case 'course': if (!host || !lobby || !IDS[m.n]) return; r.course = m.n; return this.push();

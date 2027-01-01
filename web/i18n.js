@@ -101,6 +101,13 @@
     '이 맵으로 가기': 'Go to this map', '도전하러 가기': 'Go take the challenge', '파츠': 'Parts', '순정': 'Stock', '저장': 'Save', '닫기': 'Close',
     // 랭킹
     '이름 없음': 'No name', '랭킹을 불러오는 중이에요.': 'Loading rankings.', '전체 랭킹은 아직 준비 중이에요. 기록은 이 기기에 저장돼요.': 'Global rankings are not ready yet. Times are saved on this device.',
+    '레이서': 'Racer', '손님': 'Guest',
+    '이 기기의 기록은 운영 정책에 따라 랭킹에 올릴 수 없어요.': "Times from this device can't be posted to the rankings under our rules.",
+    '기록이 아주 빨라서 확인하고 있어요. 확인되면 랭킹에 올라가요.': "That time is unusually fast, so we're reviewing it. It goes on the rankings once checked.",
+    '이 이름은 쓸 수 없어요. 다른 이름을 정해주세요.': "That name isn't allowed. Please pick another one.",
+    '이 기기는 운영 정책에 따라 팀전에 들어갈 수 없어요.': "This device can't join team races under our rules.",
+    '욕설이나 광고가 들어 있어 보내지 않았어요.': 'Not sent: it had swearing or an ad in it.',
+    '이 이름은 쓸 수 없어서 손님으로 보여요. 다른 이름을 정해주세요.': "That name isn't allowed, so you show up as Guest. Please pick another one.",
     '랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.': "Couldn't reach the ranking server. Try again in a moment.",
     '여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.': "Rankings aren't available here. Open it while signed in to Claude to see them.",
     '아직 기록이 없어요. 첫 기록의 주인공이 되어보세요.': 'No times yet. Be the first!', '내 순위 ': 'My rank ', '내 기록 ': 'My time ', ', 아직 랭킹에 없어요': ', not ranked yet',

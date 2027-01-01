@@ -99,7 +99,7 @@ try {
   await g.evaluate(() => { document.getElementById('chB').click(); document.getElementById('chI').value = '<i>안녕</i>'; document.querySelector('#chF button').click(); });
   await h.waitForFunction(() => document.getElementById('chN').textContent === '1' && document.getElementById('chT').textContent === '친구<i>안녕</i>'); await g.waitForFunction(() => document.querySelector('#chL .mine')); await g.evaluate(() => document.getElementById('chX').click());
   await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');
-  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 33, null, { timeout: 90000 });
+  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);

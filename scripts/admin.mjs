@@ -1,0 +1,21 @@
+// 운영자 도구. 서버에 ADMIN_TOKEN 비밀 값을 넣어 둔 뒤 같은 값으로 실행한다 (README '운영: 닉네임 필터와 차단' 절).
+//   RACE_API=https://winter-race.<계정>.workers.dev/api ADMIN_TOKEN=... node scripts/admin.mjs <명령>
+//   list                      최근 차단과 보류된 기록
+//   find <이름>               이름으로 아이디 찾기
+//   ban <아이디> <이유> [일수]  차단 (일수가 없으면 풀 때까지)
+//   unban <아이디>
+//   ok <아이디> [코스]          보류된 기록을 랭킹에 올리기
+//   drop <아이디> [코스]        보류된 기록과 랭킹 기록 지우기
+//   word <말> / unword <말> / words   금지어
+const { RACE_API, ADMIN_TOKEN } = process.env, [cmd, a, b, c] = process.argv.slice(2);
+if (!RACE_API || !ADMIN_TOKEN || !cmd) { console.error('사용법: RACE_API=.../api ADMIN_TOKEN=... node scripts/admin.mjs list|find|ban|unban|ok|drop|word|unword|words'); process.exit(2); }
+const body = { list: {}, words: {}, find: { nick: a }, ban: { id: a, why: b, days: c && Number(c) }, unban: { id: a }, ok: { id: a, course: b }, drop: { id: a, course: b }, word: { word: a }, unword: { word: a } }[cmd];
+if (!body) { console.error('모르는 명령: ' + cmd); process.exit(2); }
+const r = await fetch(RACE_API.replace(/\/$/, '') + '/admin', { method: 'POST', headers: { authorization: 'Bearer ' + ADMIN_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify({ op: cmd, ...body }) });
+const j = await r.json().catch(() => ({}));
+const when = t => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '풀 때까지';
+if (!r.ok) { console.error(r.status, j.error || '', r.status === 404 ? '(서버에 ADMIN_TOKEN이 없거나 16자보다 짧습니다)' : ''); process.exit(1); }
+if (cmd === 'list') {
+  console.log(`차단 ${j.bans.length}명`); for (const x of j.bans) console.log(`  ${x.id}  ${x.nick ?? ''}  ${x.why}  ~${when(x.until)}`);
+  console.log(`보류된 기록 ${j.held.length}개`); for (const x of j.held) console.log(`  ${x.id}  ${x.nick ?? ''}  ${x.course}  ${(x.ms / 1000).toFixed(2)}초 (1등 ${x.top ? (x.top / 1000).toFixed(2) + '초' : '없음'})  ${x.why === 'speed' ? '불가능한 속도' : '1등보다 크게 빠름'}  ${when(x.at)}`);
+} else console.log(JSON.stringify(j, null, 2));

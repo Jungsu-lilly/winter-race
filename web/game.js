@@ -1859,35 +1859,36 @@ $('track').innerHTML='<i class="me"></i>'+riv.map((q,i)=>`<i style="background:$
 /* ---------- 실제 사용자 랭킹 ---------- */
 // 웹사이트에서는 <meta name="race-api">의 HTTP API를, claude.ai에서는 페이지 DB(scores/<사용자 id>)를 쓴다.
 const board=(()=>{
-  let db=null,uid=null,rows=[],state='load',can=null,view='dusk2',lastRec=null,busy=false,dirty=false,mineAt={},total={},tries=0;
+  let db=null,uid=null,rows=[],state='load',can=null,view='dusk2',lastRec=null,busy=false,dirty=false,mineAt={},total={},tries=0,badN='',held=[],ban=false;
   const api=(document.querySelector('meta[name=race-api]')||{}).content||'';
-  const apply=j=>{rows=(j.rows||[]).map(r=>clean(r.id,r));mineAt=j.me||{};total=j.total||{};state='on'};
+  const apply=j=>{rows=(j.rows||[]).map(r=>clean(r.id,r));mineAt=j.me||{};total=j.total||{};if(Array.isArray(j.held))held=j.held;state='on'};
   const clean=(id,o)=>{const b=o.best&&typeof o.best==='object'?o.best:{},r={};for(const c of KEYS){const v=b[c];if(typeof v==='number'&&v>min(c)&&v<3600)r[c]=v}const by=o.by&&typeof o.by==='object'?o.by:{};return{id,by,nick:String(o.nick||'이름 없음').slice(0,12),car:PAINT[o.car]?o.car:0,t:r}};
   const place=id=>{if(api)return[mineAt[id]||0,total[id]||0];const L=list(id);return[L.findIndex(r=>r.id===uid)+1,L.length]};
-  const call=async body=>{const r=await fetch(api+'/scores'+(body?'':'?id='+encodeURIComponent(uid)),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw{status:r.status};return r.json()};
+  const call=async body=>{const r=await fetch(api+'/scores'+(body?'':'?id='+encodeURIComponent(uid)),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw{status:r.status,error:j.error}}return r.json()};
   // 파츠를 끼운 기록은 '코스~p'로 따로 겨룬다
   const bare=id=>id.replace('~p',''),min=id=>COURSES.find(c=>c.id===bare(id)).len/112,KEYS=COURSES.flatMap(c=>[c.id,c.id+'~p']);
   const list=id=>rows.filter(r=>r.t[id]).map(r=>({id:r.id,nick:r.nick,car:r.car,kart:(KARTS.find(k=>k.id===r.by[id])||KARTS[0]).name,t:r.t[id]})).sort((a,b)=>a.t-b.t);
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-  const nickOk=()=>save.nick.trim().length>0;
+  // 서버가 거절한 이름(욕설, 사칭, 광고)이면 다른 이름을 정할 때까지 올리지 않는다
+  const nickOk=()=>save.nick.trim().length>0&&badN!==save.nick.trim();
   function draw(){
     const c=COURSES.find(c=>c.id===bare(view)),pv=view!==bare(view),L=list(view),box=$('rows');$('rName').textContent=full(c);$('rStar').textContent=stars(c.star);$('rStar').classList.toggle('pu',!!c.x);box.textContent='';$('rP0').setAttribute('aria-pressed',!pv);$('rP1').setAttribute('aria-pressed',pv);
     if(state==='load')box.append(el('p','note','랭킹을 불러오는 중이에요.'));
-    else if(state==='off')box.append(el('p','note',api==='off'?'전체 랭킹은 아직 준비 중이에요. 기록은 이 기기에 저장돼요.':api?'랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.':'여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.'));
+    else if(state==='off')box.append(el('p','note',ban?'이 기기의 기록은 운영 정책에 따라 랭킹에 올릴 수 없어요.':api==='off'?'전체 랭킹은 아직 준비 중이에요. 기록은 이 기기에 저장돼요.':api?'랭킹 서버에 연결하지 못했어요. 잠시 뒤 다시 열어주세요.':'여기서는 랭킹에 연결할 수 없어요. Claude에 로그인한 상태로 열면 보여요.'));
     else if(!L.length)box.append(el('p','note','아직 기록이 없어요. 첫 기록의 주인공이 되어보세요.'));
     L.slice(0,50).forEach((r,i)=>{const d=el('div','rr'+(r.id===uid?' mine':'')+(i<3?' top':''));const p=el('i');p.style.background=(PAINT[r.car]||PAINT[0])[1];d.append(el('b','num',i+1),p,el('span','',r.nick),el('small','',r.kart),el('em','num',fmt(r.t)));box.append(d)});
     const [i,n]=place(view);
     $('rMe').textContent=i?`내 순위 ${i}위 / ${n}명`:save.best[view]?`내 기록 ${fmt(save.best[view])}, 아직 랭킹에 없어요`:'이 코스를 완주하면 기록이 올라가요';
     // 결과 화면
     if(lastRec){const [j,m]=place(lastRec.id),e=$('eR');
-      e.textContent=state==='off'?(api==='off'?'기록을 이 기기에 저장했어요.':'랭킹에 연결되지 않아 이 기기에만 저장했어요.'):state==='load'?'랭킹에 연결하는 중이에요.':can===false?'보기 권한이라 랭킹에 올릴 수 없어요. 만든 사람에게 편집 권한을 받으면 올라가요.':j&&!busy?`전체 랭킹 ${j}위 / ${m}명`:nickOk()?'랭킹에 올리는 중이에요.':'이름을 정하면 랭킹에 올라가요.';
+      e.textContent=ban?'이 기기의 기록은 운영 정책에 따라 랭킹에 올릴 수 없어요.':held.includes(lastRec.id)&&!busy?'기록이 아주 빨라서 확인하고 있어요. 확인되면 랭킹에 올라가요.':state==='off'?(api==='off'?'기록을 이 기기에 저장했어요.':'랭킹에 연결되지 않아 이 기기에만 저장했어요.'):state==='load'?'랭킹에 연결하는 중이에요.':can===false?'보기 권한이라 랭킹에 올릴 수 없어요. 만든 사람에게 편집 권한을 받으면 올라가요.':j&&!busy?`전체 랭킹 ${j}위 / ${m}명`:nickOk()?'랭킹에 올리는 중이에요.':badN&&badN===save.nick.trim()?'이 이름은 쓸 수 없어요. 다른 이름을 정해주세요.':'이름을 정하면 랭킹에 올라가요.';
       $('nickF').hidden=state!=='on'||can===false||nickOk()&&j>0}
     $('nickF2').hidden=state!=='on'||can===false}
   async function push(){
     if(api==='off')return;
     if(api){if(!nickOk())return;if(busy){dirty=true;return}const best={};for(const c of KEYS){const m=save.best[c];if(m&&m>min(c))best[c]=m}if(!Object.keys(best).length)return;busy=true;draw();
       try{apply(await call({id:uid,key:save.key,nick:save.nick.trim().slice(0,12),car:save.color,best,by:save.by}));tries=0}
-      catch(e){if(e&&e.status>=400&&e.status<500&&e.status!==429)state='off';else if(++tries<4)setTimeout(push,3000*tries+Math.random()*2000);else state='off'}
+      catch(e){if(e&&e.error==='nick'){badN=save.nick.trim();state='on'}else if(e&&e.error==='banned'){ban=true;state='off'}else if(e&&e.status>=400&&e.status<500&&e.status!==429)state='off';else if(++tries<4)setTimeout(push,3000*tries+Math.random()*2000);else state='off'}
       busy=false;if(dirty){dirty=false;push()}draw();return}
     if(!db||!nickOk()||state!=='on'||can===false)return;if(busy){dirty=true;return}busy=true;draw();
     try{const ref=db.doc('scores/'+uid),s=await ref.get(),o=s.exists?s.data():{},best=Object.assign({},o.best||{}),by=Object.assign({},o.by||{});
@@ -1934,10 +1935,10 @@ const net=(()=>{
   const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const link=()=>SHARE||location.href.split(/[?#]/)[0]+'?room='+code;
   const url0=c=>{try{history.replaceState(null,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
-  const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
+  const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.',ban:'이 기기는 운영 정책에 따라 팀전에 들어갈 수 없어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
     clearTimeout(tm);const u=new URL(api+'/room',location.href);u.protocol=u.protocol.replace('http','ws');
-    for(const [k,v] of Object.entries({code,key:save.rk,nick:save.nick,kart:KARTS[ki].id,color:save.color,eq:eqStr(),...(make?{new:1}:{})}))u.searchParams.set(k,v);
+    for(const [k,v] of Object.entries({code,key:save.rk,nick:save.nick,kart:KARTS[ki].id,color:save.color,eq:eqStr(),...(/^p-[0-9a-f]{16}$/.test(save.pid||'')?{pid:save.pid}:{}),...(make?{new:1}:{})}))u.searchParams.set(k,v);
     const w=ws=new WebSocket(u);let got=0;clearInterval(pg);let pong=Date.now();
     w.onopen=()=>{pg=setInterval(()=>{if(Date.now()-pong>25000)return w.close();if(w.readyState===1)w.send('ping')},8000)};
     w.onmessage=e=>{pong=Date.now();if(e.data==='pong'||w!==ws)return;let m;try{m=JSON.parse(e.data)}catch(_){return}got=1;on_(m)};
@@ -1965,6 +1966,8 @@ const net=(()=>{
     else if(m.t==='bye'){if(m.why==='kick'||m.why==='none')N.inv='';hang();chatEnd();R=null;code='';url0('');cars(null);N.live=false;view='door';note=m.why==='taken'?'방 코드가 겹쳤어요. 한 번 더 눌러주세요.':BYE[m.why]||'방에서 나왔어요.';if(mode!=='room'){reset(save.course,1);goto('room')}draw()}
     else if(m.t==='chat')heard(m);
     else if(m.t==='no'&&m.why==='chat')bubble({x:'조금만 천천히 보내주세요.'});
+    else if(m.t==='no'&&m.why==='word')bubble({x:'욕설이나 광고가 들어 있어 보내지 않았어요.'});
+    else if(m.t==='no'&&m.why==='nick'){note='이 이름은 쓸 수 없어서 손님으로 보여요. 다른 이름을 정해주세요.';draw();setTimeout(()=>{note='';draw()},5000)}
     else if(m.t==='no'){note=NO[m.why]||'';draw();setTimeout(()=>{note='';draw()},3500)}
     else if(m.t==='go'){if(N.live&&N.at===m.at)return;go(m)}
     else if(m.t==='p')take(m.i,m.d)

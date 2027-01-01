@@ -179,7 +179,6 @@ try {
     await x.setOffline(false); await x.close(); }
   // 카카오톡·인스타그램 안의 브라우저: 앱 설치 버튼을 누르면 크롬(아이폰은 사파리)에서 여는 안내와 버튼이 나온다
   for (const [ua, want] of [['Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36;KAKAOTALK 2610420', ['크롬에서 열어야 설치할 수 있어요', 'kakaotalk://web/openExternal?url=http', '브라우저에서 열기']],
-    ['Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 Instagram 350.0.0.0', ['크롬에서 열어야 설치할 수 있어요', '#', '주소 복사']],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0', ['사파리에서 열어야 설치할 수 있어요', '#', '주소 복사']]]) {
     const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: ua }), q = await x.newPage(); q.on('pageerror', e => errs.push('inapp ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

@@ -212,7 +212,14 @@
     '화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 조향, Space 드리프트, Shift 니트로, P 일시정지예요.': 'Hold the bottom-left of the screen and slide left or right to steer. Keyboard: ← → steer, Space drift, Shift nitro, P pause.',
     '계속 달리기': 'Resume', '화면을 눌러 시작하세요': 'Tap the screen to start', '레이싱 게임 화면': 'Racing game screen', '링크 공유': 'Share link',
     '소리 켜기 끄기': 'Sound on/off', '코스': 'Course', '차고': 'Garage', '이전 차': 'Previous car', '차 목록': 'Car list', '다음 차': 'Next car', '차 색상': 'Car color',
-    '조향: 누른 채 좌우로 밀기': 'Steering: hold and slide left or right', '난이도 ': 'Difficulty ', '언어': 'Language'
+    '조향: 누른 채 좌우로 밀기': 'Steering: hold and slide left or right', '난이도 ': 'Difficulty ', '언어': 'Language',
+    // 열린 방 목록, 공개/비공개 방
+    '열린 방 ': 'Open rooms ', '빠른 참가': 'Quick join', '열린 방을 찾는 중이에요.': 'Looking for open rooms.', '방 목록을 불러오지 못했어요. 잠시 뒤 다시 찾아볼게요.': "Couldn't load the room list. I'll try again in a moment.",
+    '지금 열린 방이 없어요. 방을 만들면 여기에 보여요.': 'No open rooms right now. Create one and it shows up here.', '꽉 찼어요': 'Full', '방 들어가기: ': 'Join room: ', '손님': 'Guest',
+    '2명부터 8명까지 실제 사람끼리 겨뤄요. 방장이 팀전과 개인전을 고르고, 비공개로 바꾸면 초대받은 사람만 들어와요. 끝까지 달리면 크레딧을 받아요.': '2 to 8 real players race each other. The host picks team or solo race, and can make the room private so only invited players can join. Finish to earn credits.',
+    '공개 방': 'Public', '비공개 방': 'Private', '누르면 비공개 방이 돼요': 'Tap to make the room private', '누르면 열린 방 목록에 보여요': 'Tap to show the room in the open room list',
+    '열린 방 목록에 보이는 방이에요': 'This room is shown in the open room list', '초대받은 사람만 들어오는 방이에요': 'Only invited players can join this room',
+    '이제 열린 방 목록에 보여요. 모르는 사람도 들어올 수 있어요.': 'The room is now in the open room list. Anyone can join.', '이제 초대받은 사람만 들어올 수 있어요.': 'Now only invited players can join.'
   };
   // 숫자가 끼는 문장: 조각 바꾸기 전에 먼저 바꾼다 (순서대로)
   const N = '([\\d.,]+)', U = { '번': '', '개': '', '초': ' s', '': '' };

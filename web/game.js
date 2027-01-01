@@ -2011,7 +2011,7 @@ const net=(()=>{
   const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.',ban:'이 기기는 운영 정책에 따라 팀전에 들어갈 수 없어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
     clearTimeout(tm);const u=new URL(api+'/room',location.href);u.protocol=u.protocol.replace('http','ws');
-    for(const [k,v] of Object.entries({code,key:save.rk,nick:save.nick,kart:KARTS[ki].id,color:save.color,eq:eqStr(),...(/^p-[0-9a-f]{16}$/.test(save.pid||'')?{pid:save.pid}:{}),...(make?{new:1}:{})}))u.searchParams.set(k,v);
+    for(const [k,v] of Object.entries({code,key:save.rk,nick:save.nick,kart:KARTS[ki].id,color:save.color,eq:eqStr(),...(/^p-[0-9a-f]{16}$/.test(save.pid||'')?{pid:save.pid}:{}),...(make?{new:1,pub:1}:{})}))u.searchParams.set(k,v);
     const w=ws=new WebSocket(u);let got=0;clearInterval(pg);let pong=Date.now();
     w.onopen=()=>{pg=setInterval(()=>{if(Date.now()-pong>25000)return w.close();if(w.readyState===1)w.send('ping')},8000)};
     w.onmessage=e=>{pong=Date.now();if(e.data==='pong'||w!==ws)return;let m;try{m=JSON.parse(e.data)}catch(_){return}got=1;on_(m)};
@@ -2028,6 +2028,19 @@ const net=(()=>{
   function chatEnd(){chat(false);unread=0;badge();$('chL').textContent='';$('chT').classList.remove('on')}
   for(const t of['ㅋㅋㅋㅋㅋ','준비해!','한 판 더!','잘한다!','캥푸 반칙 ㅋㅋ','ㅠㅠㅠ']){const b=E('button','',t);b.type='button';b.onclick=()=>say_({t:'chat',x:t});$('chQ').append(b)}
   $('chB').onclick=()=>chat(true);$('chX').onclick=()=>chat(false);$('chT').onclick=()=>chat(true);$('chF').onsubmit=e=>{e.preventDefault();const i=$('chI'),x=i.value.trim();if(!x)return;if(!ws||ws.readyState!==1)return bubble({x:'다시 연결되면 보낼 수 있어요.'});say_({t:'chat',x});i.value=''};
+  /* 열린 방 목록: 방장이 공개로 둔 방. 첫 화면을 보고 있는 동안 5초마다 새로 받는다 */
+  let rooms=null,rt=0,rls=null,rcnt=null,need=()=>true;
+  async function fetchRooms(){try{const r=await fetch(api+'/rooms');if(!r.ok)throw 0;const j=await r.json();rooms=Array.isArray(j.rooms)?j.rooms:[]}catch(e){if(!rooms)rooms=false}paint()}
+  function poll(){clearTimeout(rt);rt=0;if(!ready||view!=='door'||mode!=='room'||document.hidden)return;fetchRooms();rt=setTimeout(poll,5000)}
+  const canJoin=o=>!o.race&&o.n<o.max;
+  function quick(){if(!need())return;const o=(rooms||[]).filter(canJoin).sort((a,b)=>b.n-a.n)[0];if(o)return enter(o.code,false);const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';enter([...crypto.getRandomValues(new Uint8Array(5))].map(b=>A[b%32]).join(''),true)}
+  function paint(){const L=rls;if(!L||!L.isConnected)return;L.textContent='';if(rcnt)rcnt.textContent=rooms&&rooms.length?String(rooms.length):'';
+    if(rooms===null)return L.append(E('p','mt','열린 방을 찾는 중이에요.'));
+    if(rooms===false)return L.append(E('p','mt','방 목록을 불러오지 못했어요. 잠시 뒤 다시 찾아볼게요.'));
+    if(!rooms.length)return L.append(E('p','mt','지금 열린 방이 없어요. 방을 만들면 여기에 보여요.'));
+    for(const o of rooms){const C=COURSES[o.course],d=E('div','ro'+(canJoin(o)?'':' no')),t=E('span'),h=E('b','',o.host),tg=E('small');h.dataset.raw='';
+      tg.append(E('em','m',o.solo?'개인전':'팀전'));if(o.parts)tg.append(E('em','','파츠'));if(o.race)tg.append(E('em','r','경기 중'));tg.append(E('span','',C?full(C):''));t.append(h,tg);
+      const k=E('span','num n',o.n+'/'+o.max),j=bt('go',o.n>=o.max?'꽉 찼어요':'들어가기',()=>{if(need())enter(o.code,false)},o.n>=o.max);j.setAttribute('aria-label','방 들어가기: '+o.host);d.append(t,k,j);L.append(d)}}
   function enter(c,mk){chatEnd();if(!/^[0-9a-f]{32}$/.test(save.rk||'')){save.rk=hex(16);store()}code=c;make=mk;want=true;tries=0;R=null;res=null;note=mk?'방을 만드는 중이에요.':'방에 들어가는 중이에요.';view='wait';draw();dial()}
   function hang(){want=false;clearTimeout(tm);clearInterval(pg);const w=ws;ws=null;if(w)try{w.close()}catch(e){}}
   function leave(msg=''){if(ws&&ws.readyState===1)say_({t:'leave'});hang();chatEnd();R=null;res=null;code='';url0('');cars(null);N.live=false;view='door';note=msg;if(mode!=='room'){pausedF=false;reset(save.course,1);goto('room')}draw()}
@@ -2070,17 +2083,22 @@ const net=(()=>{
   N.leave=leave;
   /* 화면 */
   const bt=(c,t,f,d)=>{const b=E('button',c,t);b.onclick=f;b.disabled=!!d;return b};
+  // 대기실 머리의 공개/비공개 버튼. 방장만 누를 수 있고, 다른 사람에게는 지금 상태만 보인다
+  const P0=$('rmP');function pubB(on){if(!P0)return;P0.hidden=!on;if(!on)return;const h=host();P0.textContent=R.pub?'공개 방':'비공개 방';P0.classList.toggle('on',!!R.pub);P0.disabled=!h;P0.setAttribute('aria-pressed',!!R.pub);P0.title=h?(R.pub?'누르면 비공개 방이 돼요':'누르면 열린 방 목록에 보여요'):(R.pub?'열린 방 목록에 보이는 방이에요':'초대받은 사람만 들어오는 방이에요')}
+  if(P0)P0.onclick=()=>{if(!R||!host())return;const on=!R.pub;say_({t:'pub',on});note=on?'이제 열린 방 목록에 보여요. 모르는 사람도 들어올 수 있어요.':'이제 초대받은 사람만 들어올 수 있어요.';draw();setTimeout(()=>{note='';draw()},3000)};
   function row(p){const d=E('div','pl'+(p.i===me_?' mine':'')+(p.on?'':' off')),k=KARTS.find(k=>k.id===p.kart)||KARTS[0],i=E('i');i.style.background=PAINT[p.color][1];const n=E('span');n.append(E('b','',p.nick),E('small','',p.on?k.name:'연결 끊김'));d.append(i,n);
     d.append(E('em',p.i===R.host?'h':p.ready?'y':'',p.i===R.host?'방장':p.ready?'준비':R.phase==='race'?'경기 중':'대기'));if(host()&&p.i!==me_&&R.phase==='lobby'){const x=bt('kx','내보내기',()=>{if(x.dataset.s)say_({t:'kick',i:p.i});else{x.dataset.s=1;x.textContent='정말요?';setTimeout(()=>{if(x.isConnected){delete x.dataset.s;x.textContent='내보내기'}},4000)}});x.setAttribute('aria-label',p.nick+' 내보내기');d.append(x)}return d}
   function draw(){
-    const el=$('roomC'),lob=view==='lobby'&&R;$('room').dataset.v=view;$('chB').hidden=!(R&&(lob||view==='result'));$('rmT').textContent=view==='result'?(res?'':'완주!'):view==='door'?'친구와 대결':code?'방 '+code:'친구와 대결';$('rmX').style.visibility=view==='result'&&!res?'hidden':'';$('rmN').textContent=note;$('cred').textContent='크레딧 '+(save.cr|0).toLocaleString();el.textContent='';
+    const el=$('roomC'),lob=view==='lobby'&&R;$('room').dataset.v=view;$('chB').hidden=!(R&&(lob||view==='result'));$('rmT').textContent=view==='result'?(res?'':'완주!'):view==='door'?'친구와 대결':code?'방 '+code:'친구와 대결';$('rmX').style.visibility=view==='result'&&!res?'hidden':'';$('rmN').textContent=note;$('cred').textContent='크레딧 '+(save.cr|0).toLocaleString();el.textContent='';pubB(lob);
     if(view==='door'){
       if(!ready){el.append(E('p','note','팀전 서버를 준비하고 있어요. 조금만 기다려 주세요!'));return}
       const L=E('div','door'),f=E('form','nf'),n=E('input');n.id='rmNick';n.maxLength=12;n.placeholder='내 이름';n.value=save.nick;n.autocomplete='off';n.setAttribute('aria-label','내 이름');n.oninput=()=>{const v=n.value.trim().slice(0,12);save.nick=v;store();for(const i of['nick','nick2'])$(i).value=v};f.onsubmit=e=>{e.preventDefault();n.blur()};typ(n);f.append(n);
-      const need=()=>{if(save.nick.trim())return true;note='이름부터 정해주세요.';$('rmN').textContent=note;n.focus();return false};
+      need=()=>{if(save.nick.trim())return true;note='이름부터 정해주세요.';$('rmN').textContent=note;n.focus();return false};
       const g=E('form','nf'),c=E('input');c.id='rmCode';c.maxLength=5;c.placeholder='방 코드 5자리';c.autocomplete='off';c.autocapitalize='characters';c.setAttribute('aria-label','방 코드');c.value=N.inv||'';typ(c);g.append(c,E('button','',"들어가기"));g.onsubmit=e=>{e.preventDefault();if(!need())return;const v=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{5}$/.test(v)){$('rmN').textContent='코드는 영어와 숫자 5자리예요.';return}c.blur();enter(v,false)};
       const mk=bt(N.inv?'alt':'go',N.inv?'새 방 만들기':'방 만들기',()=>{if(!need())return;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';enter([...crypto.getRandomValues(new Uint8Array(5))].map(b=>A[b%32]).join(''),true)});
-      if(N.inv){g.lastChild.textContent='초대받은 방 들어가기';L.append(f,g,mk)}else L.append(f,mk,g);el.append(L,E('p','tip','2명부터 8명까지 실제 사람끼리 겨뤄요. 방장이 팀전과 개인전을 골라요. 끝까지 달리면 크레딧을 받아요.'));return}
+      if(N.inv){g.lastChild.textContent='초대받은 방 들어가기';L.append(f,g,mk)}else L.append(f,mk,g);
+      const Wd=E('div','dw'),lf=E('div','dl'),rl=E('div','rl'),hd=E('h3'),qk=bt('alt qk','빠른 참가',quick);rcnt=E('span','num');hd.append(E('span','','열린 방 '),rcnt,qk);rls=E('div','ls2');rl.append(hd,rls);
+      lf.append(L,E('p','tip','2명부터 8명까지 실제 사람끼리 겨뤄요. 방장이 팀전과 개인전을 고르고, 비공개로 바꾸면 초대받은 사람만 들어와요. 끝까지 달리면 크레딧을 받아요.'));Wd.append(lf,rl);el.append(Wd);paint();if(!rt)poll();return}
     if(view==='wait'){el.append(E('p','note',note||'연결하는 중이에요.'));return}
     if(lob){const M=mine();if(!M)return;const h0=host()&&R.phase!=='race',md=E('div','md');md.setAttribute('role','group');md.setAttribute('aria-label','경기 방식');
       for(const [v,t] of[[false,'팀전'],[true,'개인전']]){const sel=!!R.solo===v,b=bt(sel?'on':'',t,()=>{if(!!R.solo!==v)say_({t:'solo',on:v})},!h0&&!sel);b.setAttribute('aria-pressed',sel);if(!h0)b.tabIndex=-1;md.append(b)}el.append(md);
@@ -2106,10 +2124,10 @@ const net=(()=>{
   const show=()=>{if(mode==='menu')goto('room');view=R?view:'door';draw()};
   N.show=show;N.look=()=>{say_({t:'look',kart:KARTS[ki].id,color:save.color,eq:eqStr()});goto('room');draw()};N.inRoom=()=>!!R;
   $('duo').onclick=()=>{note='';show()};$('rmX').onclick=()=>{if(view==='door'){N.inv='';url0('');cars(null);toMenu();return}if(view==='result'&&!res)return;leave()};
-  document.addEventListener('visibilitychange',()=>{if(N.live&&S.ac)document.hidden?S.ac.suspend():S.ac.resume();if(!document.hidden&&want&&(!ws||ws.readyState>1)){tries=0;dial()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='door'&&!rt)poll();if(N.live&&S.ac)document.hidden?S.ac.suspend():S.ac.resume();if(!document.hidden&&want&&(!ws||ws.readyState>1)){tries=0;dial()}});
   const inv=(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(/^[A-HJ-NP-Z2-9]{5}$/.test(inv)){N.inv=inv}
   N.boot=()=>{if(!N.inv)return;goto('room');view='door';draw();if(save.nick.trim()&&ready)enter(N.inv,false)};
-  Object.defineProperty(N,'dbg',{get:()=>({R,me_,view,res,code,note,rtt,off0,ws})});N.say=say_;return N})();
+  Object.defineProperty(N,'dbg',{get:()=>({R,me_,view,res,code,note,rtt,off0,ws,rooms})});N.say=say_;return N})();
 /* ---------- 입력 ---------- */
 // 조이스틱: 패드 위를 누르면 그 위치가 곧 방향, 패드 밖을 누르면 누른 곳이 중심이 된다.
 // 끝까지 민 뒤에는 중심이 손가락을 따라오므로, 반대로 살짝만 되돌려도 바로 꺾인다.

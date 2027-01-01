@@ -9,6 +9,7 @@ const LEAD = 7000;       // 시작을 누른 뒤 출발 신호까지 (코스 불
 const GRACE = 60000;     // 대기실에서 연결이 끊긴 사람을 기다려 주는 시간 (초대하러 카톡에 다녀오는 동안)
 const LAST = 30000;      // 1등이 들어온 뒤 남은 사람에게 주는 시간
 const LIMIT = 8 * 60000; // 한 판의 최대 길이
+const LIST = 60000;      // 열린 방 목록에 '아직 있어요'를 다시 적는 간격 (목록은 2분 반 안에 적힌 방만 보여 준다)
 
 // 크레딧: 양 팀에 실제 사람이 있고 끝까지 달린 판에서만. 캥푸(3,000)까지 이겨도 100판쯤 걸리게 잡았다.
 export const credit = (n, win, first) => (win ? 20 : 8) + (first ? 5 : 0) + Math.max(0, n - 2) * 2;
@@ -31,7 +32,7 @@ export function judge(rows, solo = false) {
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.last = {}; this.rate = new Map(); this.talk = new Map();
+    super(ctx, env); this.last = {}; this.rate = new Map(); this.talk = new Map(); this.put = null; this.putAt = 0;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     ctx.blockConcurrencyWhile(async () => { this.r = await ctx.storage.get('r') || null; });
   }
@@ -40,12 +41,25 @@ export class Room extends DurableObject {
   who(ws) { const a = ws.deserializeAttachment(); return a && this.r ? this.r.pl.find(p => p.i === a.i && p.c === a.c) : null; }
   to(ws, m) { try { ws.send(JSON.stringify(m)); } catch { } }
   all(m, not) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets()) if (w !== not && w.readyState === 1 && w.deserializeAttachment()) try { w.send(s); } catch { } }
-  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, parts: !!r.parts, solo: !!r.solo, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, eq: p.eq, on: !p.off, race: p.race })) }; }
-  async push() { await this.save(); this.all(this.view()); await this.wake(); }
+  view() { const r = this.r; return { t: 'room', code: r.code, host: r.host, course: r.course, parts: !!r.parts, solo: !!r.solo, pub: !!r.pub, phase: r.phase, pl: r.pl.filter(p => !p.left).map(p => ({ i: p.i, nick: p.nick, team: p.team, ready: p.ready, kart: p.kart, color: p.color, eq: p.eq, on: !p.off, race: p.race })) }; }
+  async push() { await this.save(); this.all(this.view()); await this.list(); await this.wake(); }
+  // 열린 방 목록(D1 rooms). 공개 방이고 연결된 사람이 있을 때만 올린다. 바뀐 게 없으면 LIST마다 한 번만 다시 적는다
+  async list() {
+    const r = this.r, db = this.env.DB; if (!db) return;
+    const on = r ? r.pl.filter(p => !p.left) : [], show = r && r.pub && on.some(p => !p.off);
+    const s = show ? [(r.pl.find(p => p.i === r.host) || on[0]).nick || '손님', on.length, r.course, r.solo ? 1 : 0, r.parts ? 1 : 0, r.phase === 'race' ? 1 : 0] : null, k = JSON.stringify(s);
+    if (k === this.put && (!s || Date.now() - this.putAt < LIST - 5000)) return;
+    try {
+      if (s) await db.prepare('INSERT INTO rooms (code, host, n, course, solo, parts, race, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(code) DO UPDATE SET host = ?2, n = ?3, course = ?4, solo = ?5, parts = ?6, race = ?7, at = ?8').bind(r.code, ...s, Date.now()).run();
+      else await db.prepare('DELETE FROM rooms WHERE code = ?').bind(this.code || r?.code || '').run();
+    } catch (e) { console.error('rooms', e); return; }
+    this.put = k; this.putAt = Date.now();
+  }
   // 다음에 깨어나야 할 때를 하나의 알람으로 맞춘다
   async wake() {
     const r = this.r, t = []; if (!r) return;
     if (r.phase === 'race') t.push(r.end); else for (const p of r.pl) if (p.off) t.push(p.off + GRACE);
+    if (this.put && this.put !== 'null') t.push(this.putAt + LIST);
     if (t.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Math.min(...t))); else await this.ctx.storage.deleteAlarm();
   }
   async alarm() {
@@ -54,9 +68,9 @@ export class Room extends DurableObject {
     const gone = this.r.pl.filter(p => this.r.phase === 'lobby' && p.off && Date.now() >= p.off + GRACE - 20);
     for (const p of gone) this.drop(p);
     if (!this.r.pl.length) return this.close();
-    if (gone.length) await this.push(); else await this.wake();
+    if (gone.length) await this.push(); else { await this.list(); await this.wake(); }
   }
-  async close() { this.r = null; await this.ctx.storage.deleteAll(); }
+  async close() { this.code = this.r?.code; this.r = null; await this.list(); await this.ctx.storage.deleteAll(); }
   drop(p) {
     const r = this.r; r.pl = r.pl.filter(x => x !== p);
     if (r.host === p.i && r.pl.length) r.host = (r.pl.find(x => !x.off) || r.pl[0]).i;
@@ -67,7 +81,7 @@ export class Room extends DurableObject {
     const [a, b] = Object.values(new WebSocketPair());
     const no = why => { b.accept(); b.send(JSON.stringify({ t: 'bye', why })); b.close(4000, why); return new Response(null, { status: 101, webSocket: a }); };
     if (make && this.r && !this.r.pl.some(p => p.key === key)) return no('taken');
-    if (!this.r) { if (!make) return no('none'); this.r = { code, host: 0, course: 3, phase: 'lobby', n: 0, ban: [], pl: [] }; }
+    if (!this.r) { if (!make) return no('none'); this.r = { code, host: 0, course: 3, phase: 'lobby', n: 0, ban: [], pl: [], pub: u.searchParams.get('pub') === '1' }; }
     const r = this.r; if (r.ban.includes(key)) return no('kick');
     this.extra = await extraWords(this.env.DB);
     let p = r.pl.find(x => x.key === key); const c = crypto.randomUUID();
@@ -134,6 +148,7 @@ export class Room extends DurableObject {
       case 'course': if (!host || !lobby || !IDS[m.n]) return; r.course = m.n; return this.push();
       case 'parts': if (!host || !lobby) return; r.parts = !!m.on; return this.push();
       case 'solo': if (!host || !lobby) return; r.solo = !!m.on; for (const x of r.pl) x.ready = false; return this.push();
+      case 'pub': if (!host) return; r.pub = !!m.on; return this.push(); // 열린 방 목록에 보일지
       case 'kick': { const x = host && lobby && r.pl.find(y => y.i === m.i && y !== p); if (!x) return; r.ban.push(x.key); this.drop(x); const w = this.sock(x.i); if (w) { this.to(w, { t: 'bye', why: 'kick' }); w.close(4000, 'kick'); } return this.push(); }
       case 'leave':
         ws.close(1000, 'leave');
@@ -147,7 +162,7 @@ export class Room extends DurableObject {
         const mix = t => r.pl.filter(x => t < 0 || x.team === t).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
         let [a, b] = r.solo ? [mix(-1), []] : [mix(0), mix(1)]; if (Math.random() < .5) [a, b] = [b, a]; let s = 0; while (a.length || b.length) { for (const l of [a, b]) if (l.length) l.shift().slot = s++; }
         r.phase = 'race'; r.at = now + LEAD; r.end = r.at + LIMIT; this.last = {}; for (const x of r.pl) { x.race = true; x.ms = null; x.ready = false; }
-        await this.save(); this.all(this.go()); return this.wake();
+        await this.save(); this.all(this.go()); await this.list(); return this.wake();
       }
     }
   }
@@ -155,7 +170,7 @@ export class Room extends DurableObject {
     const r = this.r, pl = r.pl.filter(p => p.race), j = judge(pl.map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, ms: p.ms, s: this.last[p.i] || 0 })), !!r.solo);
     for (const p of r.pl.filter(p => p.left)) this.drop(p);
     r.phase = 'lobby'; for (const p of r.pl) { p.race = false; p.ms = null; p.ready = false; }
-    await this.save(); this.all({ t: 'end', ...j }); this.all(this.view()); await this.wake();
+    await this.save(); this.all({ t: 'end', ...j }); this.all(this.view()); await this.list(); await this.wake();
   }
   async gone(ws) {
     const p = this.who(ws); if (!p) return; p.off = Date.now(); p.ready = false;

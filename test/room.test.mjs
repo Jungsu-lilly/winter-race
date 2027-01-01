@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
 let mf; const O = 'https://race.test', PAGES = 'https://me.github.io';
-before(() => {
-  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8').replace('const LEAD = 7000', 'const LEAD = -120000').replace('const GRACE = 60000', 'const GRACE = 700').replace('const LAST = 30000', 'const LAST = 900') })),
+before(async () => {
+  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8').replace('const LEAD = 7000', 'const LEAD = -120000').replace('const GRACE = 60000', 'const GRACE = 700').replace('const LAST = 30000', 'const LAST = 900').replace('const LIST = 60000', 'const LIST = 1500') })),
     modulesRoot: '.', compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, bindings: { ALLOW_ORIGIN: PAGES } });
+  const db = await mf.getD1Database('DB');
+  for (const q of readdirSync('migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(`migrations/${f}`, 'utf8')).join(';').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
 });
 after(() => mf.dispose());
-const open = (code, n, o = {}) => mf.dispatchFetch(`${O}/api/room?code=${code}&key=${String(n).padStart(32, '0')}&nick=${encodeURIComponent(o.nick || '선수' + n)}&kart=${o.kart || 'bunny'}&color=1${o.make ? '&new=1' : ''}`, { headers: { upgrade: 'websocket', origin: o.origin || O } });
+const open = (code, n, o = {}) => mf.dispatchFetch(`${O}/api/room?code=${code}&key=${String(n).padStart(32, '0')}&nick=${encodeURIComponent(o.nick || '선수' + n)}&kart=${o.kart || 'bunny'}&color=1${o.make ? '&new=1' : ''}${o.pub ? '&pub=1' : ''}`, { headers: { upgrade: 'websocket', origin: o.origin || O } });
 async function join(code, n, o) {
   const r = await open(code, n, o); assert.equal(r.status, 101); const ws = r.webSocket, q = [], w = []; ws.accept();
   ws.addEventListener('message', e => { const m = e.data === 'pong' ? { t: 'pong' } : JSON.parse(e.data); q.push(m); for (const f of [...w]) f(); });
@@ -89,4 +91,44 @@ test('방에서도 욕설 이름은 손님으로, 욕설과 광고 채팅은 보
 test('GitHub Pages에서 온 랭킹 요청에 CORS 허가를 붙인다', async () => {
   const q = o => mf.dispatchFetch(O + '/api/scores', { method: 'OPTIONS', headers: { origin: o } });
   assert.equal((await q(PAGES)).headers.get('access-control-allow-origin'), PAGES); assert.equal((await q('https://evil.test')).headers.get('access-control-allow-origin'), null);
+});
+
+// 열린 방 목록
+const list = async (o = O) => { const r = await mf.dispatchFetch(O + '/api/rooms', { headers: { origin: o } }); assert.equal(r.status, 200); return r; };
+const rooms = async () => (await (await list()).json()).rooms;
+const wait = async (f, what) => { for (let i = 0; i < 80; i++) { const l = await rooms(); if (f(l)) return l; await new Promise(r => setTimeout(r, 50)); } throw new Error('목록이 안 바뀜: ' + what + ' ' + JSON.stringify(await rooms())); };
+const one = (l, c) => l.find(x => x.code === c);
+test('공개 방만 목록에 보이고, 인원·코스·경기 중 여부를 알려 준다', async () => {
+  const a = await join('PUBA2', 1, { make: 1, pub: 1, nick: '공개방장' }), z = await join('PRVA2', 9, { make: 1, nick: '비공개' });
+  await a.room(r => r.pub === true); assert.equal((await z.room(() => true)).pub, false);
+  let l = await wait(l => one(l, 'PUBA2'), '공개 방'); assert.deepEqual(one(l, 'PUBA2'), { code: 'PUBA2', host: '공개방장', n: 1, max: 8, course: 3, solo: false, parts: false, race: false }); assert.equal(one(l, 'PRVA2'), undefined);
+  const b = await join('PUBA2', 2); await a.room(r => r.pl.length === 2); a.say({ t: 'course', n: 6 }); a.say({ t: 'parts', on: true });
+  await wait(l => one(l, 'PUBA2')?.n === 2 && one(l, 'PUBA2').course === 6 && one(l, 'PUBA2').parts, '인원 2, 코스 6, 파츠');
+  b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
+  await wait(l => one(l, 'PUBA2')?.race, '경기 중');
+  // 목록에서 본 사람이 경기 중에 들어오면 대기실에서 기다린다
+  const c = await join('PUBA2', 3); const r = await c.room(() => true); assert.equal(r.phase, 'race'); assert.equal(me(r, 2).race, false);
+  for (const x of [a, b, c, z]) x.say({ t: 'leave' });
+  await wait(l => !one(l, 'PUBA2') && !one(l, 'PRVA2'), '모두 나간 방은 사라진다');
+});
+test('방장만 공개와 비공개를 바꾸고, 비공개로 바꾸면 목록에서 빠진다', async () => {
+  const a = await join('PUBB2', 1, { make: 1, pub: 1 }), b = await join('PUBB2', 2); await a.room(r => r.pl.length === 2); await wait(l => one(l, 'PUBB2'), '공개');
+  b.say({ t: 'pub', on: false }); b.say({ t: 'ready', on: true }); assert.equal((await a.room(r => me(r, 1)?.ready)).pub, true);
+  a.say({ t: 'pub', on: false }); await a.room(r => r.pub === false); await wait(l => !one(l, 'PUBB2'), '비공개로 바꿈');
+  a.say({ t: 'pub', on: true }); await wait(l => one(l, 'PUBB2')?.n === 2, '다시 공개');
+  // 모두 연결이 끊기면 목록에서 빠지고, 다시 붙으면 돌아온다
+  a.ws.close(); b.ws.close(); await wait(l => !one(l, 'PUBB2'), '모두 끊김');
+});
+test('목록은 한동안 소식이 없는 방을 빼고, 살아 있는 방은 계속 새로 적는다', async () => {
+  const db = await mf.getD1Database('DB'), now = Date.now();
+  await db.prepare('INSERT INTO rooms (code, host, n, course, at) VALUES (?, ?, 1, 0, ?), (?, ?, 1, 0, ?)').bind('OLDA2', '옛방', now - 200000, 'bad!!', '<b>', now).run();
+  const a = await join('PUBC2', 1, { make: 1, pub: 1 }); await wait(l => one(l, 'PUBC2'), '새 방');
+  const l = await rooms(); assert.equal(one(l, 'OLDA2'), undefined); assert.equal(one(l, 'bad!!'), undefined);
+  const t0 = (await db.prepare('SELECT at FROM rooms WHERE code = ?').bind('PUBC2').first()).at;
+  await new Promise(r => setTimeout(r, 2200)); const t1 = (await db.prepare('SELECT at FROM rooms WHERE code = ?').bind('PUBC2').first()).at; assert.ok(t1 > t0, '가만히 있어도 다시 적는다');
+  a.say({ t: 'leave' }); await wait(l => !one(l, 'PUBC2'), '나감');
+});
+test('열린 방 목록은 GET만 받고, itch.io·GitHub Pages에서도 읽을 수 있다', async () => {
+  assert.equal((await list(PAGES)).headers.get('access-control-allow-origin'), PAGES); assert.equal((await list('https://evil.test')).headers.get('access-control-allow-origin'), null);
+  assert.equal((await mf.dispatchFetch(O + '/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 405);
 });

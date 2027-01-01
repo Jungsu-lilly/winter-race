@@ -1,6 +1,7 @@
 // 랭킹 API. 정적 파일은 Cloudflare가 바로 내보내고, /api/* 만 이 코드로 온다.
 //   GET  /api/health
-//   GET  /api/room?code=&key=&nick=  팀전 방 WebSocket (new=1이면 새로 만든다)
+//   GET  /api/room?code=&key=&nick=  팀전 방 WebSocket (new=1이면 새로 만든다, pub=1이면 열린 방 목록에 보인다)
+//   GET  /api/rooms                  열린 방 목록 (방장이 공개로 둔 방)
 //   GET  /api/scores?id=<내 id>      코스별 상위 50명과 내 순위
 //   POST /api/scores                 {id, key, nick, car, best:{코스: 초}, by:{코스: 탄 차}}
 //   POST /api/save                   {id, key, data?}  내 차고 읽기, data가 있으면 저장
@@ -11,7 +12,7 @@
 //   POST /api/admin                  운영자 전용 (Authorization: Bearer <ADMIN_TOKEN>). 차단, 보류된 기록 확인, 금지어. scripts/admin.mjs 참고
 
 import { JUMP, KARTS, SHORTCUT, SUS, badNick, banned, cleanNick, courseOf, extraWords, forgetWords, minMs } from './rules.js';
-import { Room } from './room.js';
+import { MAX, Room } from './room.js';
 export { Room };
 
 const TOP = 50;
@@ -163,6 +164,16 @@ async function submit(req, env, url) {
   return json({ ...await board(env.DB, b.id), held: hold.map(x => x[0]) });
 }
 
+// 열린 방 목록. 방이 1분마다 at을 새로 적으니, 2분 반 넘게 소식이 없는 줄은 없는 방으로 본다.
+// 들어갈 수 있는 방(대기 중, 자리 있음)을 먼저, 사람이 많은 방을 먼저 보여 준다.
+const FRESH = 150000;
+async function rooms(env) {
+  const now = Date.now();
+  if (Math.random() < .05) await env.DB.prepare('DELETE FROM rooms WHERE at < ?').bind(now - 3600e3).run(); // 오래된 줄을 가끔 치운다
+  const { results } = await env.DB.prepare('SELECT code, host, n, course, solo, parts, race FROM rooms WHERE at > ?1 ORDER BY race, n >= ?2, n DESC, at DESC LIMIT 30').bind(now - FRESH, MAX).all();
+  return json({ rooms: results.filter(r => /^[A-HJ-NP-Z2-9]{5}$/.test(r.code)).map(r => ({ code: r.code, host: (n => n && !badNick(n, []) ? n : '손님')(cleanNick(r.host)), n: r.n, max: MAX, course: r.course, solo: !!r.solo, parts: !!r.parts, race: !!r.race })) });
+}
+
 async function room(req, env, url) {
   if (req.headers.get('upgrade') !== 'websocket') return fail(426, 'websocket');
   if (!req.headers.get('origin') || !allowed(req, env, url)) return fail(403, 'origin');
@@ -257,13 +268,14 @@ async function route(req, env, url) {
         await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
         return json({ ok: true, version: env.VERSION || 'dev' });
       }
-      if (['/api/scores', '/api/room', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/admin'].includes(url.pathname)) {
+      if (['/api/scores', '/api/room', '/api/rooms', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/admin'].includes(url.pathname)) {
         if (env.LIMIT) {
           const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/scores' ? req.method : url.pathname) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
           if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
         }
         if (url.pathname === '/api/admin') return await admin(req, env);
         if (url.pathname === '/api/room') return await room(req, env, url);
+        if (url.pathname === '/api/rooms') return req.method === 'GET' ? await rooms(env) : fail(405, 'method', { allow: 'GET' });
         const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited }[url.pathname];
         if (own) return req.method === 'POST' ? await own(req, env, url) : fail(405, 'method', { allow: 'POST' });
         if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }

@@ -68,6 +68,14 @@ try {
   assert.deepEqual(await p.evaluate(() => { const s = game.save; document.getElementById('msX').click(); s.ce = (s.cs | 0) + 5999; s.cr = 5999; document.getElementById('ptB').click(); document.getElementById('slot-engine').click(); document.getElementById('part-core').click();
     const no = document.getElementById('pdM').disabled; s.ce++; s.cr = 6000; document.getElementById('part-core').click(); document.getElementById('pdM').click();
     const r = [no, s.pt.core, s.eq.engine, s.cr, game.eqStr()[0], document.getElementById('pdM').hidden]; document.getElementById('ptX').click(); document.getElementById('kC').click(); return r; }), [true, 3, 'core', 0, 'g', true]);
+  // 크레딧으로 사는 차: 모자라면 못 사고, 사면 차고에서 고를 수 있고 특기가 붙는다. 다른 기기와 합칠 때도 남는다
+  assert.deepEqual(await p.evaluate(() => { const s = game.save, K = game.KARTS, i = K.findIndex(k => k.id === 'foxfire'); game.garOpen(i); s.ce = (s.cs | 0) + 1199; s.cr = 1199; document.getElementById('kart-' + i).click();
+    const no = [document.getElementById('kGo').disabled, game.open(K[i]), document.getElementById('kW').textContent]; s.ce++; s.cr = 1200; document.getElementById('kart-' + i).click(); document.getElementById('kGo').click();
+    const yes = [game.open(K[i]), s.kb.foxfire, s.cr, document.getElementById('kGo').textContent]; document.getElementById('kGo').click();
+    const r = [...no, ...yes, s.kart, game.me.k.p_tm, K.filter(k => k.buy).map(k => k.buy), K.at(-1).id]; return r; }),
+    [true, false, '특기: 드리프트 부스터가 더 오래 가요', true, 1, 0, '이 차로 결정', 'foxfire', .3, [500, 800, 1200, 1600, 2200], 'kangpu']);
+  if (process.env.SHOT) for (const id of ['sled', 'skipper', 'foxfire', 'clunker', 'glider']) { await p.evaluate(id => { const K = game.KARTS, i = K.findIndex(k => k.id === id); game.save.kb[id] = 1; game.garOpen(i); }, id); await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SHOT}.car-${id}.png` }); }
+  await p.evaluate(() => { game.save.kart = 'rudolph'; game.save.kb = {}; if (document.getElementById('garage').classList.contains('on')) document.getElementById('kC').click(); });
   // 친구 초대: 초대 링크로 처음 온 기기가 한 판을 끝내면 그 친구는 100, 초대한 사람은 150을 받는다
   const invite = await p.evaluate(() => game.invUrl()); assert.match(invite, /\?r=[0-9a-f]{16}$/);
   { const c3 = await b.newContext(), f = await c3.newPage(); f.on('pageerror', e => errs.push('invite ' + e)); await f.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

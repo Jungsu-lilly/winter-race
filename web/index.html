@@ -102,6 +102,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #garage p{margin:0;word-break:keep-all}
 #kB{display:grid;gap:7px}#kB div{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;font-size:15px;font-weight:700;line-height:1.1}
 #kB u{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}#kB i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3f8cff,var(--ice));transition:width .25s}
+#kW{font-weight:700;font-size:15px;color:#ffe27a}#kW[hidden]{display:none}
 #kL{font-weight:700;background:rgba(255,210,60,.2);color:#ffe27a;border-radius:11px;padding:10px 14px}#kL[hidden]{display:none}
 #kD{display:flex;justify-content:center;flex:1}#kD button{width:22px;height:44px;display:grid;place-items:center}#kD button::before{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75)}#kD .lk::before{background:none;box-shadow:inset 0 0 0 2px rgba(255,210,60,.9)}#kD button[aria-pressed=true]::before{background:var(--hot);transform:scale(1.35);box-shadow:none}
 #eU,#eM{background:#ffd23c;color:var(--deep);height:48px;border-radius:12px;font-weight:700;padding:0 14px;width:100%}#eU[hidden],#eM[hidden]{display:none}#eM{background:#7ae06a}
@@ -113,6 +114,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
   <div class="pick">
     <div class="row"><button class="icon" id="kP" aria-label="이전 차"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="kD" role="group" aria-label="차 목록"></div><button class="icon" id="kX" aria-label="다음 차"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <p id="kS"></p>
+    <p id="kW" hidden></p>
     <div id="kB"></div>
     <button class="alt" id="kPt">파츠</button>
     <p id="kL" hidden></p>

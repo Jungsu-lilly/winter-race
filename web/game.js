@@ -161,14 +161,14 @@ COURSES.forEach(c=>{c.old=base(c.id);c.laps=c.laps||1;c.w=c.w||8.4;if(c.path){c.
 const PAINT=[['빨강','#d40f28'],['흰색','#e6e9f0'],['파랑','#1048dc'],['노랑','#ffb400']];
 
 /* ---------- 저장 (이전 판의 기록은 코스 이름으로 옮긴다) ---------- */
-let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},nw:''};
+let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'rudolph',win:{},mis:{},by:{},view:'land',turbo:0,ex:{},exp:{},ext:{},pt:{},eq:{},gp:{},kb:{},nw:''};
 // 영어 화면일 때 글자를 바꾼다 (i18n.js). 공유 문구와 줄바꿈해서 그리는 글씨처럼 DOM 밖에서 쓰는 글자에만 직접 쓴다
 const T_=s=>window.L?window.L(s):s;
 // itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
-for(const k of['ex','exp','ext','pt','eq','gp'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
+for(const k of['ex','exp','ext','pt','eq','gp','kb'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
 const exOpen=c=>!c.ex||Object.keys(save.win).some(k=>base(k)===c.need)||!!save.ext[c.id]||c.need==='carnival'&&!!(save.ex.all||save.ex[c.id]),full=c=>c.name+(c.ex?' EXTREME':'');
 if(!COURSES[save.course])save.course=0;if(!PAINT[save.color])save.color=0;
 let onStore=null;const store=()=>{try{localStorage.setItem('winter-race',JSON.stringify(save))}catch(e){}if(onStore)onStore()};if(!(save.ce>=0)){save.ce=save.cr|0;save.cs=0}
@@ -306,6 +306,9 @@ const lampF=(x,y,z,w=.34,a=.4)=>pair(s=>[box(w,.05,.05,s*x,y,z,'#dff4ff',1,[0,-s
 const round=(x,y,z,r,c)=>({g:(()=>{const g=new T.CylinderGeometry(r,r,.05,18);g.rotateX(Math.PI/2);return g})(),p:[x,y,z],c,e:1});
 const wing=(w,y,z,d,c='#0c0c14',e=.14)=>[box(w,.05,d,0,y,z,c),...pair(s=>[box(.05,e,d+.06,s*w/2,y,z,c)])];
 const four=(x1,z1,r1,x2,z2,r2)=>pair(s=>[...wheelParts(s*x1,r1,z1,r1),...wheelParts(s*x2,r2,z2,r2)]);
+// 새 차 운전사용: 타원 공, 눈(흰자와 눈동자)
+const egg=(rx,ry,rz,x,y,z,c,r)=>({g:new T.SphereGeometry(1,16,12).scale(rx,ry,rz),p:[x,y,z],c,r});
+const eyes=(y,z,dx,r=.075)=>pair(s=>[egg(r,r*1.15,r*.6,s*dx,y,z,'#ffffff'),egg(r*.5,r*.6,r*.35,s*dx,y,z-r*.45,'#0c0a0a')]);
 const KARTS=[
  {id:'rudolph',name:'루돌프',type:'GT 쿠페',st:[5,5,5,5,5],say:'모난 데 없는 균형형. 처음이라면 이 차예요.',w:1.95,l:4.4,tail:[.66,.74,2.25],ex:[.6,.41,2.26],plate:[.53,2.185],make:()=>({
   body:[{g:loft([[-2.24,.6,.3,.42,.47],[-2.12,.8,.21,.52,.58],[-1.8,.9,.17,.64,.7],[-1.35,.985,.17,.77,.79],[-.8,.92,.17,.77,.87],[0,.9,.17,.79,.91],[.7,.95,.17,.85,.94],[1.3,1.03,.18,.93,.97],[1.75,1.02,.22,.94,.98],[2.05,.97,.4,.91,.96],[2.17,.9,.46,.86,.92]])},
@@ -362,6 +365,73 @@ const KARTS=[
    ...wing(1.96,1.14,2.3,.34,'#0c0c14',.34),...pair(s=>[box(.04,.5,.16,s*.5,.9,2.2,'#15151d')]),box(1.8,.24,.06,0,.5,2.37,'#08080e'),box(1.7,.22,.3,0,.26,2.24,'#0d0d14'),...[-.7,-.42,.42,.7].map(x=>box(.03,.24,.34,x,.24,2.3,'#24242e')),box(2,.04,.26,0,.1,-2.36,'#0c0c14'),...pipe(.24,.34,2.36,.07),
    box(1.9,.06,3.5,0,.11,0,'#0c0c12'),...arch(-1.45,.39,1.025),...arch(1.4,.41,1.03),...four(.92,-1.45,.34,.92,1.4,.355)],
   light:[...pair(s=>[box(.03,.05,2.1,s*.985,.5,-.1,'#38ffb0',1),box(.03,.025,2.1,s*.985,.44,-.1,'#a060ff',1),box(.04,.24,.04,s*.84,.55,2.4,'#ff2438',1),box(.2,.03,.04,s*.74,.66,2.4,'#ff2438',1),...[0,1,2].map(i=>box(.24-.04*i,.03,.05,s*(.74+.03*i),.44+.06*i,-2.17+.06*i,'#dff4ff',1,[0,-s*.4,0]))]),box(.05,.035,1.3,0,1.17,1.62,'#38ffb0',1),box(1.9,.02,.03,0,1.17,2.47,'#a060ff',1)]})},
+ // 크레딧으로 사는 차(buy). 차마다 운전사(who)와 특기(perk: 파츠와 같은 효과 이름)가 있다. 운전사는 앞(-z)을 본다
+ {id:'sled',name:'썰매 택배',type:'배달 버기',who:'뽀득',st:[5,7,5,6,6],buy:500,perk:{st:.35},pk:'출발할 때 니트로가 절반 넘게 차 있어요',say:'펭귄 택배기사 뽀득의 차. 한 번도 늦은 적이 없대요.',hi:'뽀득: 오늘도 제시간에 도착할게요!',w:1.9,l:3.95,tail:[.62,1.32,1.7],ex:[.36,.38,1.96],plate:[.62,1.965],cam:.2,make:()=>{const B='#1d2030',Wh='#f4f4f8',O='#ff9a2a',R='#e8303c';return{
+  body:[{g:loft([[-1.95,.56,.3,.55,.62],[-1.75,.8,.24,.66,.74],[-1.2,.9,.22,.78,.84],[-.4,.9,.22,.8,.86],[.5,.92,.22,.82,.88],[1.5,.92,.24,.82,.88],[1.95,.86,.32,.8,.86]])},box(1.6,.72,1.1,0,1.22,1.18),...pair(s=>[box(.16,.09,.2,s*.92,.9,-1.2)])],
+  dark:[box(1.64,.06,1.14,0,1.6,1.18,'#f4f6fb'),...pair(s=>[box(.02,.12,1.12,s*.81,1.02,1.18,'#f4f6fb'),box(.02,.28,.28,s*.81,1.3,1.18,'#ffd23c')]),
+   box(.56,.34,.46,-.34,1.8,1.05,'#c8955a'),box(.46,.3,.4,.3,1.78,1.28,'#b9844c'),box(.58,.05,.1,-.34,1.98,1.05,'#e9d3a6'),box(.48,.05,.09,.3,1.94,1.28,'#e9d3a6'),box(.36,.24,.3,.02,2.06,1.15,'#d9a870'),
+   box(1.28,.3,.04,0,1.06,-.78,'#0b0b15',0,[-.4,0,0]),box(1.5,.06,.06,0,1.22,-.84,'#c9cfda'),box(1.7,.24,.2,0,.4,-1.9,'#15151d'),box(1.4,.2,.12,0,.42,1.95,'#15151d'),
+   // 운전사 뽀득: 펭귄 택배기사
+   {g:new T.TorusGeometry(.2,.035,8,20),p:[0,1.14,-.5],r:[-.7,0,0],c:'#15151d'},box(.05,.05,.32,0,1.02,-.38,'#15151d',0,[-.7,0,0]),
+   egg(.36,.42,.33,0,1.15,-.02,B),egg(.26,.32,.18,0,1.12,-.2,Wh),egg(.3,.28,.28,0,1.62,-.06,B),egg(.2,.17,.12,0,1.6,-.27,Wh),{g:new T.ConeGeometry(.075,.22,8).rotateX(-Math.PI/2),p:[0,1.53,-.42],c:O},
+   ...eyes(1.67,-.3,.1,.055),egg(.28,.1,.28,0,1.84,-.05,R),box(.3,.03,.2,0,1.8,-.32,R),{g:new T.TorusGeometry(.25,.065,8,20),p:[0,1.39,-.04],r:[Math.PI/2,0,0],c:R},
+   box(.12,.08,.36,.12,1.36,.22,R,0,[.5,0,0]),...pair(s=>[egg(.09,.26,.13,s*.38,1.18,-.22,B,[.8,0,s*.55])]),
+   ...pipe(.36,.38,1.95),box(1.78,.07,2.9,0,.17,0,'#0c0c12'),...arch(-1.2,.4,.91),...arch(1.15,.41,.93),...four(.83,-1.2,.33,.85,1.15,.34)],
+  light:[...pair(s=>[round(s*.56,.62,-1.955,.11,'#fff2c8'),box(.16,.22,.04,s*.62,1.32,1.74,'#ff2438',1)]),box(.5,.06,.04,0,1.55,1.74,'#ffb14a',1)]}}},
+ {id:'skipper',name:'물수제비',type:'수륙양용차',who:'몽실',st:[6,6,6,5,6],buy:800,perk:{wet:.6,fs:.3},pk:'웅덩이에서 덜 미끄러지고, 떨어져도 빨리 돌아와요',say:'수달 뱃사공 몽실의 차. 물에 빠져도 웃으며 올라와요.',hi:'몽실: 물 좋은 날이네요! 같이 가요.',w:1.95,l:4.6,tail:[.6,.82,2.12],ex:[.16,.86,2.5],flame:[.4,.9,1.4],make:()=>{const Br='#8a5a3a',Mz='#e3c49c',N='#1c2e5c';return{
+  body:[{g:loft([[-2.3,.16,.52,.78,.82],[-2,.5,.38,.86,.9],[-1.4,.8,.3,.9,.95],[-.5,.92,.3,.9,.96],[.6,.94,.3,.9,.96],[1.5,.92,.32,.9,.96],[2.1,.86,.36,.9,.96]],.9)},...pair(s=>[box(.08,.1,3.6,s*.93,.62,0)])],
+  dark:[...pair(s=>[box(.02,.07,3.9,s*.935,.44,-.05,'#3f8ff0'),box(.02,.03,3.9,s*.936,.36,-.05,'#f4f6fb')]),box(1.6,.04,3,0,.97,.35,'#b27a45'),...[-.6,-.3,0,.3,.6].map(x=>box(.02,.045,3,x,.975,.35,'#7d5230')),box(.9,.04,.7,0,.965,-1.6,'#f4f6fb'),
+   box(1.5,.38,.04,0,1.18,-.82,'#0b1a2a',0,[-.35,0,0]),box(1.56,.05,.05,0,1.36,-.88,'#c9cfda'),...pair(s=>[box(.05,.4,.05,s*.76,1.15,-.82,'#c9cfda',0,[-.35,0,0])]),
+   ...pair(s=>[{g:new T.TorusGeometry(.21,.065,8,18),p:[s*.95,.72,.55],r:[0,Math.PI/2,0],c:'#ff7a2a'},...[0,1,2,3].map(i=>box(.02,.08,.13,s*.99,.72+Math.sin(i*1.571)*.21,.55+Math.cos(i*1.571)*.21,'#f4f6fb',0,[i*1.571,0,0]))]),
+   box(.42,.62,.36,0,1.12,2.3,'#2a2f3a'),box(.46,.12,.4,0,1.46,2.3,'#e8303c'),box(.1,.5,.1,0,.6,2.42,'#2a2f3a'),{g:new T.CylinderGeometry(.02,.02,.9,6),p:[-.55,1.42,2],c:'#c9cfda'},box(.02,.22,.34,-.55,1.76,2.14,'#ffd23c'),
+   box(1.6,.2,.2,0,.42,-2.08,'#15151d'),
+   // 운전사 몽실: 수달 뱃사공
+   {g:new T.TorusGeometry(.2,.035,8,20),p:[0,1.2,-.36],r:[-.7,0,0],c:'#f4f6fb'},
+   egg(.34,.4,.3,0,1.26,.18,Br),egg(.24,.3,.16,0,1.24,.02,Mz),egg(.29,.26,.27,0,1.74,.14,Br),egg(.18,.13,.13,0,1.67,-.07,Mz),egg(.055,.04,.035,0,1.72,-.2,'#1c1210'),
+   ...eyes(1.8,-.07,.12,.05),...pair(s=>[egg(.075,.075,.05,s*.24,1.93,.2,Br),box(.2,.01,.01,s*.16,1.66,-.16,'#f4f6fb',0,[0,s*.25,s*.15]),egg(.08,.22,.1,s*.34,1.3,-.08,Br,[.9,0,s*.5])]),
+   {g:new T.CylinderGeometry(.21,.24,.14,16),p:[0,1.98,.14],c:'#f4f6fb'},{g:new T.CylinderGeometry(.245,.245,.05,16),p:[0,1.93,.14],c:N},box(.3,.03,.16,0,1.92,-.14,N),
+   box(1.8,.07,3.3,0,.2,0,'#0c0c12'),...arch(-1.35,.42,.95,.4),...arch(1.3,.42,.97,.4),...four(.87,-1.35,.34,.89,1.3,.35)],
+  light:[...pair(s=>[round(s*.42,.78,-2.11,.1,'#fff2c8'),box(.12,.2,.04,s*.6,.82,2.14,'#ff2438',1),box(.05,.05,.05,s*.94,.66,-1.6,s>0?'#3aff7a':'#ff3a4a',1)])]}}},
+ {id:'foxfire',name:'여우불',type:'로드스터',who:'불씨',st:[6,6,9,3,6],buy:1200,perk:{tm:.3},pk:'드리프트 부스터가 더 오래 가요',say:'여우 곡예사 불씨의 차. 꼬리를 흔들며 코너를 돌아요.',hi:'불씨: 꼬리 잘 따라와요!',w:1.95,l:4.6,tail:[.64,.7,2.24],ex:[.42,.34,2.26],flame:[1.4,.62,.18],plate:[.5,2.25],make:()=>{const F='#e8742a',Wt='#fff4e6',D='#3a2418';return{
+  body:[{g:loft([[-2.3,.6,.22,.42,.46],[-2,.82,.18,.52,.56],[-1.2,.9,.16,.62,.66],[-.5,.92,.16,.64,.68],[.4,.94,.16,.66,.72],[1.3,.95,.17,.72,.78],[1.9,.9,.24,.74,.8],[2.2,.82,.34,.7,.76]],.9)},...pair(s=>[box(.34,.1,1.2,s*.42,.66,-1.2,0,0,[.04,0,0])]),box(1.5,.12,.5,0,.8,1.35)],
+  dark:[box(1.1,.04,1.1,0,.7,.22,'#0b0b15'),box(1.34,.22,.04,0,.82,-.42,'#0b0b15',0,[-.55,0,0]),...pair(s=>[box(.04,.2,.5,s*.93,.5,-.2,'#15151d'),box(.02,.04,2.4,s*.955,.4,.1,Wt)]),
+   box(1.66,.2,.05,0,.56,2.24,'#0b0a12'),box(1.4,.18,.2,0,.32,-2.24,'#101018'),...pipe(.42,.34,2.24,.08),
+   // 꼬리: 차 뒤에서 위로 휘어 올라간다
+   ...[...Array(16)].map((_,i)=>{const t=i/15,r=.13+.17*Math.sin(t*2.9);return egg(r,r,r*1.15,0,.8+1.05*t**1.5,1.8+.62*Math.sin(t*1.5),t>.8?Wt:F)}),
+   // 운전사 불씨: 여우 곡예사
+   {g:new T.TorusGeometry(.19,.035,8,20),p:[0,.98,-.12],r:[-.7,0,0],c:'#15151d'},
+   egg(.3,.34,.27,0,.98,.36,F),egg(.2,.24,.13,0,.98,.2,Wt),egg(.28,.26,.27,0,1.44,.3,F),egg(.18,.14,.13,0,1.38,.12,Wt),{g:new T.ConeGeometry(.12,.3,10).rotateX(-Math.PI/2),p:[0,1.38,.02],c:F},egg(.045,.04,.04,0,1.39,-.14,D),
+   ...eyes(1.5,.1,.11,.05),...pair(s=>[{g:new T.ConeGeometry(.1,.3,4),p:[s*.17,1.72,.33],r:[0,.785,s*-.3],c:F},{g:new T.ConeGeometry(.05,.12,4),p:[s*.205,1.84,.33],r:[0,.785,s*-.3],c:D},egg(.08,.2,.1,s*.3,1.02,.14,F,[.9,0,s*.5])]),
+   {g:new T.TorusGeometry(.27,.035,8,24),p:[0,1.58,.3],r:[Math.PI/2+.25,0,0],c:'#2a2c38'},...pair(s=>[{g:new T.CylinderGeometry(.08,.08,.05,14).rotateX(Math.PI/2),p:[s*.1,1.64,.06],c:'#2a2c38'}]),
+   box(1.84,.07,3,0,.15,0,'#0c0c12'),...arch(-1.35,.4,.975),...arch(1.35,.41,1.005),...four(.9,-1.35,.34,.93,1.35,.35)],
+  light:[...pair(s=>[box(.34,.04,.04,s*.6,.56,-2.25,'#dff4ff',1,[0,-s*.3,0]),box(.03,.03,2.6,s*.94,.2,0,'#ff8a2a',1),box(.3,.05,.03,s*.62,.66,2.27,'#ff2438',1)]),...pair(s=>[{g:new T.CylinderGeometry(.055,.055,.02,14).rotateX(Math.PI/2),p:[s*.1,1.64,.03],c:'#8fe9ff'}])]}}},
+ {id:'clunker',name:'덜컹이',type:'몬스터 트럭',who:'땅콩',st:[5,4,4,10,6],buy:1600,perk:{sh:1},pk:'한 판에 한 번은 장애물에 맞아도 버텨요',say:'너구리 정비사 땅콩이 고철로 만든 차. 덜컹거려도 절대 안 멈춰요.',hi:'땅콩: 덜컹덜컹, 그래도 간다!',w:2.35,l:4.45,tail:[.8,1.2,2.16],ex:[.78,2.05,1.55],flame:[1.2,.6,.2],plate:[.98,2.19],cam:.45,make:()=>{const G='#8c8c94',M='#2a2a32',Wt='#f0eee8',Cg='#3a3d48';return{
+  body:[{g:loft([[-2.15,.88,.8,1.08,1.14],[-1.95,.98,.74,1.18,1.24],[-1.2,1.02,.72,1.24,1.3],[0,1.03,.72,1.26,1.32],[1.2,1.03,.72,1.26,1.32],[1.95,1,.76,1.24,1.3],[2.15,.94,.82,1.2,1.26]],.94)},...pair(s=>[box(.32,.12,1.1,s*1.08,1.3,-1.35),box(.32,.12,1.1,s*1.08,1.3,1.35)])],
+  dark:[box(.6,.03,.5,.4,1.335,-1.45,'#a0603a'),box(.5,.42,.03,-.55,.98,2.17,'#8a9098'),...pair(s=>[box(.03,.34,.5,s*1.035,1.0,s*.5,s>0?'#a0603a':'#6a8a5a')]),
+   box(2.1,.3,.3,0,.82,-2.24,'#2a2c34'),...[-.7,-.35,0,.35,.7].map(x=>box(.05,.32,.05,x,.82,-2.4,'#8a8d98')),box(1.7,.28,.2,0,.9,2.22,'#2a2c34'),
+   ...pair(s=>[box(.07,.9,.07,s*.82,1.75,-.55,Cg),box(.07,.9,.07,s*.82,1.75,.75,Cg),box(.07,.07,1.3,s*.82,2.2,.1,Cg),{g:new T.CylinderGeometry(.07,.09,1.1,10),p:[s*.78,1.55,1.55],c:'#8a8d98'}]),box(1.7,.07,.07,0,2.2,-.55,Cg),box(1.7,.07,.07,0,2.2,.75,Cg),
+   {g:new T.CylinderGeometry(.28,.28,.55,14),p:[.45,1.6,1.5],c:'#4a8a4a'},{g:new T.CylinderGeometry(.29,.29,.04,14),p:[.45,1.62,1.5],c:'#d9d9d9'},{g:cyl(.38,.22,18).rotateZ(Math.PI/2).rotateX(Math.PI/2),p:[-.35,1.45,1.78],c:'#191820'},
+   box(.62,.06,.14,-.35,1.78,1.55,'#c9cfda',0,[0,.6,0]),
+   // 운전사 땅콩: 너구리 정비사
+   {g:new T.TorusGeometry(.2,.035,8,20),p:[0,1.62,-.35],r:[-.7,0,0],c:'#15151d'},
+   egg(.36,.4,.32,0,1.62,.1,G),egg(.24,.28,.15,0,1.6,-.08,Wt),egg(.3,.27,.28,0,2.08,.06,G),box(.52,.1,.1,0,2.11,-.17,M),egg(.15,.11,.13,0,2.0,-.17,Wt),egg(.05,.04,.04,0,2.02,-.3,'#1c1210'),
+   ...eyes(2.12,-.21,.11,.05),...pair(s=>[egg(.1,.1,.06,s*.22,2.32,.1,G),egg(.06,.06,.04,s*.22,2.32,.065,M),egg(.09,.22,.1,s*.36,1.66,-.12,G,[.9,0,s*.5])]),
+   box(.4,.07,.3,0,2.32,.05,'#e8303c',0,[-.15,0,0]),box(.32,.03,.2,0,2.29,.3,'#e8303c'),
+   ...[...Array(7)].map((_,i)=>egg(.12,.12,.15,-.6-i*.04,1.5-i*.05,.5+i*.17,i%2?M:G)),
+   box(2,.1,3.2,0,.62,0,'#0c0c12'),...pair(s=>[-1.35,1.35].flatMap(z=>[box(.5,.08,.08,s*.7,.6,z,'#8a8d98',0,[0,0,s*.35])])),...four(1.06,-1.35,.55,1.06,1.35,.55)],
+  light:[...pair(s=>[round(s*.55,2.28,-.58,.11,'#fff2c8'),round(s*.62,.88,-2.4,.09,'#fff2c8'),box(.16,.22,.04,s*.8,1.2,2.2,'#ff2438',1),{g:new T.CylinderGeometry(.075,.075,.03,10),p:[s*.78,2.11,1.55],c:'#ffb14a'}])]}}},
+ {id:'glider',name:'한밤 글라이더',type:'제트 글라이더',who:'밤톨',st:[8,7,6,4,7],buy:2200,perk:{af:.8},pk:'공중에서 방향을 훨씬 잘 바꿔요',say:'부엉이 야간 비행사 밤톨의 차. 밤하늘을 날던 솜씨 그대로예요.',hi:'밤톨: 이륙 준비 끝. 부엉!',w:2.05,l:4.9,tail:[.36,.76,2.38],ex:[.22,.62,2.48],flame:[.35,.8,1.45],make:()=>{const Ow='#7a5a40',Lt='#d9c09a',Y='#ffd23c';return{
+  body:[{g:loft([[-2.5,.2,.35,.5,.56],[-2.1,.5,.28,.62,.7],[-1.4,.72,.24,.72,.82],[-.5,.78,.22,.74,.84],[.5,.8,.22,.76,.86],[1.4,.8,.24,.78,.88],[2.1,.7,.3,.76,.82],[2.45,.55,.38,.7,.76]],.85)},
+   ...pair(s=>[box(.62,.05,.78,s*1.02,.6,.6,0,0,[0,s*.5,s*-.08]),box(.04,.4,.42,s*.44,1.02,2.08,0,0,[-.45,0,s*.15])])],
+  dark:[box(1.08,.04,1.2,0,.86,.1,'#0b0b15'),box(1.2,.3,.05,0,1.0,-.6,'#0b1a2a',0,[-.6,0,0]),...pair(s=>[box(.04,.04,2.4,s*.79,.56,-.1,'#f4f6fb')]),
+   {g:new T.CylinderGeometry(.24,.3,.5,16).rotateX(Math.PI/2),p:[0,.62,2.35],c:'#2a2c38'},{g:new T.CylinderGeometry(.18,.18,.06,16).rotateX(Math.PI/2),p:[0,.62,2.6],c:'#0a0a10'},box(1.5,.2,.15,0,.34,-2.2,'#101018'),
+   // 운전사 밤톨: 부엉이 야간 비행사
+   {g:new T.TorusGeometry(.19,.035,8,20),p:[0,1.12,-.3],r:[-.7,0,0],c:'#15151d'},
+   egg(.34,.38,.3,0,1.14,.14,Ow),egg(.24,.3,.14,0,1.12,-.02,Lt),egg(.35,.32,.31,0,1.62,.08,Ow),...pair(s=>[egg(.15,.15,.08,s*.14,1.64,-.17,Lt),egg(.1,.1,.05,s*.14,1.65,-.22,Y),egg(.055,.06,.03,s*.14,1.65,-.26,'#0c0a0a'),{g:new T.ConeGeometry(.07,.22,6),p:[s*.24,1.96,.08],r:[0,0,s*-.35],c:Ow},egg(.08,.22,.12,s*.35,1.16,-.06,Ow,[.9,0,s*.5])]),
+   {g:new T.ConeGeometry(.05,.13,6).rotateX(-Math.PI/2+.6),p:[0,1.52,-.28],c:'#e0a030'},egg(.36,.14,.33,0,1.82,.1,'#5a3a24'),box(.6,.04,.04,0,1.8,-.18,'#2a2c38'),...pair(s=>[{g:new T.TorusGeometry(.07,.025,6,14),p:[s*.13,1.86,-.2],c:'#2a2c38'}]),
+   ...[0,1,2].map(i=>box(.12,.04,.4,-.08+i*.05,1.36-i*.04,.5+i*.32,'#f4f6fb',0,[.2+i*.15,0,0])),
+   box(1.8,.06,3.2,0,.13,0,'#0c0c12'),...arch(-1.42,.4,.78,.36),...arch(1.38,.41,.8,.36),...four(.84,-1.42,.34,.86,1.38,.35)],
+  light:[...pair(s=>[round(s*.28,.55,-2.52,.13,Y),round(s*.28,.55,-2.525,.05,'#fff8e0'),box(.05,.05,.12,s*1.3,.58,.66,s>0?'#3aff7a':'#ff3a4a',1),box(.2,.04,.03,s*.35,.76,2.43,'#ff2438',1)]),{g:new T.TorusGeometry(.2,.03,8,22),p:[0,.62,2.61],c:'#8fd8ff'}]}}},
  // 단체전 크레딧이나 코드로만 여는 차. 몸은 털색 그대로, 고른 색은 권투 장갑과 조끼에 칠한다
  {id:'kangpu',name:'캥푸',type:'개사기차',st:[13,13,10,9,13],lock:['kp',1,'팀전 크레딧 3,000개 또는 비밀 코드'],say:'이건 반칙이에요. 니트로를 켜면 폴짝 뛰어서 앞차를 넘어가요.',w:2,l:4.5,tail:[.7,.78,2.02],ex:[.42,.42,2.1],cam:.45,hop:1,flame:[1.3,.55,.12],make:()=>{const F='#b8743a',L='#f0cf9d',D='#7d4a22',ball=(rx,ry,rz,x,y,z,c,r)=>({g:new T.SphereGeometry(1,18,13).scale(rx,ry,rz),p:[x,y,z],c,r});return{
   body:[...pair(s=>[ball(.33,.31,.36,s*.72,.98,-2.2),ball(.13,.15,.17,s*.47,1.08,-2.24),{g:cyl(.24,.16,16).rotateY(Math.PI/2),p:[s*.72,.96,-1.86]}]),{g:loft([[-1.42,.4,.62,1,1.2],[-1.1,.76,.5,1.12,1.42],[-.6,.92,.44,1.14,1.36],[-.1,.955,.42,1.08,1.28],[.16,.93,.44,1.04,1.22]],.9)},box(.6,.05,.5,0,1.36,1.02,0,0,[.35,0,0])],
@@ -381,6 +451,8 @@ const KARTS=[
   light:[...pair(s=>[round(s*.7,.78,1.98,.13,'#ff2438'),round(s*.62,.62,-1.86,.12,'#eaf6ff')])]}}}];
 // 드리프트(c): 2027.01.01에 모든 차를 조금씩 올렸다(꺾임 +5%, 미끄러짐 -4%, 부스터 모이는 속도 +5%, 속도 손실 -5%). 차마다의 차이(c-5 항)는 그대로다
 KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=21*(1+(c-5)*.04);k.dp=.317*(1-(c-5)*.05);k.fill=.21*(1+(c-5)*.16);k.scrub=.209*(1-(c-5)*.15);k.m=.4+.12*d});
+// 새 차의 특기는 파츠 효과와 같은 이름(p_*)으로 차에 붙는다. 파츠를 끼우면 그 위에 더해진다
+KARTS.forEach(k=>{for(const f in k.perk||{})k['p_'+f]=k.perk[f]});
 const kartGeo=k=>k.geo||(k.geo=(()=>{WP.length=0;const m=k.make(),wh=WP.slice();return{wh,body:merge(m.body),dark:merge(m.dark),light:merge(m.light)}})());
 const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t};
 const KR='"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
@@ -1600,13 +1672,14 @@ const VMAX=70;
 /* 차고: 잠금은 달린 결과로만 풀린다 */
 // 지난 시즌에 이룬 것(코스 이름에 2가 없는 기록)도 그대로 인정한다
 const have={drift:()=>Object.keys(save.mis).length>1?8:save.turbo|0,win:()=>new Set(Object.keys(save.win).map(base)).size,finish:()=>COURSES.filter(c=>save.best[c.id]||save.best[c.id+'~p']||save.best[c.old]).length,ice:()=>save.win.ice||save.win.ice2?1:0,kp:()=>save.kp?1:0};
-const prog=k=>k.lock?[Math.min(k.lock[1],have[k.lock[0]]()),k.lock[1]]:[1,1],open=k=>{const [a,b]=prog(k);return a>=b};
+const prog=k=>k.buy?[save.kb[k.id]?1:0,1]:k.lock?[Math.min(k.lock[1],have[k.lock[0]]()),k.lock[1]]:[1,1],open=k=>{const [a,b]=prog(k);return a>=b};
 let ki=Math.max(0,KARTS.findIndex(k=>k.id===save.kart));if(!open(KARTS[ki]))ki=0;
 const me={k:KARTS[ki],car:raceCar(PAINT[save.color][1],ki),s:0,x:0,v:0,vx:0,st:0,yaw:0,roll:0,nit:.35,on:false,dr:false,inv:0,near:0,best:0,h:0,vy:0,air:false,sq:1,sv:0,dt:0,dg:0,tb:0,ts:0,pb:0,turbos:0,fall:0};
 const beams=headG.map(g=>{const m=new T.Mesh(g,headM);m.renderOrder=3;m.frustumCulled=false;me.car.add(m);return m});scene.add(me.car);dress(me.car,eqNow());
 function setKart(i){if(i!==ki){ki=i;const o=me.car;tune();me.car=dress(raceCar(PAINT[save.color][1],i),eqNow());beams.forEach(b=>me.car.add(b));scene.remove(o);scene.add(me.car);o.userData.p.dispose()}}
 const RC=['#e9ecf2','#0f938d','#ffae00','#2434c8','#7c828e','#f0661a','#16171d'];
-const RK=[0,3,1,5,2,4,6];const riv=RC.map((c,i)=>{const car=raceCar(c,RK[i]);scene.add(car);return{car,s:0,x:0,v:0,tx:0,i,w:car.userData.w,l:car.userData.l,m:car.userData.m,race:1,yaw:0,dy:0}});
+// 라이벌이 타는 차. 새 차도 몇 대 섞어서 보여 준다
+const RK=['rudolph','sled','icicle','foxfire','blizzard','clunker','glider'].map(id=>Math.max(0,KARTS.findIndex(k=>k.id===id)));const riv=RC.map((c,i)=>{const car=raceCar(c,RK[i]);scene.add(car);return{car,s:0,x:0,v:0,tx:0,i,w:car.userData.w,l:car.userData.l,m:car.userData.m,race:1,yaw:0,dy:0}});
 /* EXTREME: 차가 폭주하고, 제한 시간이 끝나면 검은 캥푸에게 잡힌다 */
 let exs=false,tl=0,caught=0,exT=0,darkV=0,hb_=0;
 // 폭주한 차: 최고 속도, 가속, 드리프트가 모두 오른다. 드리프트 중에는 오히려 더 빨라진다
@@ -2089,6 +2162,9 @@ $('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)retu
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0101car',d:'2027.01.01',t:'크레딧으로 사는 새 차 다섯 대',p:[
+  ['새 차',['차고에서 크레딧으로 바로 살 수 있는 차 다섯 대가 생겼어요. 500부터 2,200까지예요.','차마다 운전사가 한 명씩 타고, 특기가 하나씩 있어요.']],
+  ['운전사',['펭귄 택배기사 뽀득, 수달 뱃사공 몽실, 여우 곡예사 불씨, 너구리 정비사 땅콩, 부엉이 야간 비행사 밤톨이에요.','라이벌들도 가끔 새 차를 타고 나와요.']]]},
  {id:'0101a',d:'2027.01.01',t:'개인전이 생겼어요',p:[
   ['개인전',['친구와 대결 방에서 방장이 팀전과 개인전을 고를 수 있어요.','개인전은 팀 없이 1등부터 꼴찌까지 순위를 가려요.','순위대로 크레딧을 받아요. 1등은 20에 5를 더 받고, 꼴찌도 끝까지 달리면 8을 받아요. 사람이 많을수록 조금씩 더 받아요.']],
   ['거인의 방',['침대 이불 위가 울렁거려서 어지럽다는 이야기가 있어서 평평하게 폈어요.']],
@@ -2126,13 +2202,13 @@ $('nwB').onclick=()=>{newsDraw();$('news').classList.add('on');$('nwL').scrollTo
 /* ---------- 내 차고 저장: 가입 없이 만들어지는 계정과 이어하기 코드 ---------- */
 const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',te=new TextEncoder,H=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),UH=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
   let state=ok?'load':'off',last='',tm=0,at=0,busy=false,msg='';
-  const F=['best','by','win','mis','turbo','kp','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
+  const F=['best','by','win','mis','turbo','kp','kb','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
   const data=()=>{const o={};for(const f of F)if(save[f]!==undefined)o[f]=save[f];return o};
   const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw{status:r.status};return r.json()};
   // 두 기기의 기록을 합친다: 좋은 쪽만 남기므로 어느 쪽도 잃지 않는다
   function join(d,adopt){if(!d||typeof d!=='object')return;const O=f=>d[f]&&typeof d[f]==='object'?d[f]:{};
     for(const [c,t] of Object.entries(O('best')))if(typeof t==='number'&&t>0&&!(save.best[c]<=t)){save.best[c]=t;save.by[c]=O('by')[c]||'rudolph'}
-    for(const f of['win','mis','ex'])Object.assign(save[f],O(f));for(const f of['exp','ext','pt'])for(const [k,v] of Object.entries(O(f)))if(typeof v==='number')save[f][k]=Math.max(save[f][k]|0,v|0);
+    for(const f of['win','mis','ex'])Object.assign(save[f],O(f));for(const [k,v] of Object.entries(O('kb')))if(v===1&&KARTS.some(q=>q.id===k&&q.buy))save.kb[k]=1;for(const f of['exp','ext','pt'])for(const [k,v] of Object.entries(O(f)))if(typeof v==='number')save[f][k]=Math.max(save[f][k]|0,v|0);
     for(const p of PTS){save.pt[p.id]=Math.min(3,save.pt[p.id]|0);const v=O('gp')[p.id],m=save.gp[p.id];if(typeof v==='number'&&(m===undefined||(gNeg(p)?v<m:v>m)))save.gp[p.id]=v}
     save.turbo=Math.max(save.turbo|0,d.turbo|0);if(d.kp)save.kp=1;if(!save.ci||typeof save.ci!=='object')save.ci={};for(const [k,v] of Object.entries(O('ci')))if(typeof v==='number')save.ci[k]=Math.max(save.ci[k]|0,v|0);if(d.rfd)save.rfd=1;if(!save.rf&&typeof d.rf==='string'&&/^p-[0-9a-f]{16}$/.test(d.rf))save.rf=d.rf;save.ce=Math.max(save.ce|0,d.ce|0);save.cs=Math.max(save.cs|0,d.cs|0);save.cr=Math.max(0,save.ce-save.cs);
     for(const [s] of SLOT)if(adopt||!save.eq[s])if(ptId(O('eq')[s]))save.eq[s]=O('eq')[s];
@@ -2224,7 +2300,7 @@ const FAQ=[
  ['기록과 크레딧은 어디에 저장되나요?','이 기기의 브라우저에 저장되고, 서버에 연결되면 내 차고에도 자동으로 저장돼요. 브라우저 데이터를 지우기 전에 이어하기 코드를 만들어 두세요.'],
  ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 이어하기 코드를 만들고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
  ['크레딧은 어떻게 모아요?','친구와 팀전이나 개인전을 끝까지 달리면 받아요. 팀전은 이기면 20, 지면 8이고, 개인전은 1등 20부터 꼴찌 8까지 순위대로 받아요. 1등은 5를 더 받고, 사람이 많을수록 조금씩 더 받아요. 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
- ['크레딧으로 무엇을 할 수 있나요?','캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
+ ['크레딧으로 무엇을 할 수 있나요?','차고에서 새 차 다섯 대(500~2,200)와 캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
  ['친구 초대 보상은 언제 들어와요?','친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 +150 크레딧이 쌓여요. 하루 5명까지이고, 같은 곳에서 여러 번 들어온 건 한 번만 쳐요. 미션 창을 열거나 게임을 다시 열면 들어와요. 친구도 +100 크레딧을 받아요.'],
  ['파츠는 어떻게 얻어요?','맵마다 전용 파츠가 있어요. 그 맵을 혼자 달려 도전을 깨면 얻고, 더 어려운 도전을 깨면 ★★★까지 강해져요. 유니크 파츠는 크레딧으로만 얻어요.'],
  ['파츠를 끼우면 랭킹은 어떻게 돼요?','파츠를 끼운 기록은 파츠 랭킹에서 따로 겨뤄요. 순정 랭킹은 파츠 없이 달린 기록만 있어요.'],
@@ -2275,9 +2351,9 @@ $('gBuy').onclick=()=>{$('gate').classList.remove('on');pick(needI(gc))};
 const STAT=['최고 속도','가속','드리프트','무게','니트로'];
 let gi=ki,garR=false;
 const garBtn=()=>{const pn=PTV.filter(ptLv).length;$('ptB').textContent=$('kPt').textContent=`파츠 ${pn}/${PTV.length}`;const n=KARTS.filter(open).length;$('gN').textContent=KARTS[ki].name;$('gT').textContent=`차 바꾸기 (${n}/${KARTS.length})`;$('gC').style.background=PAINT[save.color][1]};
-function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type;$('kS').textContent=k.say;
+function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type+(k.who?' · 운전사 '+k.who:'');$('kS').textContent=k.say;$('kW').hidden=!k.pk;$('kW').textContent=k.pk?'특기: '+k.pk:'';
   $('kB').innerHTML=STAT.map((t,i)=>`<div><span>${t}</span><u><i style="width:${k.st[i]*10}%"></i></u></div>`).join('');
-  $('kL').hidden=ok;$('kL').textContent=ok?'':`잠김: ${k.lock[2]}`+(b>1?` (${a}/${b})`:'');$('kGo').disabled=!ok;$('kGo').textContent=ok?'이 차로 결정':'아직 잠겨 있어요';kpDraw(k,ok);
+  $('kL').hidden=ok;$('kL').textContent=ok||!k.lock?'':`잠김: ${k.lock[2]}`+(b>1?` (${a}/${b})`:'');$('kGo').disabled=!ok;$('kGo').textContent=ok?'이 차로 결정':'아직 잠겨 있어요';kpDraw(k,ok);
   $('kD').innerHTML=KARTS.map((q,i)=>`<button id="kart-${i}" aria-label="${q.name}${open(q)?'':' (잠김)'}" aria-pressed="${i===gi}" class="${open(q)?'':'lk'}"></button>`).join('');KARTS.forEach((q,i)=>$('kart-'+i).onclick=()=>{gi=i;garDraw()});
   $('colors').innerHTML=PAINT.map((p,i)=>`<button id="color-${i}" aria-label="${p[0]}" aria-pressed="${i===save.color}"><i style="background:${p[1]}"></i></button>`).join('');
   PAINT.forEach((p,i)=>$('color-'+i).onclick=()=>{save.color=i;store();me.car.userData.p.color.set(p[1]);PAINT.forEach((q,j)=>$('color-'+j).setAttribute('aria-pressed',j===i))})}
@@ -2286,11 +2362,13 @@ function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()
 // 캥푸: 크레딧으로 사거나 비밀 코드로 연다. 코드는 해시로만 넣어 둔다
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-race:'+v.normalize('NFC').replace(/\s/g,'').toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const CODE='65d1f5ebe73d023ff617699133da4962685a7180e7e54d44c1bf69a8ff8f97ac',codeF=$('codeF');
-function kpDraw(k,ok){if(!codeF)return;const w=k.id==='kangpu'&&!ok,c=save.cr|0;codeF.hidden=!w;if(!w)return;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+PRICE.toLocaleString()+' (팀전, 개인전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<PRICE;$('kGo').textContent=c<PRICE?'크레딧이 모자라요':'크레딧 '+PRICE.toLocaleString()+'으로 열기'}
+function kpDraw(k,ok){const kp=k.id==='kangpu'&&!ok,w=kp||k.buy&&!ok,c=save.cr|0,n=k.buy||PRICE;if(codeF)codeF.hidden=!kp;if(!w)return;$('kL').hidden=false;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+n.toLocaleString()+' (팀전, 개인전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<n;$('kGo').textContent=c<n?'크레딧이 모자라요':'크레딧 '+n.toLocaleString()+'으로 열기'}
+// 크레딧으로 사는 차: 산 차는 save.kb에 남고 다른 기기와 합쳐진다. 운전사가 인사한다
+function kbBuy(k){if(!k.buy||open(k)||(save.cr|0)<k.buy)return;save.cs=(save.cs|0)+k.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.kb[k.id]=1;store();garDraw();garBtn();audio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,60]);$('kS').textContent=k.hi}
 function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);$('kS').textContent='캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.'}
 if(codeF){const i=$('code');i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)});codeF.addEventListener('submit',async e=>{e.preventDefault();const v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===CODE)kpOpen();else{$('kL').textContent='그 코드는 아니에요.';buzz(60)}})}
 const garMove=d=>{gi=(gi+d+KARTS.length)%KARTS.length;garDraw()};
-$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
+$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.buy){kbBuy(k);return}if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
 {let x0=null;const g=$('garage');g.addEventListener('pointerdown',e=>x0=e.target.closest('button')?null:local(e)[0]);g.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(local(e)[0]-x0)>45)garMove(local(e)[0]<x0?1:-1);x0=null})}
 addEventListener('keydown',e=>{if(mode!=='menu'||$('rank').classList.contains('on')||$('parts').classList.contains('on')||$('news').classList.contains('on')||$('acct').classList.contains('on')||$('gate').classList.contains('on')||/INPUT/.test(document.activeElement.tagName))return;if(garage){if(e.key==='ArrowRight')garMove(1);if(e.key==='ArrowLeft')garMove(-1);if(e.key==='Escape')garClose(0);return}if(e.key==='ArrowRight')pick(Math.min(COURSES.length-1,save.course+1));if(e.key==='ArrowLeft')pick(Math.max(0,save.course-1))});
 
@@ -2302,7 +2380,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={kbBuy,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

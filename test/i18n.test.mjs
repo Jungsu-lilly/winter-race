@@ -63,7 +63,8 @@ test('숫자가 끼는 문장', () => {
     '입구에서 잡혔어요. 캥푸가 하품했어요. 그래도 12% 더 갔어요.': 'Caught at the entrance. Kangpu yawned. Still, you got 12% further than before.',
     '난이도 보라 별 5개': 'Difficulty purple 5 stars', '5/12 모음, 별 9/36': '5/12 collected, 9/36 stars', '빨강 팀 3': 'Red team 3', '캥푸 120m 뒤': 'Kangpu 120 m behind',
     '초대로 온 친구 3명 · 오늘 1/5': 'Friends who joined: 3 · today 1/5', '연속 3일째': 'Streak: 3 days', '+300 크레딧: 초대한 친구가 첫 판을 끝냈어요!': '+300 credits: a friend you invited finished their first race!',
-    '12,000 크레딧': '12,000 credits', '3등!': '#3!', '철수 1등!': '철수 wins!', 'Jun님이 개인전에 초대했어요! 방 코드 ABCDE': 'Jun invited you to a solo race! Room code ABCDE', '+40 크레딧': '+40 credits', '크레딧 1,234 / 6,000': 'Credits 1,234 / 6,000', '크레딧 6,000으로 열기': 'Unlock for 6,000 credits'
+    '12,000 크레딧': '12,000 credits', '3등!': '#3!', '철수 1등!': '철수 wins!', 'Jun님이 개인전에 초대했어요! 방 코드 ABCDE': 'Jun invited you to a solo race! Room code ABCDE', '+40 크레딧': '+40 credits', '크레딧 1,234 / 6,000': 'Credits 1,234 / 6,000', '크레딧 6,000으로 열기': 'Unlock for 6,000 credits',
+    '배달 버기 · 운전사 뽀득': 'Delivery buggy · driver Ppodeuk', '특기: 드리프트 부스터가 더 오래 가요': 'Perk: Drift boosts last longer', '크레딧 500으로 열기': 'Unlock for 500 credits'
   };
   for (const [k, v] of Object.entries(cases)) assert.equal(en.tr(k), v);
 });

@@ -2029,7 +2029,7 @@ const net=(()=>{
   const col=p=>solo?PC[p.i%8]:TC[p.team],clock=()=>Date.now()+off0,say_=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))},mine=()=>R&&R.pl.find(p=>p.i===me_),host=()=>R&&R.host===me_;
   const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const link=()=>SHARE||location.href.split(/[?#]/)[0]+'?room='+code;
-  const url0=c=>{try{history.replaceState(null,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+  const url0=c=>{try{history.replaceState(history.state,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
   const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.',ban:'이 기기는 운영 정책에 따라 팀전에 들어갈 수 없어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
     clearTimeout(tm);const u=new URL(api+'/room',location.href);u.protocol=u.protocol.replace('http','ws');
@@ -2430,7 +2430,8 @@ $('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick
 $('next').onclick=()=>{if(document.body.classList.contains('dead')){toMenu();return}save.course=nextC();if(COURSES[save.course].ex&&!seen[COURSES[save.course].id]){store();toMenu();gateOpen(COURSES[save.course]);return}store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
 // 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
-const kk=$('kakao');if(kk&&/KAKAOTALK/i.test(navigator.userAgent)){kk.hidden=false;kk.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
+// 지금은 메뉴의 앱 설치 버튼이 같은 일을 해서(앱 안 브라우저면 크롬·사파리로 여는 안내) 이 버튼은 숨겨 둔다
+const kk=$('kakao');if(kk)kk.hidden=true;
 const GFX={auto:'그래픽 자동',high:'그래픽 높음',low:'그래픽 절약'};
 function gfx(){for(const i of['gfx1','gfx2'])$(i).textContent=GFX[save.gfx]||GFX.auto}
 for(const i of['gfx1','gfx2'])$(i).onclick=()=>{const k=Object.keys(GFX);save.gfx=k[(k.indexOf(save.gfx)+1)%3];store();lvl=save.gfx==='low'?0:2;PR=Math.min(devicePixelRatio||1,save.gfx==='low'?1:2);size();gfx()};
@@ -2454,14 +2455,28 @@ if(tap){if(!fsCan()||fsOn()||APP)tap.hidden=true;tap.onclick=async()=>{tap.oncli
    안드로이드 크롬은 브라우저의 설치 창을 띄우고, 아이폰은 공유 → 홈 화면에 추가 방법을 보여 준다.
    itch.io처럼 iframe 안에서는 설치할 수 없어서 게임 사이트(race-home)로 안내한다. 설치한 앱 안에서는 버튼을 숨긴다 */
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,AND=/Android/i.test(UA),KAKAO=/KAKAOTALK/i.test(UA);
+/* 앱 안 브라우저(카카오톡, 인스타그램, 페이스북, 네이버, 라인, 밴드, 에브리타임, 다음·카카오 앱)는 홈 화면 설치를 못 한다.
+   앱 설치 버튼을 그대로 보이고, 누르면 크롬(아이폰은 사파리)에서 다시 여는 방법을 보여 준다.
+   카카오톡은 카카오가 만든 주소(kakaotalk://web/openExternal)로, 라인은 openExternalBrowser=1로, 다른 안드로이드 앱은 크롬 intent 주소로 바로 넘긴다.
+   아이폰의 다른 앱은 바로 넘길 길이 없어서 메뉴에서 'Safari로 열기'를 고르거나 주소를 복사해 사파리에 붙여 넣게 한다 */
+const INAPP=KAKAO?'kakao':/\bLine\//.test(UA)?'line':/Instagram|FBAN|FBAV|FB_IAB|FBIOS|NAVER\(inapp|DaumApps|BAND\/|everytimeApp|Barcelona/i.test(UA)?'app':'';
+function extUrl(){const u=location.href.split('#')[0];if(INAPP==='kakao')return'kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+  if(INAPP==='line'){const x=new URL(u);x.searchParams.set('openExternalBrowser','1');return x.href}
+  if(AND&&/^https:\/\//.test(u))return'intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';return''}
 const PHONE=IOS||AND||matchMedia('(pointer:coarse)').matches,GOHOME=!TOPW&&/^https:\/\//.test(HOME);
 let bip=null;
-function inShow(){$('inB').hidden=APP||KAKAO||!(TOPW?bip||PHONE:GOHOME&&PHONE)}
+function inShow(){$('inB').hidden=APP||!(INAPP&&TOPW||(TOPW?bip||PHONE:GOHOME&&PHONE))}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;inShow()});
 addEventListener('appinstalled',()=>{bip=null;$('inB').hidden=true;$('inst').classList.remove('on')});
 function instOpen(){const L=$('inL'),li=a=>a.map(t=>`<li>${t}</li>`).join(''),code=save.ac&&IOS&&TOPW;
-  $('inG').hidden=TOPW;$('inK').hidden=!code;if(code)$('inC').textContent=save.ac.replace(/(.{4})(?=.)/g,'$1-');
-  if(!TOPW){$('inH').textContent='게임 사이트에서 설치해요';L.innerHTML=li(['이 창(itch.io 같은 사이트 안)에서는 앱으로 설치할 수 없어요.','아래 버튼으로 게임 사이트를 열고, 메뉴의 앱 설치를 누르세요.']);$('inG').href=HOME;$('inN').textContent=HOME.replace(/^https:\/\//,'').replace(/\/$/,'')}
+  const G=$('inG');G.hidden=TOPW;G.onclick=null;G.target='_blank';G.textContent='게임 사이트 열기';$('inK').hidden=!code;if(code)$('inC').textContent=save.ac.replace(/(.{4})(?=.)/g,'$1-');
+  if(TOPW&&INAPP){const ext=extUrl(),cr=!IOS;$('inH').textContent=cr?'크롬에서 열어야 설치할 수 있어요':'사파리에서 열어야 설치할 수 있어요';$('inK').hidden=true;G.hidden=false;
+    L.innerHTML=li(cr?[ext?'아래 버튼을 눌러요. 안 열리면 오른쪽 위 메뉴(⋮)에서 다른 브라우저로 열기를 골라요.':'오른쪽 위 메뉴(⋮)에서 다른 브라우저로 열기를 골라요.','크롬에서 열리면 메뉴의 앱 설치를 다시 눌러요.']
+      :[ext?'아래 사파리에서 열기를 눌러요.':'화면 아래나 위의 메뉴(⋯ 또는 공유 버튼)에서 Safari로 열기를 골라요. 없으면 아래 버튼으로 주소를 복사해 사파리에 붙여 넣어요.','사파리에서 열리면 메뉴의 앱 설치를 다시 눌러요.']);
+    $('inN').textContent=INAPP==='kakao'?'카카오톡 안의 브라우저에서는 홈 화면에 설치할 수 없어요. 여기서 모은 크레딧과 차는 내 차고(사람 모양 버튼)의 복구 코드로 옮길 수 있어요.':'이 앱 안의 브라우저에서는 홈 화면에 설치할 수 없어요. 여기서 모은 크레딧과 차는 내 차고(사람 모양 버튼)의 복구 코드로 옮길 수 있어요.';
+    if(ext){G.href=ext;G.target='_self';G.textContent=!cr?'사파리에서 열기':INAPP==='app'?'크롬에서 열기':'브라우저에서 열기'}
+    else{G.href='#';G.textContent='주소 복사';G.onclick=e=>{e.preventDefault();const done=()=>{G.textContent='주소를 복사했어요'};try{navigator.clipboard.writeText(location.href).then(done,()=>{G.textContent=location.href})}catch(_){G.textContent=location.href}}}}
+  else if(!TOPW){$('inH').textContent='게임 사이트에서 설치해요';L.innerHTML=li(['이 창(itch.io 같은 사이트 안)에서는 앱으로 설치할 수 없어요.','아래 버튼으로 게임 사이트를 열고, 메뉴의 앱 설치를 누르세요.']);$('inG').href=HOME;$('inN').textContent=HOME.replace(/^https:\/\//,'').replace(/\/$/,'')}
   else if(IOS){$('inH').textContent='아이폰·아이패드';L.innerHTML=li(['공유 버튼(네모에 위쪽 화살표)을 눌러요. 사파리는 화면 아래, 크롬은 주소창 오른쪽에 있어요.','목록을 올려 홈 화면에 추가를 골라요.','오른쪽 위의 추가를 누르면 홈 화면에 Snow Drift 아이콘이 생겨요.']);$('inN').textContent='아이콘으로 열면 주소창 없이 전체 화면으로 달려요.'}
   else{$('inH').textContent=AND?'안드로이드':'이 브라우저';L.innerHTML=li(['브라우저 메뉴(⋮ 또는 ≡)를 열어요.','앱 설치 또는 홈 화면에 추가를 눌러요.','홈 화면에 생긴 Snow Drift 아이콘으로 열면 주소창 없이 전체 화면으로 달려요.']);$('inN').textContent='이미 설치했다면 홈 화면의 아이콘으로 여세요.'}
   $('inst').classList.add('on')}
@@ -2506,6 +2521,19 @@ $('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('
 {let x0=null;const g=$('garage');g.addEventListener('pointerdown',e=>x0=e.target.closest('button')?null:local(e)[0]);g.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(local(e)[0]-x0)>45)garMove(local(e)[0]<x0?1:-1);x0=null})}
 addEventListener('keydown',e=>{if(mode!=='menu'||$('rank').classList.contains('on')||$('parts').classList.contains('on')||$('news').classList.contains('on')||$('acct').classList.contains('on')||$('gate').classList.contains('on')||/INPUT/.test(document.activeElement.tagName))return;if(garage){if(e.key==='ArrowRight')garMove(1);if(e.key==='ArrowLeft')garMove(-1);if(e.key==='Escape')garClose(0);return}if(e.key==='ArrowRight')pick(Math.min(COURSES.length-1,save.course+1));if(e.key==='ArrowLeft')pick(Math.max(0,save.course-1))});
 
+/* ---------- 폰 뒤로가기 ----------
+   안드로이드 뒤로 키·뒤로 제스처를 누르면 게임이 꺼지지 않고, 맨 위에 열린 창부터 하나씩 닫힌다.
+   창이 하나라도 열리면 브라우저 기록을 한 칸 쌓고, 뒤로 가면 그 칸을 쓰며 맨 위 창을 닫는다. 아직 열린 창이 있으면 다시 한 칸 쌓는다.
+   화면 버튼으로 다 닫으면 쌓아 둔 칸을 치워서, 메뉴에서 뒤로 한 번이면 평소처럼 나간다. */
+const back=(()=>{const on=i=>$(i).classList.contains('on'),tap=i=>()=>$(i).click(),K='sdc';let armed=false,skip=0;
+  const W=[['inst','inX'],['faq','fqX'],['msn','msX'],['acct','acX'],['news','nwX'],['parts','ptX'],['rank','rClose']]; // 문서에서 뒤에 있는 창이 위에 그려진다
+  function top(){if(on('chat'))return tap('chX');if(on('gate'))return tap('gBack');for(const[l,b]of W)if(on(l))return tap(b);if(garage)return()=>garClose(0);
+    if(mode==='race')return on('paused')?tap('resume'):()=>pause(true);if(mode==='end')return tap('home');if(on('room'))return $('rmX').style.visibility==='hidden'?()=>{}:tap('rmX');return null}
+  const mine=()=>!!(history.state&&history.state[K]);
+  function sync(){const t=top();try{if(t&&!armed){history.pushState({[K]:1},'');armed=true}else if(!t&&armed){armed=false;if(mine()){skip++;history.back()}}}catch(e){}}
+  addEventListener('popstate',()=>{if(skip){skip--;if(!mine())return}armed=mine();if(armed)return sync();const t=top();if(t)t();sync()});
+  const mo=new MutationObserver(()=>queueMicrotask(sync));for(const e of document.querySelectorAll('.layer,#chat,#rmX'))mo.observe(e,{attributes:true,attributeFilter:['class','style']});
+  return{top,sync,get armed(){return armed}}})();
 /* ---------- 반복 ---------- */
 let pt=0,acc=0,fc=0,slow=0;
 function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pausedF||document.hidden)return;const dt=cl(raw,.001,.05);
@@ -2514,7 +2542,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={back,instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

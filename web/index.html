@@ -311,7 +311,7 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 @container app (max-height:560px){#menu .row:first-child{flex-wrap:nowrap}#menu .row:first-child>*,#menu .row:first-child .tb{order:0}#menu .row:first-child .tb{flex:none;padding:0 16px;font-size:15px}#menu .row:first-child{gap:8px}#goal{top:calc(72px + var(--st));font-size:15px}.ex #goal{top:calc(70px + var(--st))}#kPt{height:36px}
 @container app (max-height:350px){#goal{top:calc(100px + var(--st));font-size:14px}.ex #goal{top:calc(62px + var(--st))}}
 #parts{background:linear-gradient(90deg,rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 44%);align-items:flex-end}#ptW{width:76%;max-width:760px;height:100%;grid-template-columns:.85fr 1.15fr;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px}.hd,#ptS{grid-column:1/3}.hd h2{font-size:26px}#ptS button{min-height:40px;padding:4px 9px}#ptD{padding:9px 12px}#ptD p,#ptD #pdG p{font-size:13.5px;line-height:1.3}#pdS{gap:4px}#pdG span{padding:4px 2px}#pdN{font-size:17px}#ptD .two button{height:40px;font-size:15px}.pg{grid-template-columns:1fr;gap:5px}.pg button{grid-template-columns:auto 1fr auto;min-height:40px;padding:4px 10px}.pg i{grid-row:1;height:22px;width:10px}.pg b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg small{font-size:12px}
-#acct>div{max-width:860px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:9px}#acct .hd,#acM{grid-column:1/3}}
+#acct>div{max-width:860px;display:grid;grid-template-columns:1fr 1fr;align-content:safe center;gap:9px}#acct .hd,#acM{grid-column:1/3}}
 </style>
 <section id="parts" class="layer" role="dialog" aria-label="파츠"><div id="ptW">
   <div class="hd"><h2>파츠</h2><span id="ptT"></span><button class="icon" id="ptX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -420,6 +420,8 @@ body.rot #chL{touch-action:none}@container app (max-width:560px){#rmT{font-size:
 #ptL button.uq b{color:#ffd23c}#ptL button.uq{box-shadow:inset 0 0 0 2px rgba(255,210,60,.55)}#pdG .gz{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0}#pdG .gz i{display:block;height:100%;background:linear-gradient(90deg,#ffb400,#ffe27a)}
 </style>
 <style>
+/* 창을 아래로 내려도 제목 줄의 닫기 버튼이 위에 붙어 있다 (폰에서 내 차고·미션·앱 설치 창) */
+#news .hd,#acct .hd,#msn .hd,#faq .hd,#inst .hd{position:sticky;top:0;z-index:2;background:#140830;padding:4px 0 8px;margin:-4px 0 -8px}
 /* PC 넓은 화면: 배치는 그대로 두고 폭·크기만 맞춘다 */
 .rl .qk{width:auto;flex:none}.rl h3>span:first-child{white-space:nowrap}
 @media (hover:hover) and (pointer:fine){#view1,#view2{display:none}}

@@ -68,4 +68,11 @@ try {
       await step('back-clean', async () => { const l0 = await ev(() => history.length); await click('nwB'); await p.waitForTimeout(300); await click('nwX'); await p.waitForTimeout(600); bk.push(['button close keeps one entry', await ev(() => ({ len: history.length, st: history.state }))]); }); }
     await ctx.close();
   }
+  // 카카오톡(안드로이드)·인스타그램(아이폰) 안의 브라우저에서 앱 설치 버튼을 누른 화면
+  for (const [name, ua] of [['kakao', 'Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36;KAKAOTALK 2610420'], ['insta-ios', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0']]) {
+    try { const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, locale: 'ko-KR', hasTouch: true, isMobile: true, userAgent: ua }), p = await ctx.newPage();
+      await p.addInitScript(() => localStorage.getItem('winter-race') || localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', view: 'port' })));
+      await p.goto(U, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForSelector('#start:not([disabled])', { timeout: 120000, state: 'attached' }); await p.evaluate(() => { const t = document.getElementById('tap'); if (t) t.hidden = true; }); await p.waitForTimeout(1200);
+      await p.screenshot({ path: `${OUT}/inapp-${name}-menu.png` }); await p.evaluate(() => document.getElementById('inB').click()); await p.waitForTimeout(600); await p.screenshot({ path: `${OUT}/inapp-${name}-install.png` });
+      report['inapp-' + name] = await p.evaluate(() => ({ inB: !document.getElementById('inB').hidden, h: document.getElementById('inH').textContent, href: document.getElementById('inG').getAttribute('href') })); await ctx.close(); } catch (e) { console.error(name, e); } }
 } finally { writeFileSync(`${OUT}/audit.json`, JSON.stringify(report, null, 1)); if (b) await b.close(); try { process.kill(-srv.pid); } catch { } }

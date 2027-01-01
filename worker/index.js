@@ -6,12 +6,13 @@
 //   POST /api/scores                 {id, key, nick, car, best:{코스: 초}, by:{코스: 탄 차}}
 //   POST /api/save                   {id, key, data?}  내 차고 읽기, data가 있으면 저장
 //   POST /api/link                   {id, key, code, blob}  이어하기 코드 만들기 (code는 해시, blob은 암호문)
-//   POST /api/open                   {code}  이어하기 코드로 암호문 받기
+//   POST /api/open                   {code}  복구(이어하기) 코드로 암호문 받기. 한 곳에서 한 시간에 20번 넘게 틀리면 잠시 막는다
+//   POST /api/wallet                 {id, key, op?, dev?, item?, day?, i?}  내 크레딧과 산 물건. op: get(기본) | buy | mission
 //   POST /api/invite                 {id, key, by}  초대 링크로 온 사람이 첫 판을 끝냈다고 알린다 (by는 초대한 사람)
 //   POST /api/invites                {id, key}  내가 초대해서 보상을 받는 친구 수
 //   POST /api/admin                  운영자 전용 (Authorization: Bearer <ADMIN_TOKEN>). 차단, 보류된 기록 확인, 금지어. scripts/admin.mjs 참고
 
-import { JUMP, KARTS, SHORTCUT, SUS, badNick, banned, cleanNick, courseOf, extraWords, forgetWords, minMs } from './rules.js';
+import { INV_GET, INV_NEW, JUMP, KARTS, MS_ALL, MS_CR, MS_DAY, SHOP, SHORTCUT, SUS, UNIQUE, badNick, banned, cleanNick, courseOf, dayOf, extraWords, forgetWords, minMs, startCredit } from './rules.js';
 import { MAX, Room } from './room.js';
 export { Room };
 
@@ -78,17 +79,98 @@ async function link(req, env, url) {
   await env.DB.batch([env.DB.prepare('DELETE FROM links WHERE player_id = ?').bind(b.id), env.DB.prepare('INSERT INTO links (code_hash, player_id, blob, updated_at) VALUES (?, ?, ?, ?)').bind(b.code, b.id, b.blob, Date.now())]);
   return json({ ok: true });
 }
+// 코드는 60비트라 맞혀 보기로는 찾을 수 없지만, 한 곳(접속 주소)에서 한 시간에 TRY_MAX번 넘게 틀리면 그 시간이 지날 때까지 막는다
+const TRY_MAX = 20, TRY_WIN = 3600e3;
 async function openLink(req, env, url) {
   const { b, res } = await read(req, env, url, 512); if (res) return res;
   if (!validCode(b.code)) return fail(400, 'code');
-  const r = await env.DB.prepare('SELECT blob FROM links WHERE code_hash = ?').bind(b.code).first();
-  return r ? json({ blob: r.blob }) : fail(404, 'no such code');
+  const db = env.DB, now = Date.now(), k = await sha256('open:' + (req.headers.get('cf-connecting-ip') || 'local'));
+  const t = await db.prepare('SELECT n, at FROM tries WHERE k = ?').bind(k).first();
+  if (t && now - t.at < TRY_WIN && t.n >= TRY_MAX) return fail(429, 'too many tries', { 'retry-after': String(Math.ceil((t.at + TRY_WIN - now) / 1000)) });
+  const r = await db.prepare('SELECT blob FROM links WHERE code_hash = ?').bind(b.code).first();
+  if (r) return json({ blob: r.blob });
+  await db.prepare('INSERT INTO tries (k, n, at) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - at < ?3 THEN n + 1 ELSE 1 END, at = CASE WHEN ?2 - at < ?3 THEN at ELSE ?2 END').bind(k, now, TRY_WIN).run();
+  if (Math.random() < .02) await db.prepare('DELETE FROM tries WHERE at < ?').bind(now - TRY_WIN).run();
+  return fail(404, 'no such code');
+}
+
+// ---------- 크레딧 지갑 ----------
+// 크레딧은 wallet 표의 amount를 더한 값이다. 기기는 '받기', '사기'를 부탁할 뿐이고, 얼마를 주고 빼는지는 서버가 정한다.
+const W = "INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) VALUES (?, ?, ?, ?, ?, ?)";
+async function purse(db, id, day = dayOf(Date.now())) {
+  const [a, o, r] = (await db.batch([
+    db.prepare('SELECT COALESCE(SUM(amount), 0) AS cr FROM wallet WHERE player_id = ?').bind(id),
+    db.prepare("SELECT ref FROM wallet WHERE player_id = ? AND kind = 'buy'").bind(id),
+    db.prepare("SELECT COALESCE(SUM(amount), 0) AS n FROM wallet WHERE player_id = ? AND kind = 'race' AND day = ?").bind(id, day),
+  ])).map(x => x.results);
+  return { cr: a[0].cr, own: o.map(x => x.ref).filter(k => Object.hasOwn(SHOP, k)), race: r[0].n };
+}
+// 'YYYY-MM-DD' → 날짜 번호 (UTC 기준 날짜 수). 잘못된 날짜면 null
+const dayNo = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === 'string' ? s : ''); if (!m) return null; const t = Date.UTC(+m[1], +m[2] - 1, +m[3]), d = new Date(t); return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t / 864e5 : null; };
+const MS_24 = [6, 2]; // 24시간 안에 받을 수 있는 미션 보상 수 (하나씩, 모두 받기). 날짜는 기기 시계라서 하루치의 두 배까지만 허용한다
+async function wallet(req, env, url) {
+  const { b, res } = await read(req, env, url, 4096); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
+  const db = env.DB, id = b.id, hash = await sha256(b.key), now = Date.now(), day = dayOf(now);
+  const keys = () => db.batch(['saves WHERE player_id', 'players WHERE id'].map(t => db.prepare(`SELECT key_hash FROM ${t} = ?`).bind(id)));
+  let [s, p] = (await keys()).map(r => r.results[0]);
+  if (!s && !p) { // 처음 보는 아이디: 이 키로 계정을 만든다 (가입 없는 게스트 계정)
+    await db.prepare("INSERT INTO saves (player_id, key_hash, data, updated_at) VALUES (?, ?, '{}', ?) ON CONFLICT(player_id) DO NOTHING").bind(id, hash, now).run();
+    [s, p] = (await keys()).map(r => r.results[0]);
+  }
+  if (s && s.key_hash !== hash || p && p.key_hash !== hash) return fail(403, 'not yours');
+  const ban = await banned(db, id);
+
+  // 처음이면 기기에 있던 크레딧과 산 물건을 한 번만 옮긴다 (startCredit의 상한 적용)
+  let moved;
+  if (!await db.prepare("SELECT 1 AS y FROM wallet WHERE player_id = ? AND kind = 'start'").bind(id).first()) {
+    const dev = b.dev && typeof b.dev === 'object' && !Array.isArray(b.dev) ? b.dev : {}, st = startCredit(dev);
+    // 전에는 초대 보상을 기기가 더했다. 기기가 아직 못 받은 만큼(ci가 센 인원보다 많은 친구)만 더 준다
+    const [old, was] = (await db.batch([
+      db.prepare("SELECT COUNT(*) AS n FROM invites i WHERE inviter = ?1 AND ok = 1 AND NOT EXISTS (SELECT 1 FROM wallet w WHERE w.player_id = ?1 AND w.kind = 'inv' AND w.ref = i.invitee)").bind(id),
+      db.prepare("SELECT 1 AS y FROM invites WHERE invitee = ?1 AND NOT EXISTS (SELECT 1 FROM wallet WHERE player_id = ?1 AND kind = 'invd')").bind(id),
+    ])).map(r => r.results[0]);
+    const ci = dev.ci && typeof dev.ci === 'object' && Number.isFinite(dev.ci[id]) ? Math.max(0, Math.floor(dev.ci[id])) : 0;
+    const cr = st.amount + Math.max(0, old.n - ci) * INV_GET + (was && dev.rfd !== 1 ? INV_NEW : 0);
+    await db.batch([db.prepare(W).bind(id, 'start', '', cr, day, now), ...st.keep.map(k => db.prepare(W).bind(id, 'buy', k, 0, day, now))]);
+    moved = { cr, drop: st.drop };
+  }
+
+  let add = 0, streak;
+  if (b.op === 'buy') {
+    if (ban) return fail(403, 'banned');
+    const k = b.item; if (typeof k !== 'string' || !Object.hasOwn(SHOP, k)) return fail(400, 'item');
+    // 잔액이 값 이상일 때만 한 줄을 넣는다. 같은 물건은 한 번만 (이미 있으면 그대로 성공)
+    const r = await db.prepare("INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) SELECT ?1, 'buy', ?2, -?3, ?4, ?5 WHERE (SELECT COALESCE(SUM(amount), 0) FROM wallet WHERE player_id = ?1) >= ?3").bind(id, k, SHOP[k], day, now).run();
+    if (!r.meta.changes) { const w = await purse(db, id, day); if (!w.own.includes(k)) return json({ error: 'credit', ...w, moved }, 402); }
+    else add = -SHOP[k];
+  } else if (b.op === 'mission') {
+    if (ban) return fail(403, 'banned');
+    const d = dayNo(b.day), i = b.i;
+    if (d === null || Math.abs(d - Math.floor(now / 864e5)) > 1 || ![0, 1, 2, 'a'].includes(i)) return fail(400, 'mission');
+    const ref = i === 'a' ? b.day : b.day + ':' + i, kind = i === 'a' ? 'msa' : 'ms';
+    const [had, w24, n3, prev] = (await db.batch([
+      db.prepare('SELECT amount FROM wallet WHERE player_id = ? AND kind = ? AND ref = ?').bind(id, kind, ref),
+      db.prepare("SELECT COALESCE(SUM(kind = 'ms'), 0) AS ms, COALESCE(SUM(kind = 'msa'), 0) AS msa FROM wallet WHERE player_id = ? AND kind IN ('ms', 'msa') AND at > ?").bind(id, now - 864e5),
+      db.prepare("SELECT COUNT(*) AS n FROM wallet WHERE player_id = ? AND kind = 'ms' AND ref IN (?, ?, ?)").bind(id, b.day + ':0', b.day + ':1', b.day + ':2'),
+      db.prepare("SELECT ref FROM wallet WHERE player_id = ? AND kind = 'msa' AND ref < ? ORDER BY ref DESC LIMIT 8").bind(id, b.day),
+    ])).map(r => r.results);
+    // 연속 기록: 어제까지 '세 개 모두 받기'를 며칠 이어 했는지 + 오늘
+    streak = 1; for (const r of prev[0] ? prev : []) { if (dayNo(r.ref) === d - streak) streak++; else break; }
+    if (!had[0]) {
+      if (i === 'a' && n3[0].n < 3) return fail(409, 'not yet');
+      if (w24[0][kind] >= MS_24[i === 'a' ? 1 : 0]) return fail(409, 'limit');
+      const amt = i === 'a' ? MS_ALL + MS_DAY * Math.min(streak, 7) : MS_CR;
+      const r = await db.prepare(W).bind(id, kind, ref, amt, day, now).run(); if (r.meta.changes) add = amt;
+    }
+    if (i !== 'a') streak = undefined;
+  } else if (b.op !== undefined && b.op !== 'get') return fail(400, 'op');
+  return json({ ...await purse(db, id, day), add, streak, moved, ban: ban || undefined });
 }
 
 // 친구 초대. 초대받은 사람이 실제로 한 판을 끝내고 차고를 저장해야 기록된다.
-// 초대한 사람은 하루 INVITE_DAY명까지, 같은 곳(접속 주소)에서 온 사람은 한 번만 보상을 받는다. 크레딧 자체는 기기가 더한다.
+// 초대한 사람은 하루 INVITE_DAY명까지, 같은 곳(접속 주소)에서 온 사람은 한 번만 보상을 받는다. 크레딧은 서버 지갑에 바로 들어간다.
 const INVITE_DAY = 5; // 진입 모듈은 처리기(Room, default)만 내보낼 수 있다
-const dayOf = t => Math.floor((t + 9 * 3600e3) / 864e5); // 한국 시간 하루
 const finished = data => { let best = {}; try { best = JSON.parse(data).best || {}; } catch { } return Object.entries(best).some(([c, t]) => courseOf(c) && typeof t === 'number' && t * 1000 >= minMs(c) && t < 3600); };
 async function invite(req, env, url) {
   const { b, res } = await read(req, env, url, 512); if (res) return res;
@@ -111,8 +193,10 @@ async function invite(req, env, url) {
     env.DB.prepare('SELECT 1 AS y FROM invites WHERE inviter = ? AND ip = ? AND ok = 1').bind(b.by, ip),
   ])).map(r => r.results[0]);
   const ok = n.n < INVITE_DAY && !same ? 1 : 0;
-  await env.DB.prepare('INSERT INTO invites (invitee, inviter, ip, day, ok, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(invitee) DO NOTHING').bind(b.id, b.by, ip, day, ok, now).run();
-  return json({ ok: true, counted: !!ok });
+  const r = await env.DB.prepare('INSERT INTO invites (invitee, inviter, ip, day, ok, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(invitee) DO NOTHING').bind(b.id, b.by, ip, day, ok, now).run();
+  // 크레딧은 서버가 준다: 초대받아 온 사람은 늘, 초대한 사람은 보상 받는 줄(ok)일 때만
+  if (r.meta.changes) await env.DB.batch([env.DB.prepare(W).bind(b.id, 'invd', b.by, INV_NEW, day, now), ...(ok ? [env.DB.prepare(W).bind(b.by, 'inv', b.id, INV_GET, day, now)] : [])]);
+  return json({ ok: true, counted: !!ok, got: r.meta.changes ? INV_NEW : 0 });
 }
 async function invited(req, env, url) {
   const { b, res } = await read(req, env, url, 512); if (res) return res;
@@ -131,7 +215,7 @@ async function submit(req, env, url) {
   if (!validMe(b)) return fail(400, 'player');
   const nick = cleanNick(b.nick); if (!nick) return fail(400, 'nick');
   const car = Number.isInteger(b.car) && b.car >= 0 && b.car < 4 ? b.car : 0;
-  const best = Object.entries(b.best && typeof b.best === 'object' ? b.best : {})
+  let best = Object.entries(b.best && typeof b.best === 'object' ? b.best : {})
     .filter(([c, t]) => courseOf(c) && typeof t === 'number' && b.by?.[c] !== 'kangpu' && t * 1000 >= minMs(c) && t < 3600)
     .map(([c, t]) => [c, Math.round(t * 1000), KARTS.has(b.by?.[c]) ? b.by[c] : 'rudolph']);
   if (!best.length) return fail(422, 'no valid record');
@@ -139,13 +223,16 @@ async function submit(req, env, url) {
   const bad = badNick(nick, await extraWords(env.DB)); if (bad) return json({ error: 'nick', why: bad }, 400);
 
   const hash = await sha256(b.key), now = Date.now(), cs = best.map(x => x[0]), q = cs.map((_, i) => '?' + (i + 2)).join(',');
-  const [old, own, mine, top, trust] = (await env.DB.batch([
+  const [old, own, mine, top, trust, bag] = (await env.DB.batch([
     ...['players WHERE id', 'saves WHERE player_id'].map(t => env.DB.prepare(`SELECT key_hash FROM ${t} = ?`).bind(b.id)),
     env.DB.prepare(`SELECT course, ms FROM scores WHERE player_id = ?1 AND course IN (${q})`).bind(b.id, ...cs),
     env.DB.prepare(`SELECT course, MIN(ms) AS top, COUNT(*) AS n FROM scores WHERE player_id != ?1 AND course IN (${q}) AND player_id NOT IN (SELECT player_id FROM bans) GROUP BY course`).bind(b.id, ...cs),
     env.DB.prepare('SELECT 1 AS y FROM trusted WHERE player_id = ?').bind(b.id),
+    env.DB.prepare("SELECT kind, ref FROM wallet WHERE player_id = ? AND kind IN ('start', 'buy')").bind(b.id),
   ])).map(r => r.results);
   if (old[0] && old[0].key_hash !== hash || own[0] && own[0].key_hash !== hash) return fail(403, 'not your record');
+  // 크레딧으로 사는 차의 기록은 그 차를 산 사람만 올린다 (지갑을 아직 안 옮긴 옛 기기는 그대로 받는다)
+  if (bag.some(r => r.kind === 'start')) { const has = new Set(bag.map(r => r.ref)); best = best.filter(([, , k]) => !Object.hasOwn(SHOP, k) || has.has(k)); if (!best.length) return fail(422, 'kart'); }
   const have = Object.fromEntries(mine.map(r => [r.course, r.ms])), tops = Object.fromEntries(top.map(r => [r.course, r]));
   // 새로 빨라진 기록만 본다. 운영자가 옮겨 준 기록을 다시 올려도 또 보류되지 않는다
   const why = ([c, ms]) => !(ms < (have[c] ?? Infinity)) ? '' : !SHORTCUT.has(courseOf(c)) && ms < minMs(c) * SUS ? 'speed'
@@ -196,6 +283,8 @@ async function room(req, env, url) {
 //   {op:'ok', id, course?}              보류된 기록을 랭킹에 올리고 이 사람을 믿을 만한 사람으로 둔다
 //   {op:'drop', id, course?}            보류된 기록과 랭킹 기록을 지운다 (course가 없으면 모두)
 //   {op:'word', word} / {op:'unword', word} / {op:'words'}   금지어 더하기, 빼기, 보기
+//   {op:'wallet', id}                   크레딧, 산 물건, 최근 50줄
+//   {op:'credit', id, amount, why}      크레딧을 더하거나(양수) 뺀다(음수). 지갑에 'adm' 줄로 남는다
 const same = async (a, b) => { const [x, y] = await Promise.all([sha256('admin:' + a), sha256('admin:' + b)]); let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i); return d === 0; };
 async function admin(req, env) {
   if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 16) return fail(404, 'not found');
@@ -249,6 +338,12 @@ async function admin(req, env) {
       forgetWords(); return json({ ok: true, word: w });
     }
     case 'words': return json({ words: (await db.prepare('SELECT word, at FROM words ORDER BY at DESC').all()).results });
+    case 'wallet': { const e = needId(); if (e) return e; const { results } = await db.prepare('SELECT kind, ref, amount, day, at FROM wallet WHERE player_id = ? ORDER BY at DESC LIMIT 50').bind(id).all(); return json({ ...await purse(db, id), rows: results }); }
+    case 'credit': {
+      const e = needId(); if (e) return e; const n = b.amount; if (!Number.isInteger(n) || !n || Math.abs(n) > 100000) return fail(400, 'amount');
+      await db.prepare(W).bind(id, 'adm', now + ':' + crypto.randomUUID().slice(0, 8) + ':' + memo(b.why).slice(0, 60), n, dayOf(now), now).run();
+      return json({ ok: true, ...await purse(db, id) });
+    }
   }
   return fail(400, 'op');
 }
@@ -268,7 +363,7 @@ async function route(req, env, url) {
         await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
         return json({ ok: true, version: env.VERSION || 'dev' });
       }
-      if (['/api/scores', '/api/room', '/api/rooms', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/admin'].includes(url.pathname)) {
+      if (['/api/scores', '/api/room', '/api/rooms', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/wallet', '/api/admin'].includes(url.pathname)) {
         if (env.LIMIT) {
           const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/scores' ? req.method : url.pathname) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
           if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
@@ -276,7 +371,7 @@ async function route(req, env, url) {
         if (url.pathname === '/api/admin') return await admin(req, env);
         if (url.pathname === '/api/room') return await room(req, env, url);
         if (url.pathname === '/api/rooms') return req.method === 'GET' ? await rooms(env) : fail(405, 'method', { allow: 'GET' });
-        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited }[url.pathname];
+        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited, '/api/wallet': wallet }[url.pathname];
         if (own) return req.method === 'POST' ? await own(req, env, url) : fail(405, 'method', { allow: 'POST' });
         if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }
         if (req.method === 'POST') return await submit(req, env, url);

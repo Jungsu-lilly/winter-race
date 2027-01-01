@@ -2062,7 +2062,9 @@ const net=(()=>{
   function leave(msg=''){if(ws&&ws.readyState===1)say_({t:'leave'});hang();chatEnd();R=null;res=null;code='';url0('');cars(null);N.live=false;view='door';note=msg;if(mode!=='room'){pausedF=false;reset(save.course,1);goto('room')}draw()}
   const sync=()=>{rtt=1e9;for(let i=0;i<6;i++)setTimeout(()=>say_({t:'c',a:Date.now()}),i*160)};
   function on_(m){
-    if(m.t==='hi'){me_=m.i;make=false;tries=0;note='';off0=m.now-Date.now();sync();url0(code)}
+    if(m.t==='hi'){me_=m.i;make=false;tries=0;note='';off0=m.now-Date.now();sync();url0(code);if(acct.wal&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)say_({t:'me',id:save.pid,key:save.key})}
+    else if(m.t==='me')N.me=!!m.ok;
+    else if(m.t==='no'&&m.why==='me')N.me=false;
     else if(m.t==='c'){const d=Date.now()-m.a;if(d<rtt){rtt=d;off0=m.now-(m.a+d/2)}}
     else if(m.t==='room'){const was=R&&R.pl.length;R=m;if(!N.live)solo=!!m.solo;if(view==='wait')view='lobby';if(was&&m.pl.length>was&&mode==='room')beep(880,.1);if(m.phase==='lobby'&&COURSES[m.course]&&mode==='room'&&course!==COURSES[m.course]&&view==='lobby'){clearTimeout(N.bt);N.bt=setTimeout(()=>{if(mode==='room'&&R&&!N.live)reset(R.course,1)},350)}draw()}
     else if(m.t==='bye'){if(m.why==='kick'||m.why==='none')N.inv='';hang();chatEnd();R=null;code='';url0('');cars(null);N.live=false;view='door';note=m.why==='taken'?'방 코드가 겹쳤어요. 한 번 더 눌러주세요.':BYE[m.why]||'방에서 나왔어요.';if(mode!=='room'){reset(save.course,1);goto('room')}draw()}
@@ -2074,7 +2076,10 @@ const net=(()=>{
     else if(m.t==='go'){if(N.live&&N.at===m.at)return;go(m)}
     else if(m.t==='p')take(m.i,m.d)
     else if(m.t==='fin'){end=m.end;fins.push(m);const q=grid.find(p=>p.i===m.i);if(q&&m.i!==me_&&mode==='race')say((fins.length===1?q.nick+' 1등 통과!':q.nick+' '+fins.length+'등 통과'));draw()}
-    else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}if(x&&x.ms!=null)runDone({fin:1,team:1,turbo:me.turbos|0,near:me.near|0});
+    else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);
+      // 서버가 있으면 크레딧은 서버 지갑에 들어간 만큼(got)만 더해 보여 주고, 지갑을 다시 받아 맞춘다
+      if(acct.wal){if(x&&x.got){const b=save.cr|0;save.cr=b+x.got;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}acct.wget()}
+      else if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}if(x&&x.ms!=null)runDone({fin:1,team:1,turbo:me.turbos|0,near:me.near|0});
       if(mode==='race'){$('msg').style.opacity=0;$('turn').style.opacity=0;me.tx=me.x}pausedF=false;view='result';goto('room');garBtn();if(x&&S.ac)((m.solo?m.rows[0]===x:m.win===x.team)?[523,659,784,1047]:[440,392,330]).forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130));draw()}}
   // 상대 차로 바꿔 끼우기 (null이면 인공지능 라이벌로 되돌린다)
   function cars(pl){N.by={};if(!pl&&!hist)return;hist=pl;const L=pl?pl.filter(p=>p.i!==me_):[];
@@ -2131,7 +2136,7 @@ const net=(()=>{
       if(res.solo){$('rmT').textContent=x?(x.ms===null?'미완주':(xk+1)+'등!'):res.rows[0].nick+' 1등!';B.append(E('p','tip2','개인전은 순위대로 크레딧을 받아요'))}
       else{$('rmT').textContent=res.win<0?'무승부':x?(res.win===x.team?'우리 팀 승리!':'아쉽게 졌어요'):TEAM[res.win]+' 팀 승리!';
       const s=E('div','sc');[0,1].forEach(t=>{const d=E('div','t'+t+(res.win===t?' w':''));d.append(E('span','',TEAM[t]+' 팀'),E('b','num',String(+res.avg[t].toFixed(1))));s.append(d)});B.append(s,E('p','tip2','팀원 점수의 평균으로 겨뤄요'))}
-      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const c=E('div','cr');c.append(E('b','num','+'+x.cr),E('span','',x.cr?'크레딧':'완주하면 크레딧을 받아요'));sd.append(c);if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
+      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const W=acct.wal,g=W?x.got|0:x.cr,c=E('div','cr');c.append(E('b','num','+'+g),E('span','',!x.cr?'완주하면 크레딧을 받아요':W&&g<x.cr?(N.me?'크레딧 (오늘 대결로 받을 수 있는 크레딧을 다 받았어요)':'크레딧 (서버에 연결되지 않아 받지 못했어요)'):'크레딧'));sd.append(c);if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
       sd.append(bt('go','대기실로',()=>{view='lobby';res=null;if(!R){view='door'}draw()}));el.append(B,l,sd)}}
   // 결과 한 줄. 팀전은 팀 색과 순위 점수, 개인전은 받은 크레딧을 붙인다
   const line=(r,i,p)=>{const d=E('div','rr'+(solo?i===0&&r.ms!==null?' top':'':' t'+r.team)+(r.i===me_?' mine':''));d.append(E('b','num',r.ms===null?'-':i+1),E('span','',r.nick),E('small','',(KARTS.find(k=>k.id===r.kart)||KARTS[0]).name),E('em','num',r.ms===null?'미완주':fmt(r.ms/1000)));if(p)d.append(E('u','num','+'+(solo?r.cr:r.pts)));return d};
@@ -2191,11 +2196,17 @@ function ptOpen(){if(!garage)garOpen(-1);$('garage').classList.remove('on');$('p
 function ptClose(){store();$('parts').classList.remove('on');$('garage').classList.add('on');garBtn()}
 $('ptB').onclick=$('kPt').onclick=ptOpen;$('ptX').onclick=ptClose;$('eG').onclick=ptOpen;
 $('pdE').onclick=()=>{const p=ptSel;save.eq[p.slot]=save.eq[p.slot]===p.id?'':p.id;store();dress(me.car,eqNow());buzz(14);if(on()){tone('square',220,520,.09,.12);hit(S.ac.currentTime,.06,.5,2400,'highpass',S.m)}ptDraw()};
-$('pdM').onclick=()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)return;save.cs=(save.cs|0)+p.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.pt[p.id]=3;save.eq[p.slot]=p.id;store();dress(me.car,eqNow());buzz(30);[784,988,1175,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110));ptDraw();return}const i=COURSES.findIndex(c=>c.id===ptSel.map);ptClose();garClose(0);if(i!==save.course)pick(i);if(!exOpen(COURSES[i]))gateOpen(COURSES[i])};
+// 서버에 사 달라고 한 뒤 실패하면 이유를 보여 준다
+const shopErr=e=>e&&e.error==='credit'?'크레딧이 모자라요.':e&&e.error==='banned'?'운영 정책에 따라 살 수 없어요.':'서버에 연결되지 않아 사지 못했어요. 잠시 뒤 다시 해 주세요.';
+$('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy)return;
+  if(acct.wal){$('pdM').disabled=true;try{await acct.buy(p.id)}catch(e){ptDraw();const w=document.createElement('p');w.className='wn';w.textContent=shopErr(e);$('pdG').append(w);return}}else{save.cs=(save.cs|0)+p.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.pt[p.id]=3}save.eq[p.slot]=p.id;store();dress(me.car,eqNow());buzz(30);[784,988,1175,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110));ptDraw();return}const i=COURSES.findIndex(c=>c.id===ptSel.map);ptClose();garClose(0);if(i!==save.course)pick(i);if(!exOpen(COURSES[i]))gateOpen(COURSES[i])};
 
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0101save',d:'2027.01.01',t:'내 차고가 서버에 저장돼요',p:[
+  ['복구 코드',['처음 들어오면 복구 코드가 자동으로 만들어져요. 메뉴의 사람 모양 버튼에서 확인하고 적어 두세요.','브라우저 데이터를 지우거나 기기를 바꿔도 복구 코드만 넣으면 크레딧과 차, 파츠가 돌아와요.']],
+  ['크레딧',['크레딧은 이제 서버가 계산해요. 팀전과 개인전 크레딧은 하루 600까지 받을 수 있어요.']]]},
  {id:'0101car2',d:'2027.01.01',t:'캐릭터 카트: 팥붕과 콸콸이',p:[
   ['팥붕',['갓 구운 붕어빵이 카트가 됐어요. 크레딧 1,200이에요.','꼬리를 흔들며 헤엄치듯 드리프트해서 드리프트 부스터가 빨리 모여요. 부스터를 쓰면 따끈한 김이 나요.']],
   ['콸콸이',['반짝반짝한 변기 카트예요. 크레딧 2,400이에요.','부스터를 쓰면 뚜껑이 들썩이고 물을 콸콸 뿜어요. 몸이 둥글어서 벽이나 장애물에 부딪혀도 미끄러지듯 튕겨 나가요.']],
@@ -2234,12 +2245,25 @@ function newsDraw(){$('nwL').innerHTML=NEWS.map((n,i)=>`<details ${i?'':'open'}>
 const nwDot=()=>$('nwB').classList.toggle('dot',save.nw!==NEWS[0].id);
 $('nwB').onclick=()=>{newsDraw();$('news').classList.add('on');$('nwL').scrollTop=0;save.nw=NEWS[0].id;store();nwDot()};$('nwX').onclick=()=>$('news').classList.remove('on');nwDot();
 
-/* ---------- 내 차고 저장: 가입 없이 만들어지는 계정과 이어하기 코드 ---------- */
+/* ---------- 내 차고 저장: 가입 없이 만들어지는 계정, 복구 코드, 서버가 정하는 크레딧 ---------- */
 const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',te=new TextEncoder,H=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),UH=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
   let state=ok?'load':'off',last='',tm=0,at=0,busy=false,msg='';
   const F=['best','by','win','mis','turbo','kp','kb','rfk','ce','cs','ex','exp','ext','pt','eq','gp','kart','color','nick','nw','ci','rf','rfd'];
   const data=()=>{const o={};for(const f of F)if(save[f]!==undefined)o[f]=save[f];return o};
-  const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw{status:r.status};return r.json()};
+  const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j=null;try{j=await r.json()}catch(e){}if(j&&p==='wallet'&&typeof j.cr==='number')own(j);if(!r.ok)throw{status:r.status,error:j&&j.error};return j};
+  // 크레딧 지갑: 서버가 있으면 크레딧과 크레딧으로 산 것(차, 유니크 파츠, 캥푸)은 서버가 정한다. 기기는 받은 값을 보여 주기만 한다.
+  // 처음 한 번은 이 기기에 있던 값(dev)을 보내서 옮긴다. 서버가 믿기 어려운 값은 상한을 두고 받는다
+  let wst=ok?'load':'off',lost='';
+  const dev=()=>{const pt={};for(const p of PTS)if(p.buy&&save.pt[p.id])pt[p.id]=save.pt[p.id];return{ce:save.ce|0,cs:save.cs|0,kb:save.kb,pt,kp:save.kp?1:0,ci:save.ci||{},rfd:save.rfd?1:0}};
+  function own(j){const o=new Set(Array.isArray(j.own)?j.own:[]);save.cr=Math.max(0,j.cr|0);
+    for(const k of KARTS)if(k.buy){if(o.has(k.id))save.kb[k.id]=1;else delete save.kb[k.id]}
+    for(const p of PTS)if(p.buy){if(o.has(p.id))save.pt[p.id]=3;else if(save.pt[p.id]){delete save.pt[p.id];if(save.eq[p.slot]===p.id)save.eq[p.slot]=''}}
+    if(o.has('kangpu'))save.kp=1;if(j.moved&&Array.isArray(j.moved.drop)&&j.moved.drop.length)msg=lost='예전 기록 중 믿기 어려운 크레딧과 파츠 일부는 옮기지 않았어요.';
+    wst='on';store();show();if(garage)garDraw();if($('parts').classList.contains('on'))ptDraw();msDraw();garBtn();draw()}
+  async function wget(){if(!ok||!/^p-[0-9a-f]{16}$/.test(save.pid||'')||!save.key)return;try{await post('wallet',{id:save.pid,key:save.key,dev:dev()})}catch(e){if(wst!=='on')wst='off';draw()}}
+  const buy=item=>post('wallet',{id:save.pid,key:save.key,op:'buy',item}),mission=i=>post('wallet',{id:save.pid,key:save.key,op:'mission',day:dm().d,i});
+  // 새 복구 코드를 아직 안 본 사람에게는 메뉴의 사람 버튼에 빨간 점을 띄운다
+  const acDot=()=>$('acB').classList.toggle('dot',!!save.acn);
   // 두 기기의 기록을 합친다: 좋은 쪽만 남기므로 어느 쪽도 잃지 않는다
   function join(d,adopt){if(!d||typeof d!=='object')return;const O=f=>d[f]&&typeof d[f]==='object'?d[f]:{};
     for(const [c,t] of Object.entries(O('best')))if(typeof t==='number'&&t>0&&!(save.best[c]<=t)){save.best[c]=t;save.by[c]=O('by')[c]||'rudolph'}
@@ -2258,19 +2282,22 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   async function makeCode(){const c=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>A[b%32]).join('');await push();if(!last)throw 0;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyC(c),te.encode(JSON.stringify({i:save.pid,k:save.key})));
     await post('link',{id:save.pid,key:save.key,code:await hashC(c),blob:H(iv)+H(ct)});save.ac=c;store();return c}
   async function useCode(v){const c=norm(v);if(!/^[A-HJ-NP-Z2-9]{12}$/.test(c))throw{status:404};const {blob}=await post('open',{code:await hashC(c)}),b=UH(blob),j=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await keyC(c),b.slice(12))));
-    if(!/^p-[0-9a-f]{16}$/.test(j.i)||!/^[0-9a-f]{48}$/.test(j.k))throw{status:404};save.pid=j.i;save.key=j.k;save.ac=c;store();state='on';await pull(true);await board.connect()}
+    if(!/^p-[0-9a-f]{16}$/.test(j.i)||!/^[0-9a-f]{48}$/.test(j.k))throw{status:404};save.pid=j.i;save.key=j.k;save.ac=c;save.acn=0;store();acDot();state='on';await pull(true);await wget();await board.connect()}
   function draw(){if(!$('acct').classList.contains('on'))return;$('acN').textContent=save.nick||'이름 없는 레이서';const n=PTV.filter(ptLv).length;$('acI').textContent=`파츠 ${n}개, 크레딧 ${(save.cr|0).toLocaleString()}, 1등 해 본 코스 ${new Set(Object.keys(save.win).map(base)).size}곳`;
-    $('acS').textContent=state==='on'?'서버에 자동으로 저장되고 있어요.':state==='load'?'서버에 연결하는 중이에요.':'지금은 이 기기에만 저장돼요.';$('acC').textContent=save.ac?pretty(save.ac):'아직 만들지 않았어요';$('acK').textContent=save.ac?'코드 복사':'이어하기 코드 만들기';$('acR').hidden=!save.ac;$('acK').disabled=$('acR').disabled=$('acG').disabled=state!=='on';$('acM').textContent=msg}
+    $('acS').textContent=state==='on'?'서버에 자동으로 저장되고 있어요.':state==='load'?'서버에 연결하는 중이에요.':'지금은 이 기기에만 저장돼요.';$('acC').textContent=save.ac?pretty(save.ac):state==='on'?'만드는 중이에요':'아직 만들지 않았어요';$('acK').textContent=save.ac?'코드 복사':'복구 코드 만들기';$('acR').hidden=!save.ac;$('acK').disabled=$('acR').disabled=$('acG').disabled=state!=='on';$('acM').textContent=msg}
   const say_=t=>{msg=t;draw()};
   const mk=async()=>{say_('만드는 중이에요.');try{await makeCode();say_('코드를 만들었어요. 캡처하거나 적어두세요.')}catch(e){say_('만들지 못했어요. 잠시 뒤 다시 해주세요.')}};
-  $('acB').onclick=()=>{msg='';$('acct').classList.add('on');draw()};$('acX').onclick=()=>$('acct').classList.remove('on');
+  $('acB').onclick=()=>{msg=lost;if(save.acn){save.acn=0;store();acDot()}$('acct').classList.add('on');draw()};$('acX').onclick=()=>$('acct').classList.remove('on');
   $('acK').onclick=async()=>{if(!save.ac)return mk();try{await navigator.clipboard.writeText(pretty(save.ac));say_('복사했어요. 다른 기기에서 이 창을 열고 붙여넣으세요.')}catch(e){say_('복사가 안 되면 화면을 캡처해 두세요.')}};
   $('acR').onclick=mk;
-  $('acF').onsubmit=async e=>{e.preventDefault();const i=$('acV'),v=i.value;if(!v.trim())return;i.blur();say_('차고를 불러오는 중이에요.');try{await useCode(v);i.value='';say_('불러왔어요! 이 기기에 있던 기록도 합쳤어요.')}catch(e){say_(e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 12자리를 다시 확인해 주세요.':'불러오지 못했어요. 잠시 뒤 다시 해주세요.')}};
+  $('acF').onsubmit=async e=>{e.preventDefault();const i=$('acV'),v=i.value;if(!v.trim())return;i.blur();say_('차고를 불러오는 중이에요.');try{await useCode(v);i.value='';say_('불러왔어요! 이 기기에 있던 기록도 합쳤어요.')}catch(e){say_(e&&e.error==='too many tries'?'여러 번 틀려서 잠시 막혔어요. 한 시간쯤 뒤에 다시 해 주세요.':e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 12자리를 다시 확인해 주세요.':'불러오지 못했어요. 잠시 뒤 다시 해주세요.')}};
   $('acV').addEventListener('focus',()=>{typing=true;size()});$('acV').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
   onStore=()=>soon();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
-  return{start(){if(!ok)return;pull().then(()=>invPoll(true)).catch(()=>{state='off';draw()})},push,pull,makeCode,useCode,get state(){return state}}})();
+  // 시작: 차고 불러오기 → 지갑(처음이면 기기 값 옮기기) → 복구 코드가 없으면 자동으로 만들기 → 초대 보상 확인
+  acDot();
+  return{start(){if(!ok)return;pull().catch(()=>{state='off';draw()}).then(wget).then(async()=>{if(state==='on'&&!save.ac){try{await makeCode();save.acn=1;store();acDot();draw()}catch(e){}}}).then(()=>invPoll(true))},
+    push,pull,makeCode,useCode,wget,buy,mission,wal:ok,get state(){return state},get wst(){return wst}}})();
 /* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
 // 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.
 // 세 개를 다 받으면 연속 기록이 하루씩 늘고, 보너스는 MS_ALL + MS_DAY × 연속 일수(최대 7일)다.
@@ -2294,8 +2321,14 @@ const msWait=()=>{const m=dm();return m.ids.some((x,i)=>msOk(m,i)&&!m.got[i])||m
 const msDot=()=>{const b=$('msB');if(b)b.classList.toggle('dot',!dm().seen||msWait()||(save.ig|0)>0)};
 // 한 판이 끝날 때 센다. 새로 받을 수 있게 된 미션이 있으면 true
 function dmAdd(o){const m=dm(),was=m.ids.map((x,i)=>msOk(m,i));for(const k in o)if(o[k])m.c[k]=(m.c[k]|0)+o[k];store();msDot();return m.ids.some((x,i)=>!was[i]&&msOk(m,i))}
-function msGet(i){const m=dm();if(i==='a'){if(m.all||!m.got.every(Boolean))return;const b=allBonus(),k=save.dk||{};save.dk={d:m.d,n:k.d===dayStr(Date.now()-864e5)?(k.n|0)+1:k.d===m.d?k.n|0:1};m.all=1;gain(b);inv.msg='+'+b+' 크레딧'}
-  else{if(m.got[i]||!msOk(m,i))return;m.got[i]=1;gain(MS_CR);inv.msg='+'+MS_CR+' 크레딧'}store();buzz(20);[988,1319].forEach((f,j)=>setTimeout(()=>beep(f,.25),j*90));msDot();msDraw()}
+// 서버가 있으면 받기를 서버에 부탁하고, 서버가 준 만큼만 들어온다 (같은 미션은 하루 한 번, 24시간에 이틀치까지)
+async function msGet(i){const m=dm(),a=i==='a';if(a?m.all||!m.got.every(Boolean):m.got[i]||!msOk(m,i))return;
+  if(acct.wal){if(inv.busy)return;inv.busy=1;inv.msg='받는 중이에요.';msDraw();let j;try{j=await acct.mission(i)}catch(e){j=e||{}}inv.busy=0;const er=j.error;
+    if(er&&!['limit','not yet'].includes(er)){inv.msg=er==='banned'?'이 기기는 운영 정책에 따라 크레딧을 받을 수 없어요.':'서버에 연결되지 않아 받지 못했어요. 잠시 뒤 다시 눌러 주세요.';msDraw();return}
+    if(a){m.all=1;save.dk={d:m.d,n:j.streak|0||1}}else m.got[i]=1;
+    inv.msg=er==='limit'?'오늘 받을 수 있는 미션 크레딧은 이미 다 받았어요.':er?'오늘 보너스는 받을 수 없어요. 내일 다시 모아 주세요.':'+'+(j.add|0)+' 크레딧'}
+  else if(a){const b=allBonus(),k=save.dk||{};save.dk={d:m.d,n:k.d===dayStr(Date.now()-864e5)?(k.n|0)+1:k.d===m.d?k.n|0:1};m.all=1;gain(b);inv.msg='+'+b+' 크레딧'}
+  else{m.got[i]=1;gain(MS_CR);inv.msg='+'+MS_CR+' 크레딧'}store();buzz(20);[988,1319].forEach((f,j)=>setTimeout(()=>beep(f,.25),j*90));msDot();msDraw()}
 
 // 친구 초대 링크: 내 아이디의 뒤 16자리를 ?r=로 붙인다. itch.io처럼 iframe 안이면 주소 뒤에 붙인 값이 게임에 닿지 않아서 게임 사이트(race-home)로 보낸다
 const HOME=((document.querySelector('meta[name=race-home]')||{}).content||'').replace(/^%.*%$/,'');
@@ -2305,13 +2338,13 @@ const invUrl=()=>{const base=SHARE?(/^https:\/\//.test(HOME)?HOME:SHARE):locatio
 const inv={n:null,today:0,max:5,msg:'',at:0};
 const invPost=async(p,b)=>{const r=await fetch(board.api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return{status:r.status,j:r.ok?await r.json():null}};
 // 내가 초대한 친구 수를 받아 새로 생긴 만큼 크레딧을 더한다. 다른 기기와는 ci(받은 인원)를 큰 쪽으로 맞추므로 두 번 받지 않는다
-async function invPoll(force){if(!invOn()||acct.state!=='on'||!force&&Date.now()-inv.at<60000)return;inv.at=Date.now();
-  try{const {j}=await invPost('invites',{id:save.pid,key:save.key});if(!j)return;Object.assign(inv,{n:j.n,today:j.today,max:j.max});if(!save.ci||typeof save.ci!=='object')save.ci={};const d=j.n-(save.ci[save.pid]|0);if(d>0){save.ci[save.pid]=j.n;gain(d*INV_GET);if($('msn').classList.contains('on'))inv.msg=invMsg(d);else save.ig=(save.ig|0)+d;store()}msDot();msDraw()}catch(e){}}
+async function invPoll(force){if(!invOn()||acct.state!=='on'||acct.wal&&acct.wst!=='on'||!force&&Date.now()-inv.at<60000)return;inv.at=Date.now();
+  try{const {j}=await invPost('invites',{id:save.pid,key:save.key});if(!j)return;Object.assign(inv,{n:j.n,today:j.today,max:j.max});if(!save.ci||typeof save.ci!=='object')save.ci={};const d=j.n-(save.ci[save.pid]|0);if(d>0){save.ci[save.pid]=j.n;if(acct.wal)acct.wget();else gain(d*INV_GET);if($('msn').classList.contains('on'))inv.msg=invMsg(d);else save.ig=(save.ig|0)+d;store()}msDot();msDraw()}catch(e){}}
 const invMsg=d=>'+'+(d*INV_GET).toLocaleString()+' 크레딧: 초대한 친구가 첫 판을 끝냈어요!';
 // 초대받아 온 사람: 첫 판을 끝내고 차고가 서버에 저장된 뒤에 알린다
 async function invClaim(){if(!save.rf||save.rfd||!invOn()||acct.state!=='on')return;
   for(let k=0;k<2;k++){try{await acct.push();const {status}=await invPost('invite',{id:save.pid,key:save.key,by:save.rf});
-    if(status===200){save.rfd=1;gain(INV_NEW);store();const e=$('eM');if(e&&mode==='end'){e.hidden=false;e.textContent='초대 보너스 +100 크레딧을 받았어요!'}return}
+    if(status===200){save.rfd=1;if(acct.wal)acct.wget();else gain(INV_NEW);store();const e=$('eM');if(e&&mode==='end'){e.hidden=false;e.textContent='초대 보너스 +100 크레딧을 받았어요!'}return}
     if(status!==422){if(status>=400&&status<500&&status!==429){save.rfd=1;store()}return}}catch(e){return}await new Promise(r=>setTimeout(r,5000))}}
 // 혼자 달리기 완주(finish)와 팀전 완주(net)에서 부른다
 function runDone(o){const fresh=dmAdd(o);invClaim();const e=$('eM');if(e&&!o.team){e.hidden=!fresh;if(fresh)e.textContent='미션 완료! 눌러서 크레딧을 받으세요'}}
@@ -2332,8 +2365,9 @@ msDot();
 
 // 자주 묻는 질문. 문의 주소(race-contact)가 있으면 맨 아래에 문의하기 버튼을 보인다
 const FAQ=[
- ['기록과 크레딧은 어디에 저장되나요?','이 기기의 브라우저에 저장되고, 서버에 연결되면 내 차고에도 자동으로 저장돼요. 브라우저 데이터를 지우기 전에 이어하기 코드를 만들어 두세요.'],
- ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 이어하기 코드를 만들고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
+ ['기록과 크레딧은 어디에 저장되나요?','가입 없이 처음 들어올 때 서버에 내 계정이 만들어지고, 크레딧과 산 차, 파츠가 서버에 저장돼요. 메뉴의 사람 모양 버튼(내 차고)에 있는 복구 코드를 적어 두면, 브라우저 데이터를 지워도 되찾을 수 있어요.'],
+ ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 복구 코드를 복사하고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
+ ['복구 코드를 잃어버렸어요','복구 코드는 서버도 알 수 없게 저장돼서 되찾아 드릴 수 없어요. 코드를 잃어버려도 지금 기기에서는 계속 이어서 할 수 있으니, 내 차고에서 새 코드로 바꾸고 다시 적어 두세요.'],
  ['크레딧은 어떻게 모아요?','친구와 팀전이나 개인전을 끝까지 달리면 받아요. 팀전은 이기면 20, 지면 8이고, 개인전은 1등 20부터 꼴찌 8까지 순위대로 받아요. 1등은 5를 더 받고, 사람이 많을수록 조금씩 더 받아요. 오늘의 미션을 깨거나 친구를 초대해도 받아요.'],
  ['크레딧으로 무엇을 할 수 있나요?','차고에서 크레딧 차 네 대(500~2,400)와 캥푸(3,000)를 열 수 있고, 크레딧으로만 얻는 유니크 파츠 네 개를 살 수 있어요.'],
  ['친구 초대 보상은 언제 들어와요?','친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 +150 크레딧이 쌓여요. 하루 5명까지이고, 같은 곳에서 여러 번 들어온 건 한 번만 쳐요. 미션 창을 열거나 게임을 다시 열면 들어와요. 친구도 +100 크레딧을 받아요.'],
@@ -2398,12 +2432,12 @@ function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-race:'+v.normalize('NFC').replace(/\s/g,'').toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const CODE='65d1f5ebe73d023ff617699133da4962685a7180e7e54d44c1bf69a8ff8f97ac',codeF=$('codeF');
 function kpDraw(k,ok){const kp=k.id==='kangpu'&&!ok,w=kp||k.buy&&!ok,c=save.cr|0,n=k.buy||PRICE;if(codeF)codeF.hidden=!kp;if(!w)return;$('kL').hidden=false;$('kL').textContent='크레딧 '+c.toLocaleString()+' / '+n.toLocaleString()+' (팀전, 개인전, 미션, 친구 초대로 모아요)';$('kGo').disabled=c<n;$('kGo').textContent=c<n?'크레딧이 모자라요':'크레딧 '+n.toLocaleString()+'으로 열기'}
-// 크레딧으로 사는 차: 산 차는 save.kb에 남고 다른 기기와 합쳐진다. 운전사가 인사한다
-function kbBuy(k){if(!k.buy||open(k)||(save.cr|0)<k.buy)return;save.cs=(save.cs|0)+k.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.kb[k.id]=1;store();garDraw();garBtn();audio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,60]);$('kS').textContent=k.hi}
+// 크레딧으로 사는 차: 서버가 있으면 서버 지갑에서 사고(산 차 목록도 서버가 정한다), 없으면 save.kb에 남는다. 운전사가 인사한다
+async function kbBuy(k){if(!k.buy||open(k)||(save.cr|0)<k.buy)return;if(acct.wal){$('kGo').disabled=true;try{await acct.buy(k.id)}catch(e){garDraw();$('kS').textContent=shopErr(e);return}}else{save.cs=(save.cs|0)+k.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.kb[k.id]=1}store();garDraw();garBtn();audio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,60]);$('kS').textContent=k.hi}
 function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);$('kS').textContent='캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.'}
 if(codeF){const i=$('code');i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)});codeF.addEventListener('submit',async e=>{e.preventDefault();const v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===CODE)kpOpen();else{$('kL').textContent='그 코드는 아니에요.';buzz(60)}})}
 const garMove=d=>{gi=(gi+d+KARTS.length)%KARTS.length;garDraw()};
-$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.buy){kbBuy(k);return}if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
+$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.buy){kbBuy(k);return}if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){if(acct.wal){$('kGo').disabled=true;acct.buy('kangpu').then(kpOpen,e=>{garDraw();$('kS').textContent=shopErr(e)});return}save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
 {let x0=null;const g=$('garage');g.addEventListener('pointerdown',e=>x0=e.target.closest('button')?null:local(e)[0]);g.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(local(e)[0]-x0)>45)garMove(local(e)[0]<x0?1:-1);x0=null})}
 addEventListener('keydown',e=>{if(mode!=='menu'||$('rank').classList.contains('on')||$('parts').classList.contains('on')||$('news').classList.contains('on')||$('acct').classList.contains('on')||$('gate').classList.contains('on')||/INPUT/.test(document.activeElement.tagName))return;if(garage){if(e.key==='ArrowRight')garMove(1);if(e.key==='ArrowLeft')garMove(-1);if(e.key==='Escape')garClose(0);return}if(e.key==='ArrowRight')pick(Math.min(COURSES.length-1,save.course+1));if(e.key==='ArrowLeft')pick(Math.max(0,save.course-1))});
 
@@ -2415,7 +2449,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={kbBuy,kbGone,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

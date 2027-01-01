@@ -64,3 +64,28 @@ export async function banned(db, id, now = Date.now()) {
   try { return !!(await db.prepare('SELECT 1 AS y FROM bans WHERE player_id = ? AND (until = 0 OR until > ?)').bind(id, now).first()); }
   catch { return false; }
 }
+
+// ---------- 크레딧 지갑 (서버가 계산한다) ----------
+// 기기는 크레딧을 더하거나 빼지 못하고, 서버 wallet 표의 줄을 더한 값이 그 사람의 크레딧이다.
+// 상점 가격: web/game.js의 buy 값(차, 유니크 파츠)과 PRICE(캥푸)와 같아야 한다. test/wallet.test.mjs가 맞는지 본다
+export const SHOP = { sled: 500, bungeo: 1200, clunker: 1600, flush: 2400, kangpu: 3000, core: 6000, diamond: 6000, meteor: 8000, crown: 12000 };
+export const UNIQUE = new Set(['core', 'diamond', 'meteor', 'crown']); // 유니크 파츠 (나머지는 차)
+export const MS_CR = 30, MS_ALL = 40, MS_DAY = 10, INV_GET = 150, INV_NEW = 100; // 미션, 초대 보상 (game.js와 같은 값)
+export const RACE_DAY = 600; // 팀전·개인전으로 하루(한국 시간)에 받을 수 있는 크레딧 (한 판 8~37, 20판쯤)
+export const dayOf = t => Math.floor((t + 9 * 3600e3) / 864e5); // 한국 시간 하루
+// 기기에만 있던 크레딧을 서버로 처음 옮길 때의 상한. 12/30 문을 연 뒤 사흘 동안 팀전, 미션, 초대를 아주 열심히 해도 닿기 어려운 값이다.
+// 산 차 네 대와 캥푸(5,700 + 3,000은 코드로도 열림) 또는 유니크 파츠 하나를 살 만큼이다
+export const START_MAX = 6000;
+// 기기 값(dev: ce 번 크레딧, cs 쓴 크레딧, kb 산 차, pt 파츠, kp 캥푸)을 믿을 만한 만큼만 받아들인다.
+// 산 물건은 싼 것부터 '번 크레딧(상한 적용)' 안에 드는 것만 남기고, 남는 크레딧은 기기 잔액과 (번 크레딧 - 남긴 물건 값) 중 작은 쪽이다.
+export function startCredit(dev) {
+  const d = dev && typeof dev === 'object' && !Array.isArray(dev) ? dev : {}, n = v => Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const earned = Math.min(n(d.ce), START_MAX), kb = obj(d.kb), pt = obj(d.pt);
+  const has = [...new Set([...Object.keys(kb).filter(k => kb[k] === 1 && Object.hasOwn(SHOP, k) && !UNIQUE.has(k) && k !== 'kangpu'),
+    ...Object.keys(pt).filter(k => UNIQUE.has(k) && n(pt[k]) > 0)])].sort((a, b) => SHOP[a] - SHOP[b] || (a < b ? -1 : 1));
+  let spent = 0; const keep = [], drop = [];
+  for (const k of has) if (spent + SHOP[k] <= earned) { spent += SHOP[k]; keep.push(k); } else drop.push(k);
+  if (d.kp === 1 || d.kp === true) keep.push('kangpu'); // 캥푸는 코드로도 열 수 있어서 그대로 둔다
+  return { amount: Math.max(0, Math.min(earned - spent, n(d.ce) - n(d.cs))), keep, drop };
+}

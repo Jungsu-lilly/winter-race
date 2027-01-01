@@ -67,6 +67,18 @@ test('상대가 달리다 나가도 완주하면 크레딧을 받는다', async 
   const a = await join('AAAA6', 1, { make: 1 }), b = await join('AAAA6', 2); b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
   b.say({ t: 'leave' }); await a.room(r => r.pl.length === 1); a.say({ t: 'fin', ms: 1 }); const e = await a.until(m => m.t === 'end'); assert.equal(e.win, 0); assert.equal(e.rows[0].cr, 25);
 });
+test('계정을 확인한 사람만 완주 크레딧이 서버 지갑에 들어간다', async () => {
+  const P = n => ({ id: 'p-' + String(n).padStart(16, '0'), key: String(n).padStart(48, 'b') });
+  const wal = b => mf.dispatchFetch(O + '/api/wallet', { method: 'POST', headers: { 'content-type': 'application/json', origin: O }, body: JSON.stringify(b) }).then(r => r.json());
+  assert.equal((await wal(P(71))).cr, 0); assert.equal((await wal(P(72))).cr, 0);
+  const a = await join('AAAB7', 71, { make: 1 }), b = await join('AAAB7', 72);
+  a.say({ t: 'me', ...P(71) }); assert.equal((await a.until(m => m.t === 'me')).ok, true);
+  b.say({ t: 'me', id: P(72).id, key: 'c'.repeat(48) }); assert.equal((await b.until(m => m.t === 'no')).why, 'me', '남의 아이디는 안 된다');
+  b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
+  b.say({ t: 'leave' }); await a.room(r => r.pl.length === 1); a.say({ t: 'fin', ms: 1 }); const e = await a.until(m => m.t === 'end');
+  assert.deepEqual([e.rows[0].cr, e.rows[0].got], [25, 25]);
+  assert.equal((await wal(P(71))).cr, 25); assert.equal((await wal(P(72))).cr, 0);
+});
 test('잠깐 끊기면 자리를 지키고, 오래 끊기면 방장을 넘긴다', async () => {
   let a = await join('AAAA7', 1, { make: 1 }); const b = await join('AAAA7', 2); await b.until(m => m.t === 'room');
   a.ws.close(); await b.room(r => me(r, 0)?.on === false); a = await join('AAAA7', 1); const r = await b.room(r => me(r, 0)?.on); assert.equal(r.host, 0); assert.equal(r.pl.length, 2);

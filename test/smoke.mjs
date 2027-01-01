@@ -4,8 +4,10 @@ import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { COURSES } from '../worker/rules.js';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
+// itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
+const FRAME = 'http://localhost:8791', TOP = 'http://127.0.0.1:8792', ADMIN = 'smoke-admin-token-0123456789';
 execFileSync(W, ['d1', 'migrations', 'apply', 'DB', '--local', '--persist-to', '.wrangler/smoke'], { stdio: 'inherit', env });
-const srv = spawn(W, ['dev', '--port', PORT, '--persist-to', '.wrangler/smoke'], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+const srv = spawn(W, ['dev', '--port', PORT, '--persist-to', '.wrangler/smoke', '--var', 'ALLOW_ORIGIN:' + FRAME, '--var', 'ADMIN_TOKEN:' + ADMIN], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d);
 let b; const errs = [];
 try {
@@ -26,7 +28,15 @@ try {
   assert.deepEqual(await p.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 400; i++) game.step(1 / 60); const r = [game.traf.length > 5, game.traf.every(q => Number.isFinite(q.s + q.x))]; document.getElementById('quit').click(); return r; }), [true, true]);
   // 파츠: 도전을 깨면 얻어서 끼워지고, 기록은 따로 남는다
   assert.deepEqual(await p.evaluate(() => { const i = game.COURSES.findIndex(c => c.id === 'whale'), run = () => { game.save.course = i; game.startRace(); for (let k = 0; k < 300; k++) game.step(1 / 60); game.run.ring = 10; game.me.s = game.COURSES[i].len - 3; game.me.v = 60; for (let k = 0; k < 600 && game.mode === 'race'; k++) game.step(1 / 60); }; run(); const a = [game.save.pt.whale, game.save.eq.nitro]; run(); return [...a, 'whale' in game.save.best, 'whale~p' in game.save.best]; }), [3, 'whale', true, true]);
-  // 이어하기 코드: 새 기기에서 코드를 넣으면 파츠가 따라온다
+  // 크레딧은 서버가 정한다. 시험에서는 운영자 도구로 넣고, 기기가 지갑을 다시 받게 한다
+  const credit = async (q, n) => { const id = await q.evaluate(() => game.save.pid); const r = await fetch(U + '/api/admin', { method: 'POST', headers: { authorization: 'Bearer ' + ADMIN, 'content-type': 'application/json' }, body: JSON.stringify({ op: 'credit', id, amount: n, why: 'smoke' }) }); assert.equal(r.status, 200); await q.evaluate(() => game.acct.wget()); };
+  // 처음 들어오면 서버에 계정과 지갑이 생기고 복구 코드가 저절로 만들어진다. 메뉴의 사람 버튼에 빨간 점이 뜬다
+  await p.waitForFunction(() => game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 30000 });
+  assert.deepEqual(await p.evaluate(() => [game.save.cr, document.getElementById('acB').classList.contains('dot')]), [0, true]);
+  assert.deepEqual(await p.evaluate(() => { document.getElementById('acB').click(); const r = [document.getElementById('acC').textContent.replace(/-/g, ''), document.getElementById('acB').classList.contains('dot')]; document.getElementById('acX').click(); return r; }), [await p.evaluate(() => game.save.ac), false]);
+  // 기기에서 크레딧을 고쳐 써도 서버 값으로 돌아온다
+  await p.evaluate(() => { game.save.cr = 99999; game.save.ce = 99999; }); await p.evaluate(() => game.acct.wget()); assert.equal(await p.evaluate(() => game.save.cr), 0);
+  // 복구 코드: 새 기기에서 코드를 넣으면 파츠가 따라온다
   await p.evaluate(() => { game.save.nick = '차고주인'; }); const keyCode = await p.evaluate(() => game.acct.makeCode());
   { const c2 = await b.newContext(), q = await c2.newPage(); await q.goto(p.url()); await q.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.equal(await q.evaluate(() => game.save.pt.whale | 0), 0); await q.evaluate(c => game.acct.useCode(c.toLowerCase()), keyCode);
@@ -62,17 +72,23 @@ try {
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   // 오늘의 미션: 판을 끝낼 때 세고, 받기를 눌러야 크레딧이 들어온다
   await p.click('#home'); await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => { const m = game.dm(), cr = game.save.cr | 0, n = m.c.fin | 0; m.c.fin = 3; document.getElementById('msB').click(); const b = document.getElementById('ms-0'), ok = !b.disabled; b.click();
-    return [n >= 1, m.ids[0], ok, game.save.cr - cr, m.got[0], document.getElementById('ms-0').disabled, document.getElementById('ms-a').disabled]; }), [true, 'fin', true, 30, 1, true, true]);
+  const cr0 = await p.evaluate(() => game.save.cr | 0);
+  assert.deepEqual(await p.evaluate(() => { const m = game.dm(), n = m.c.fin | 0; m.c.fin = 3; document.getElementById('msB').click(); const b = document.getElementById('ms-0'), ok = !b.disabled; b.click(); return [n >= 1, m.ids[0], ok]; }), [true, 'fin', true]);
+  await p.waitForFunction(() => game.dm().got[0] === 1, null, { timeout: 10000 });
+  assert.deepEqual(await p.evaluate(() => [game.dm().got[0], document.getElementById('ms-0').disabled, document.getElementById('ms-a').disabled]), [1, true, true]); assert.equal(await p.evaluate(() => game.save.cr) - cr0, 30);
+  // 같은 미션을 또 받으려 해도 서버가 한 번만 준다
+  { const r = await p.evaluate(async () => { const m = game.dm(); m.got[0] = 0; await game.msGet(0); return [game.save.cr, m.got[0]]; }); assert.deepEqual(r, [cr0 + 30, 1]); }
   // 유니크 파츠: 크레딧이 모자라면 못 사고, 모으면 사서 바로 끼운다
-  assert.deepEqual(await p.evaluate(() => { const s = game.save; document.getElementById('msX').click(); s.ce = (s.cs | 0) + 5999; s.cr = 5999; document.getElementById('ptB').click(); document.getElementById('slot-engine').click(); document.getElementById('part-core').click();
-    const no = document.getElementById('pdM').disabled; s.ce++; s.cr = 6000; document.getElementById('part-core').click(); document.getElementById('pdM').click();
-    const r = [no, s.pt.core, s.eq.engine, s.cr, game.eqStr()[0], document.getElementById('pdM').hidden]; document.getElementById('ptX').click(); document.getElementById('kC').click(); return r; }), [true, 3, 'core', 0, 'g', true]);
+  await credit(p, 5999 - await p.evaluate(() => game.save.cr));
+  assert.ok(await p.evaluate(() => { document.getElementById('msX').click(); document.getElementById('ptB').click(); document.getElementById('slot-engine').click(); document.getElementById('part-core').click(); return document.getElementById('pdM').disabled; }));
+  await credit(p, 1); await p.evaluate(() => { document.getElementById('part-core').click(); document.getElementById('pdM').click(); }); await p.waitForFunction(() => game.save.eq.engine === 'core', null, { timeout: 10000 });
+  assert.deepEqual(await p.evaluate(() => { const s = game.save, r = [s.pt.core, s.eq.engine, s.cr, game.eqStr()[0], document.getElementById('pdM').hidden]; document.getElementById('ptX').click(); document.getElementById('kC').click(); return r; }), [3, 'core', 0, 'g', true]);
   // 크레딧으로 사는 차: 모자라면 못 사고, 사면 차고에서 고를 수 있고 특기가 붙는다
-  assert.deepEqual(await p.evaluate(() => { const s = game.save, K = game.KARTS, i = K.findIndex(k => k.id === 'bungeo'); game.garOpen(i); s.ce = (s.cs | 0) + 1199; s.cr = 1199; document.getElementById('kart-' + i).click();
-    const no = [document.getElementById('kGo').disabled, game.open(K[i]), document.getElementById('kW').textContent]; s.ce++; s.cr = 1200; document.getElementById('kart-' + i).click(); document.getElementById('kGo').click();
-    const yes = [game.open(K[i]), s.kb.bungeo, s.cr, document.getElementById('kGo').textContent]; document.getElementById('kGo').click();
-    return [...no, ...yes, s.kart, game.me.k.dq, K.filter(k => k.buy).map(k => k.buy), K.at(-1).id]; }),
+  await credit(p, 1199); const bi = await p.evaluate(() => game.KARTS.findIndex(k => k.id === 'bungeo'));
+  const no = await p.evaluate(i => { const K = game.KARTS; game.garOpen(i); document.getElementById('kart-' + i).click(); return [document.getElementById('kGo').disabled, game.open(K[i]), document.getElementById('kW').textContent]; }, bi);
+  await credit(p, 1); await p.evaluate(i => { document.getElementById('kart-' + i).click(); document.getElementById('kGo').click(); }, bi); await p.waitForFunction(i => game.open(game.KARTS[i]), bi, { timeout: 10000 });
+  assert.deepEqual([...no, ...await p.evaluate(i => { const s = game.save, K = game.KARTS, yes = [game.open(K[i]), s.kb.bungeo, s.cr, document.getElementById('kGo').textContent]; document.getElementById('kGo').click();
+    return [...yes, s.kart, game.me.k.dq, K.filter(k => k.buy).map(k => k.buy), K.at(-1).id]; }, bi)],
     [true, false, '특기: 꼬리를 흔들며 헤엄치듯 드리프트해서, 드리프트 부스터가 빨리 모여요', true, 1, 0, '이 차로 결정', 'bungeo', 1.3, [500, 1200, 1600, 2400], 'kangpu']);
   // 뺀 차를 산 사람은 산 값을 한 번만 돌려받는다
   assert.deepEqual(await p.evaluate(() => { const s = game.save, ce = s.ce; s.kb.glider = 1; s.kb.foxfire = 1; const a = game.kbGone(s.kb), b = game.kbGone({ glider: 1 }); return [a, b, s.ce - ce, s.kb.glider, s.rfk.glider]; }), [3400, 0, 3400, undefined, 1]);
@@ -89,8 +105,24 @@ try {
     await f.goto(invite, { waitUntil: 'domcontentloaded', timeout: 90000 }); await f.waitForFunction(() => window.game && game.acct.state === 'on', null, { timeout: 90000 });
     assert.deepEqual(await f.evaluate(() => [game.save.rf, location.search]), [await p.evaluate(() => game.save.pid), '']);
     await f.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 20000 && game.mode === 'race'; i++) game.step(1 / 60); });
-    await f.waitForFunction(() => game.save.rfd === 1, null, { timeout: 30000 }); assert.equal(await f.evaluate(() => game.save.cr), 100); await c3.close(); }
+    await f.waitForFunction(() => game.save.rfd === 1 && game.save.cr === 100, null, { timeout: 30000 }); await c3.close(); }
   { const was = await p.evaluate(() => game.save.cr); await p.evaluate(() => game.invPoll(true)); await p.waitForFunction(w => game.save.cr === w + 150, was, { timeout: 10000 }); }
+  // itch.io처럼 다른 사이트 안의 iframe(저장소가 그 사이트 몫으로 따로 나뉨)에서도 계정, 지갑, 복구 코드가 된다
+  { const { createServer } = await import('node:http'), { cpSync, readFileSync, rmSync, writeFileSync } = await import('node:fs'), { extname, join, normalize } = await import('node:path');
+    rmSync('.wrangler/frame', { recursive: true, force: true }); cpSync('dist', '.wrangler/frame', { recursive: true });
+    writeFileSync('.wrangler/frame/index.html', readFileSync('.wrangler/frame/index.html', 'utf8').replace('<meta name="race-api" content="/api">', `<meta name="race-api" content="${U}/api">`));
+    const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+    const files = createServer((q, r) => { const f = join('.wrangler/frame', normalize(decodeURIComponent(new URL(q.url, FRAME).pathname)).replace(/^(\.\.[/\\])+/, '')); try { const d = readFileSync(f.endsWith('/') || f === '.wrangler/frame' ? f + '/index.html' : f); r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(d); } catch { r.writeHead(404); r.end(); } }).listen(8791);
+    const top = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<!doctype html><iframe id=g src="${FRAME}/index.html" width=640 height=360 allow="fullscreen"></iframe>`); }).listen(8792);
+    try {
+      const x = await b.newContext(), t = await x.newPage(); t.on('pageerror', e => errs.push('frame ' + e)); await x.addInitScript(() => { try { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); } catch (e) { } });
+      const fr = async () => { await t.goto(TOP, { timeout: 90000 }); const h = await t.waitForSelector('#g'); const f = await h.contentFrame(); await f.waitForFunction(() => window.game && game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 90000 }); return f; };
+      let f = await fr(); const [pid, ac] = await f.evaluate(() => [game.save.pid, game.save.ac]); await credit(f, 700);
+      assert.equal(await f.evaluate(() => game.save.cr), 700);
+      // 저장소를 지우면 새 게스트가 되고, 복구 코드를 넣으면 원래 계정과 크레딧이 돌아온다
+      await f.evaluate(() => localStorage.clear()); f = await fr(); assert.notEqual(await f.evaluate(() => game.save.pid), pid); assert.equal(await f.evaluate(() => game.save.cr), 0);
+      await f.evaluate(c => game.acct.useCode(c), ac); assert.deepEqual(await f.evaluate(() => [game.save.pid, game.save.cr]), [pid, 700]); await x.close();
+    } finally { files.close(); top.close(); } }
   // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
   const c = await b.newContext({ viewport: { width: 360, height: 749 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
   await m.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
@@ -117,7 +149,7 @@ try {
   for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
-  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); assert.deepEqual([await g.evaluate(() => game.save.cr), await h.evaluate(() => game.save.cr)], [25, 8]);
+  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.save.cr === 25, null, { timeout: 10000 }); await h.waitForFunction(() => game.save.cr === 8, null, { timeout: 10000 });
   // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다
   await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));

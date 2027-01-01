@@ -11,7 +11,7 @@
     "itch": "node scripts/itch.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev",
     "check": "node --check web/game.js && node --check worker/index.js && node --check worker/room.js && node --check worker/rules.js && node --check web/i18n.js",
-    "test": "node --test test/guard.test.mjs test/api.test.mjs test/room.test.mjs test/i18n.test.mjs",
+    "test": "node --test test/guard.test.mjs test/api.test.mjs test/room.test.mjs test/wallet.test.mjs test/i18n.test.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "devDependencies": {

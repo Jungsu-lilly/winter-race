@@ -1,7 +1,7 @@
 // 팀전·개인전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
 // 서버가 정하는 것: 방장, 경기 방식(팀전/개인전), 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
-import { COURSES, KARTS, SHORTCUT, SUS, badNick, badText, clean, cleanNick, extraWords, minMs } from './rules.js';
+import { COURSES, KARTS, RACE_DAY, SHORTCUT, SUS, badNick, badText, banned, clean, cleanNick, dayOf, extraWords, minMs } from './rules.js';
 
 export const MAX = 8, IDS = Object.keys(COURSES);
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -126,6 +126,21 @@ export class Room extends DurableObject {
         if (r.phase !== 'race' || !p.race || !Array.isArray(m.d) || m.d.length !== 8 || !m.d.every(Number.isFinite)) return;
         this.last[p.i] = m.d[1]; return this.all({ t: 'p', i: p.i, d: m.d }, ws);
       case 'c': return this.to(ws, { t: 'c', a: m.a, now });
+      case 'me': { // 내 계정(아이디와 키). 확인되면 이 방에서 받은 크레딧이 서버 지갑에 들어간다
+        if (typeof m.id !== 'string' || !/^p-[0-9a-f]{16}$/.test(m.id) || typeof m.key !== 'string' || !/^[0-9a-f]{48}$/.test(m.key)) return;
+        const db = this.env.DB; if (!db) return; if (p.pid === m.id) return this.to(ws, { t: 'me', ok: true });
+        try {
+          const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m.key)))].map(b => b.toString(16).padStart(2, '0')).join('');
+          const keys = async () => (await db.batch(['saves WHERE player_id', 'players WHERE id'].map(t => db.prepare(`SELECT key_hash FROM ${t} = ?`).bind(m.id)))).map(r => r.results[0]);
+          let [a, b] = await keys();
+          if (!a && !b) { // 처음 보는 아이디: 지갑(/api/wallet)과 같이 이 키로 게스트 계정을 만든다
+            await db.prepare("INSERT INTO saves (player_id, key_hash, data, updated_at) VALUES (?, ?, '{}', ?) ON CONFLICT(player_id) DO NOTHING").bind(m.id, h, Date.now()).run(); [a, b] = await keys();
+          }
+          if (a && a.key_hash !== h || b && b.key_hash !== h) return this.to(ws, { t: 'no', why: 'me' });
+          if (await banned(db, m.id)) { this.to(ws, { t: 'bye', why: 'ban' }); return ws.close(4000, 'ban'); }
+          p.pid = m.id; await this.save(); return this.to(ws, { t: 'me', ok: true });
+        } catch (e) { console.error('me', e); return; }
+      }
       case 'fin': {
         if (r.phase !== 'race' || !p.race || p.ms !== null) return;
         // 지름길 없는 코스에서 평균 100 m/s보다 빠른 완주는 받지 않는다 (랭킹의 속도 검사와 같은 기준)
@@ -166,8 +181,23 @@ export class Room extends DurableObject {
       }
     }
   }
+  // 크레딧을 서버 지갑에 넣는다. 한 판에 한 사람 한 번(같은 계정으로 두 창을 열어도), 하루 RACE_DAY까지, 차단된 사람은 0.
+  // 실제로 들어간 만큼을 row.got에 적는다 (계정이 확인되지 않은 사람은 0)
+  async pay(rows, pl) {
+    const db = this.env.DB, now = Date.now(), day = dayOf(now), ref = this.r.code + ':' + this.r.at, pid = new Map(pl.map(p => [p.i, p.pid]));
+    for (const x of rows) x.got = 0;
+    const due = rows.filter(x => x.cr > 0 && pid.get(x.i)); if (!db || !due.length) return;
+    try {
+      await db.batch(due.map(x => db.prepare(`INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at)
+        SELECT ?1, 'race', ?2, MIN(?3, ?4 - t), ?5, ?6 FROM (SELECT COALESCE(SUM(amount), 0) AS t FROM wallet WHERE player_id = ?1 AND kind = 'race' AND day = ?5)
+        WHERE ?4 - t > 0 AND NOT EXISTS (SELECT 1 FROM bans WHERE player_id = ?1 AND (until = 0 OR until > ?6))`).bind(pid.get(x.i), ref, x.cr, RACE_DAY, day, now)));
+      const { results } = await db.prepare("SELECT player_id, amount FROM wallet WHERE kind = 'race' AND ref = ?").bind(ref).all(), got = new Map(results.map(r => [r.player_id, r.amount]));
+      const seen = new Set(); for (const x of due) { const id = pid.get(x.i); if (!seen.has(id)) { seen.add(id); x.got = got.get(id) || 0; } }
+    } catch (e) { console.error('pay', e); }
+  }
   async finish() {
     const r = this.r, pl = r.pl.filter(p => p.race), j = judge(pl.map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, ms: p.ms, s: this.last[p.i] || 0 })), !!r.solo);
+    await this.pay(j.rows, pl);
     for (const p of r.pl.filter(p => p.left)) this.drop(p);
     r.phase = 'lobby'; for (const p of r.pl) { p.race = false; p.ms = null; p.ready = false; }
     await this.save(); this.all({ t: 'end', ...j }); this.all(this.view()); await this.list(); await this.wake();

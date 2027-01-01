@@ -116,6 +116,7 @@ test('방장만 공개와 비공개를 바꾸고, 비공개로 바꾸면 목록�
   b.say({ t: 'pub', on: false }); b.say({ t: 'ready', on: true }); assert.equal((await a.room(r => me(r, 1)?.ready)).pub, true);
   a.say({ t: 'pub', on: false }); await a.room(r => r.pub === false); await wait(l => !one(l, 'PUBB2'), '비공개로 바꿈');
   a.say({ t: 'pub', on: true }); await wait(l => one(l, 'PUBB2')?.n === 2, '다시 공개');
+  a.say({ t: 'solo', on: true }); await wait(l => one(l, 'PUBB2')?.solo === true, '개인전으로 바꿈');
   // 모두 연결이 끊기면 목록에서 빠지고, 다시 붙으면 돌아온다
   a.ws.close(); b.ws.close(); await wait(l => !one(l, 'PUBB2'), '모두 끊김');
 });

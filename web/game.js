@@ -1521,7 +1521,7 @@ c=c*hi+lo*(1.-c)*(1.-c);float l=dot(c,vec3(.27,.6,.13));c=mix(vec3(l),c,gr.x);c=
 c*=1.-.4*smoothstep(.45,.95,r);c+=(j-.5)*.022*(1.-l*.6);c+=vec3(.3,.03,.05)*hit*smoothstep(.2,.8,r);c=mix(c,vec3(1.,.97,.9),fl);gl_FragColor=vec4(c,1.);}`);
 let W=1,H=1,PR=Math.min(devicePixelRatio||1,2),lvl=save.gfx==='low'?0:2;if(save.gfx==='low')PR=Math.min(PR,1);
 /* 화면 방향: '가로'를 고르면 폰이 세로로 잠겨 있어도 화면 전체를 90도 돌려 그린다 */
-let rot=false,typing=false,VW=1;
+let rot=false,typing=false,VW=1,keysOn=false;
 const local=e=>rot?[e.clientY,VW-e.clientX]:[e.clientX,e.clientY];
 const box2=el=>{const b=el.getBoundingClientRect();return rot?{left:b.top,right:b.bottom,top:VW-b.right,bottom:VW-b.left,width:b.height,height:b.width}:b};
 function size(){VW=innerWidth||1;const vh=innerHeight||1;rot=save.view==='land'&&vh>VW&&!typing&&(matchMedia('(pointer:coarse)').matches||window.forceRot===true);W=rot?vh:VW;H=rot?VW:vh;
@@ -1768,6 +1768,7 @@ function step(dt){
     if(was>.6&&cd<=.6&&nAt<1.05){me.v=22;turbo(3);pop('완벽한 출발!','b3')}
     if(cd>3.6);else if(cd>.6){if(n!==lastC){lastC=n;$('count').textContent=n;beep(440);jolt(0,-1.2,0,0,-6)}}else if(lastC!==-9){lastC=-9;$('count').textContent='출발!';$('count').classList.add('go2');beep(880,.5);jolt(0,1,0,0,14)}else if(cd<-.3&&cd>-1.5)$('count').textContent=''}
   if(lastC!==-9)$('count').classList.remove('go2');
+  {const k=race&&cd>.6;if(k!==keysOn){keysOn=k;$('keysR').classList.toggle('on',k)}}
   if(race&&exs)exTick(dt);
   hazTick(race?raceT:time);
   const o=Object.assign({},sample(me.s)),k=o.k,ak=Math.abs(k);const all=[me,...riv,...traf];
@@ -2402,6 +2403,7 @@ msDot();
 
 // 자주 묻는 질문. 문의 주소(race-contact)가 있으면 맨 아래에 문의하기 버튼을 보인다
 const FAQ=[
+ ['PC에서는 어떻게 조작해요?','← →(또는 A, D)로 방향을 바꾸고, S(또는 Space, ↓)로 드리프트, Shift(또는 W, ↑)로 니트로를 켜요. 속도는 저절로 붙고, P나 Esc를 누르면 멈춰요. 메뉴에서는 ← →로 코스를 골라요.'],
  ['기록과 크레딧은 어디에 저장되나요?','가입 없이 처음 들어올 때 서버에 내 계정이 만들어지고, 크레딧과 산 차, 파츠가 서버에 저장돼요. 메뉴의 사람 모양 버튼(내 차고)에 있는 복구 코드를 적어 두면, 브라우저 데이터를 지워도 되찾을 수 있어요.'],
  ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 복구 코드를 복사하고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
  ['복구 코드를 잃어버렸어요','복구 코드는 서버도 알 수 없게 저장돼서 되찾아 드릴 수 없어요. 코드를 잃어버려도 지금 기기에서는 계속 이어서 할 수 있으니, 내 차고에서 새 코드로 바꾸고 다시 적어 두세요.'],

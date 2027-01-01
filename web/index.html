@@ -83,6 +83,16 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #pause{margin-right:0}#map{top:calc(58px + var(--st));width:104px;height:104px}#pop{top:26%;font-size:min(10cqw,58px)}#pop.sm{top:88px;font-size:24px}
 .pick{gap:9px}.go{height:50px}}
 </style>
+<style>
+/* PC 키 안내: 마우스가 있는 환경에서만 보인다 (폰·태블릿 터치 화면에서는 숨김) */
+.keys,.kk{display:none}.keys{flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font-size:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px rgba(20,8,48,.85)}
+.keys span{display:flex;align-items:center;gap:4px}.keys b{margin-left:3px;font-weight:700}
+kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:rgba(27,15,58,.6);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.4);color:#fff;text-shadow:none}
+#menu .keys{grid-column:1/-1}#keysR{position:absolute;left:0;right:0;top:calc(26% + 196px)}
+.kk{margin-top:3px;height:20px;min-width:0;font-size:11px;background:rgba(255,255,255,.14)}
+@container app (max-height:560px){#keysR{top:calc(34% + 136px)}}
+@media (hover:hover) and (pointer:fine){#keysM,#keysR.on{display:flex}.kk{display:inline-grid}}
+</style>
 <section id="menu" class="layer on">
   <header>
     <h1>Snow Drift Club</h1><button id="inB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 19.500h14"/></svg>앱 설치</button>
@@ -93,6 +103,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
     <div id="courses" role="group" aria-label="코스"></div>
     <div class="row opts"><button class="alt" id="duo">친구와 대결</button><button class="alt" id="rankB">랭킹</button><button class="alt" id="view1">가로 화면</button><button class="alt" id="gfx1">그래픽 자동</button></div>
     <button class="go" id="start" disabled>코스를 만드는 중</button>
+    <div class="keys" id="keysM" aria-label="키보드 조작"><span><kbd>←</kbd><kbd>→</kbd><b>조향</b></span><span><kbd>S</kbd><kbd>Space</kbd><b>드리프트</b></span><span><kbd>Shift</kbd><kbd>W</kbd><b>니트로</b></span><span><kbd>P</kbd><b>멈춤</b></span></div>
   </div>
 </section>
 
@@ -189,13 +200,14 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
   <div id="tags" aria-hidden="true"></div><div id="left" aria-live="polite"></div>
   <div id="goal" class="num"></div><div id="lim" role="timer"><b id="limT" class="num"></b><span id="limG"></span></div><div id="strip" aria-hidden="true"></div>
   <div id="count" class="num"></div>
+  <div class="keys" id="keysR" aria-label="키보드 조작"><span><kbd>←</kbd><kbd>→</kbd><b>조향</b></span><span><kbd>S</kbd><kbd>Space</kbd><b>드리프트</b></span><span><kbd>Shift</kbd><kbd>W</kbd><b>니트로</b></span><span><kbd>P</kbd><b>멈춤</b></span></div>
   <div id="zone" role="slider" aria-label="조향: 누른 채 좌우로 밀기" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div>
   <div id="dash">
     <div id="speed" class="num"><span id="sp">0</span><small>km/h</small></div>
     <div id="gauge"><i></i></div>
     <div class="row">
       <div id="stick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><i id="knob"></i></div>
-      <div class="pads"><button class="pad" id="bD">드리프트</button><button class="pad" id="bN">니트로</button></div>
+      <div class="pads"><button class="pad" id="bD">드리프트<kbd class="kk">S</kbd></button><button class="pad" id="bN">니트로<kbd class="kk">Shift</kbd></button></div>
     </div>
   </div>
 </section>
@@ -225,7 +237,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 </div></section>
 <section id="paused" class="layer" style="background:rgba(20,8,48,.72);align-items:center"><div class="pick">
   <h2 style="font:400 48px/1 'Black Han Sans','IBM Plex Sans KR',sans-serif;margin:0">일시정지</h2>
-  <p style="margin:0;word-break:keep-all">화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 조향, Space 드리프트, Shift 니트로, P 일시정지예요.</p>
+  <p style="margin:0;word-break:keep-all">화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 또는 A D 조향, S 또는 Space 드리프트, Shift 또는 W 니트로, P 일시정지예요.</p>
   <button class="go" id="resume">계속 달리기</button>
   <div class="two"><button class="alt" id="quit">처음으로</button><button class="alt snd" id="snd2" aria-label="소리 켜기 끄기">소리</button></div><div class="two"><button class="alt" id="view2">가로 화면</button><button class="alt" id="gfx2">그래픽 자동</button></div><button class="alt fs" id="fs2" hidden>전체 화면</button>
 </div></section>

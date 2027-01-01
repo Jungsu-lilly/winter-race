@@ -1,0 +1,28 @@
+# 임시 검수: back-audit 브랜치에 push하면 고치기 전(main)과 후 화면을 찍어 backshots-before / backshots-after 브랜치에 올린다
+name: backshots
+on:
+  push:
+    branches: [back-audit]
+permissions:
+  contents: write
+jobs:
+  shots:
+    strategy: { fail-fast: false, matrix: { which: [before, after] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - if: matrix.which == 'before'
+        run: git checkout origin/main -- web
+      - run: npm run build && OUT=/tmp/shots/${{ matrix.which }} BACK=1 node test/backshots.mjs
+      - name: 결과 올리기
+        if: always()
+        run: |
+          git config user.name shots-bot; git config user.email shots-bot@users.noreply.github.com
+          git checkout -- . ; git checkout --orphan backshots-${{ matrix.which }}; git rm -rq --cached . ; git clean -fdq
+          cp -r /tmp/shots shots; git add shots; git commit -qm "shots $GITHUB_SHA"; git push -f origin backshots-${{ matrix.which }}

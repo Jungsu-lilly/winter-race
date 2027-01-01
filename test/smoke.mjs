@@ -23,6 +23,12 @@ try {
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|ERR_TUNNEL|ERR_CERT/.test(m.text() + m.location().url)) errs.push(m.text()); });
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
   await p.goto(U); await p.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+  // 앱 설치: 앱 정보 파일과 아이콘이 있고, 서비스 워커가 게임 파일을 담아 둔다. 서버 요청(/api)은 담지 않는다
+  { const mf = await (await fetch(U + '/manifest.webmanifest')).json(); assert.deepEqual([mf.name, mf.display, mf.orientation, mf.icons.some(i => i.purpose === 'maskable')], ['Snow Drift Club', 'fullscreen', 'landscape', true]);
+    for (const i of mf.icons) assert.equal((await fetch(U + '/' + i.src)).status, 200);
+    const sw = await fetch(U + '/sw.js'); assert.equal(sw.headers.get('cache-control'), 'no-cache'); assert.ok(!/%\w+%/.test(await sw.text()), 'sw.js 빈칸이 안 채워짐');
+    const box = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready, k = (await caches.keys()).find(k => k.startsWith('sdc-')); return { on: !!r.active, u: k ? (await (await caches.open(k)).keys()).map(q => { const u = new URL(q.url); return u.pathname + u.search; }) : [] }; });
+    assert.ok(box.on && box.u.some(x => x.startsWith('/game.js?v=')) && box.u.includes('/vendor/three-0.147.0.min.js') && !box.u.some(x => x.startsWith('/api')), JSON.stringify(box)); }
   // 게임과 서버의 코스 목록(순서, 길이)이 같아야 팀전 코스 번호와 기록 검사가 맞는다
   assert.deepEqual(await p.evaluate(() => game.COURSES.map(c => [c.id, Math.round(c.len)])), Object.entries(COURSES).map(([k, v]) => [k, v]));
   // 모든 코스를 짓고 한 장씩 그려 본다 (셰이더 오류는 콘솔 오류로 잡힌다)
@@ -127,7 +133,9 @@ try {
       assert.equal(await f.evaluate(() => game.save.cr), 700);
       // 저장소를 지우면 새 게스트가 되고, 복구 코드를 넣으면 원래 계정과 크레딧이 돌아온다
       await f.evaluate(() => localStorage.clear()); f = await fr(); assert.notEqual(await f.evaluate(() => game.save.pid), pid); assert.equal(await f.evaluate(() => game.save.cr), 0);
-      await f.evaluate(c => game.acct.useCode(c), ac); assert.deepEqual(await f.evaluate(() => [game.save.pid, game.save.cr]), [pid, 700]); await x.close();
+      await f.evaluate(c => game.acct.useCode(c), ac); assert.deepEqual(await f.evaluate(() => [game.save.pid, game.save.cr]), [pid, 700]);
+      // iframe 안에서는 서비스 워커를 쓰지 않고, 앱 설치 창은 게임 사이트로 안내한다
+      assert.deepEqual(await f.evaluate(async () => { game.instOpen(); return [(await navigator.serviceWorker.getRegistrations()).length, document.getElementById('inH').textContent, document.getElementById('inG').hidden]; }), [0, '게임 사이트에서 설치해요', false]); await x.close();
     } finally { files.close(); top.close(); } }
   // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
   const c = await b.newContext({ viewport: { width: 360, height: 749 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
@@ -138,10 +146,32 @@ try {
   // 화면을 돌려 그리는 폰에서 파츠 탭과 아래 버튼이 화면 안에 있고 손가락으로 눌린다
   const at = q => m.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, h = document.elementFromPoint(x, y); return { x, y, ok: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && !!h && e.contains(h) }; }, q);
   const finger = async q => { const r = await at(q); assert.ok(r.ok, q + ' 가려지거나 화면 밖'); await m.touchscreen.tap(r.x, r.y); await m.waitForTimeout(300); };
+  for (const q of ['#inB', '#gfx1', '#view1', '#rankB', '#start']) assert.ok((await at(q)).ok, q + ' 가려지거나 화면 밖 (세로 폰)');
   await m.evaluate(() => { game.save.pt = { cat: 1 }; }); await m.waitForTimeout(400);
   await finger('#ptB'); for (const k of ['tire', 'nitro', 'wing']) { await finger('#slot-' + k); assert.ok(await m.evaluate(k => document.getElementById('slot-' + k).classList.contains('f'), k)); }
   await finger('#part-cat'); assert.ok((await at('#pdM')).ok); await finger('#pdE'); assert.equal(await m.evaluate(() => game.save.eq.wing), 'cat'); await finger('#ptX'); await finger('#kC');
   await c.close();
+  // 안드로이드 폰: 메뉴에 앱 설치 버튼이 있고, 누르면 설치 방법이 나온다. 한 번 연 뒤에는 인터넷이 끊겨도 혼자 달리기가 된다
+  { const x = await b.newContext({ viewport: { width: 749, height: 360 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }), q = await x.newPage(); q.on('pageerror', e => errs.push('offline ' + e));
+    await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
+    await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
+    assert.equal(await q.evaluate(() => document.getElementById('inB').hidden), false);
+    for (const k of ['#inB', '#gfx1', '#start']) assert.ok(await q.evaluate(k => { const e = document.querySelector(k), r = e.getBoundingClientRect(), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && (!document.getElementById('tap').hidden || !!h && e.contains(h)); }, k), k + ' 화면 밖 (가로 폰)');
+    if (process.env.SHOT) { await q.evaluate(() => document.getElementById('tap').click()); await q.waitForTimeout(500); await q.screenshot({ path: process.env.SHOT + '.install-btn.png' }); }
+    assert.deepEqual(await q.evaluate(() => { document.getElementById('inB').click(); return [document.getElementById('inst').classList.contains('on'), document.getElementById('inH').textContent, document.getElementById('inG').hidden]; }), [true, '안드로이드', true]);
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT + '.install-android.png' }); await q.evaluate(() => document.getElementById('inX').click());
+    await q.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
+    await x.setOffline(true); await q.reload({ timeout: 90000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
+    assert.ok(await q.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 300; i++) game.step(1 / 60); const ok = game.mode === 'race' && game.me.s > 5; document.getElementById('quit').click(); return ok; }), '오프라인 혼자 달리기');
+    await x.setOffline(false); await x.close(); }
+  // 아이폰 사파리: 공유 → 홈 화면에 추가 방법과 복구 코드를 보여 준다. 홈 화면 앱으로 열면 설치 버튼과 전체 화면 안내가 없다
+  { const x = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }), q = await x.newPage(); q.on('pageerror', e => errs.push('ios ' + e));
+    await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
+    await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); await q.waitForFunction(() => !!game.save.ac, null, { timeout: 60000 });
+    assert.deepEqual(await q.evaluate(() => { document.getElementById('inB').click(); return [document.getElementById('inH').textContent, document.getElementById('inK').hidden, document.getElementById('inC').textContent.replace(/-/g, '') === game.save.ac]; }), ['아이폰·아이패드', false, true]);
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT + '.install-ios.png' });
+    await q.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true })); await q.reload({ timeout: 90000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
+    assert.deepEqual(await q.evaluate(() => [game.APP, document.getElementById('inB').hidden, document.getElementById('tap').hidden, [...document.querySelectorAll('.fs')].every(e => e.hidden)]), [true, true, true, true]); await x.close(); }
   // 팀전: 방 만들기 → 초대 링크로 입장 → 끊겨도 다시 붙기 → 준비 → 시작 → 서로 보이기 → 완주 → 크레딧 → 추방
   const phone = async (nick, url) => { const x = await b.newContext({ viewport: { width: 480, height: 270 } }), q = await x.newPage(); q.on('pageerror', e => errs.push(nick + ' ' + e)); await q.addInitScript(n => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', course: 6, nick: n })); }, nick); await q.goto(url); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); return q; };
   const tap = (q, t) => q.waitForFunction(t => { const e = [...document.querySelectorAll('#roomC button')].find(e => e.textContent === t && !e.disabled); if (e) e.click(); return !!e; }, t, { timeout: 30000 }); // 느린 CI에서는 화면이 멈추길 기다리지 않고 바로 누른다

@@ -166,6 +166,9 @@ let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'ru
 const T_=s=>window.L?window.L(s):s;
 // itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
+// 홈 화면에 설치한 앱으로 열렸는지 (안드로이드: fullscreen/standalone, 아이폰: navigator.standalone). iframe(itch.io) 안인지
+const APP=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
+const TOPW=(()=>{try{return window.top===window}catch(e){return false}})();
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
 for(const k of['ex','exp','ext','pt','eq','gp','kb','rfk'])if(!save[k]||typeof save[k]!=='object')save[k]={};// 일반 코스에서 1등을 하면 EXTREME이 열린다. 예전 방식(코드, 크레딧 등)으로 이미 연 사람은 그대로 열어 둔다
@@ -2206,6 +2209,9 @@ $('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0101app',d:'2027.01.01',t:'폰에 앱으로 설치하기',p:[
+  ['앱 설치',['메뉴의 앱 설치 버튼으로 홈 화면에 Snow Drift 아이콘을 만들 수 있어요. 앱스토어는 필요 없어요.','아이콘으로 열면 주소창 없이 전체 화면으로 달려요. 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.']],
+  ['아이폰',['공유 버튼에서 홈 화면에 추가를 고르세요. 아이폰 앱은 저장 공간이 따로라서, 앱에서 복구 코드를 한 번 넣어 주세요.']]]},
  {id:'0101gift',k:'이벤트',d:'2027.01.01',t:'혼자 달려도 크레딧, 환영 선물, 토요일 선물',p:[
   ['혼자 달리기 크레딧',['이제 혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요.','혼자만 달려도 첫날 썰매 택배를 살 수 있어요.']],
   ['환영 선물',['처음 완주하면 환영 선물로 크레딧 300을 드려요. 계정마다 딱 한 번이에요.','이미 달려 본 분도 다음 완주 때 한 번 받아요.']],
@@ -2410,12 +2416,15 @@ const FAQ=[
  ['EXTREME 코스는 어떻게 열어요?','같은 이름의 일반 코스에서 혼자 달려 1등을 하면 열려요.'],
  ['랭킹에 나오는 이름을 바꾸고 싶어요','랭킹 화면의 이름 칸에 새 이름을 적으세요. 12자까지예요.'],
  ['게임이 느리거나 끊겨요','메뉴의 그래픽 버튼을 눌러 그래픽을 낮춰 보세요. 다른 탭을 닫아도 도움이 돼요.'],
+ ['폰에 앱으로 설치할 수 있나요?','네, 앱스토어 없이 설치할 수 있어요. 메뉴의 앱 설치 버튼을 누르세요. 안드로이드 크롬은 설치 창이 뜨고, 아이폰은 공유 버튼에서 홈 화면에 추가를 고르면 돼요. 설치한 아이콘으로 열면 주소창 없이 전체 화면으로 열리고, 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.'],
+ ['아이폰 앱에 크레딧이 없어요','아이폰은 홈 화면 앱이 사파리와 저장 공간을 따로 써요. 사파리에서 내 차고(사람 모양 버튼)의 복구 코드를 확인하고, 앱의 내 차고에 그 코드를 넣으면 크레딧과 차, 파츠가 그대로 와요.'],
+ ['itch.io에서도 앱으로 설치할 수 있나요?','itch.io 페이지 안에서는 설치할 수 없어요. 앱 설치 버튼을 누르면 게임 사이트로 가는 버튼이 나와요. 거기서 설치하고, 복구 코드를 넣으면 기록을 이어서 할 수 있어요.'],
  ['영어로 바꿀 수 있나요?','메뉴 오른쪽 위의 EN 버튼을 누르면 영어로 바뀌어요. KO를 누르면 한국어로 돌아와요.']];
 $('fqL').innerHTML=FAQ.map(([q,a])=>`<details><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')+(/^(https:\/\/|mailto:)/.test(CONTACT)?'':`<p class="fn">더 궁금한 게 있으면 게임 페이지의 댓글로 알려 주세요.</p>`);
 {const c=$('fqC');if(/^(https:\/\/|mailto:)/.test(CONTACT)){c.hidden=false;c.href=CONTACT}}
 $('fqB').onclick=()=>{$('faq').classList.add('on');$('fqL').scrollTop=0};$('fqX').onclick=()=>$('faq').classList.remove('on');
 const toMenu=()=>{invPoll();if(net.live){net.leave();return}pausedF=false;if(S.ac)S.ac.resume();reset(save.course,1);goto('menu');menu()};
-$('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=e=>{const c=COURSES[save.course];if(c.ex&&(!exOpen(c)||mode==='menu'&&!seen[c.id])){gateOpen(c);return}if(save.fs!==0&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
+$('quit').onclick=$('home').onclick=toMenu;$('start').onclick=$('again').onclick=e=>{const c=COURSES[save.course];if(c.ex&&(!exOpen(c)||mode==='menu'&&!seen[c.id])){gateOpen(c);return}if(save.fs!==0&&!APP&&fsCan()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)fsGo(true);startRace()};
 $('next').onclick=()=>{if(document.body.classList.contains('dead')){toMenu();return}save.course=nextC();if(COURSES[save.course].ex&&!seen[COURSES[save.course].id]){store();toMenu();gateOpen(COURSES[save.course]);return}store();menu();startRace()};
 $('rankB').onclick=$('rankE').onclick=()=>board.open(COURSES[save.course].id);
 // 카카오톡 안에서 열면 바깥 브라우저로 나가는 버튼을 보인다 (웹사이트 전용)
@@ -2425,18 +2434,39 @@ function gfx(){for(const i of['gfx1','gfx2'])$(i).textContent=GFX[save.gfx]||GFX
 for(const i of['gfx1','gfx2'])$(i).onclick=()=>{const k=Object.keys(GFX);save.gfx=k[(k.indexOf(save.gfx)+1)%3];store();lvl=save.gfx==='low'?0:2;PR=Math.min(devicePixelRatio||1,save.gfx==='low'?1:2);size();gfx()};
 const VIEW={land:'가로 화면',port:'세로 화면'};
 function viewTxt(){for(const i of['view1','view2'])$(i).textContent=VIEW[save.view]||VIEW.land}
-for(const i of['view1','view2'])$(i).onclick=()=>{save.view=save.view==='land'?'port':'land';store();size();viewTxt();camI=true};viewTxt();
+// 설치한 앱은 고른 화면 방향으로 고정한다 (안드로이드. 아이폰은 고정이 없어 게임이 화면을 돌려 그린다)
+const appTurn=()=>{if(APP)try{screen.orientation.lock(save.view==='land'?'landscape':'portrait').catch(()=>{})}catch(e){}};appTurn();
+for(const i of['view1','view2'])$(i).onclick=()=>{save.view=save.view==='land'?'port':'land';store();appTurn();size();viewTxt();camI=true};viewTxt();
 // 글자를 칠 때만 화면을 바로 세워 키보드 방향과 맞춘다
 for(const i of['nick','nick2']){$(i).addEventListener('focus',()=>{typing=true;size()});$(i).addEventListener('blur',()=>{typing=false;setTimeout(size,60)})}
 // 전체 화면: 되는 환경에서만 버튼을 보이고, 출발할 때도 한 번 시도한다
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),fsCan=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 async function fsGo(on){try{const d=document,e=d.documentElement;if(on){await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen());if(save.view==='land')try{await screen.orientation.lock('landscape')}catch(_){}}else await(d.exitFullscreen?d.exitFullscreen():d.webkitExitFullscreen());return true}catch(e){return false}}
-function fsTxt(){document.querySelectorAll('.fs').forEach(b=>{b.hidden=!fsCan();b.setAttribute('aria-label',fsOn()?'전체 화면 끄기':'전체 화면')});$('fs2').textContent=fsOn()?'전체 화면 끄기':'전체 화면'}
+function fsTxt(){document.querySelectorAll('.fs').forEach(b=>{b.hidden=!fsCan()||APP;b.setAttribute('aria-label',fsOn()?'전체 화면 끄기':'전체 화면')});$('fs2').textContent=fsOn()?'전체 화면 끄기':'전체 화면'}
 document.querySelectorAll('.fs').forEach(b=>b.onclick=async()=>{const on=!fsOn();if(await fsGo(on)){save.fs=on?1:0;store()}else if(on)document.querySelectorAll('.fs').forEach(x=>x.hidden=true)});
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fsTxt();setTimeout(size,60);setTimeout(size,400)});fsTxt();
 // 접속하자마자 어디든 한 번 누르게 해서 전체 화면으로 들어간다. 브라우저는 사용자가 눌러야만 전체 화면을 허락한다
 const tap=$('tap'),tapOff=()=>{tap.classList.add('off');setTimeout(()=>tap.hidden=true,REDUCE?0:260)};
-if(tap){if(!fsCan()||fsOn())tap.hidden=true;tap.onclick=async()=>{tap.onclick=null;if(await fsGo(true)){save.fs=1;store()}tapOff()}}
+if(tap){if(!fsCan()||fsOn()||APP)tap.hidden=true;tap.onclick=async()=>{tap.onclick=null;if(await fsGo(true)){save.fs=1;store()}tapOff()}}
+/* 앱 설치: 앱스토어 없이 홈 화면에 아이콘을 두고 주소창 없이 전체 화면으로 연다 (PWA).
+   안드로이드 크롬은 브라우저의 설치 창을 띄우고, 아이폰은 공유 → 홈 화면에 추가 방법을 보여 준다.
+   itch.io처럼 iframe 안에서는 설치할 수 없어서 게임 사이트(race-home)로 안내한다. 설치한 앱 안에서는 버튼을 숨긴다 */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,AND=/Android/i.test(UA),KAKAO=/KAKAOTALK/i.test(UA);
+const PHONE=IOS||AND||matchMedia('(pointer:coarse)').matches,GOHOME=!TOPW&&/^https:\/\//.test(HOME);
+let bip=null;
+function inShow(){$('inB').hidden=APP||KAKAO||!(TOPW?bip||PHONE:GOHOME&&PHONE)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;inShow()});
+addEventListener('appinstalled',()=>{bip=null;$('inB').hidden=true;$('inst').classList.remove('on')});
+function instOpen(){const L=$('inL'),li=a=>a.map(t=>`<li>${t}</li>`).join(''),code=save.ac&&IOS&&TOPW;
+  $('inG').hidden=TOPW;$('inK').hidden=!code;if(code)$('inC').textContent=save.ac.replace(/(.{4})(?=.)/g,'$1-');
+  if(!TOPW){$('inH').textContent='게임 사이트에서 설치해요';L.innerHTML=li(['이 창(itch.io 같은 사이트 안)에서는 앱으로 설치할 수 없어요.','아래 버튼으로 게임 사이트를 열고, 메뉴의 앱 설치를 누르세요.']);$('inG').href=HOME;$('inN').textContent=HOME.replace(/^https:\/\//,'').replace(/\/$/,'')}
+  else if(IOS){$('inH').textContent='아이폰·아이패드';L.innerHTML=li(['공유 버튼(네모에 위쪽 화살표)을 눌러요. 사파리는 화면 아래, 크롬은 주소창 오른쪽에 있어요.','목록을 올려 홈 화면에 추가를 골라요.','오른쪽 위의 추가를 누르면 홈 화면에 Snow Drift 아이콘이 생겨요.']);$('inN').textContent='아이콘으로 열면 주소창 없이 전체 화면으로 달려요.'}
+  else{$('inH').textContent=AND?'안드로이드':'이 브라우저';L.innerHTML=li(['브라우저 메뉴(⋮ 또는 ≡)를 열어요.','앱 설치 또는 홈 화면에 추가를 눌러요.','홈 화면에 생긴 Snow Drift 아이콘으로 열면 주소창 없이 전체 화면으로 달려요.']);$('inN').textContent='이미 설치했다면 홈 화면의 아이콘으로 여세요.'}
+  $('inst').classList.add('on')}
+$('inB').onclick=async()=>{if(bip){const e=bip;bip=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){$('inB').hidden=true;return}}catch(_){}inShow();return}instOpen()};
+$('inX').onclick=()=>$('inst').classList.remove('on');inShow();
+// 인터넷이 없어도 혼자 달리기 화면이 열리게 게임 파일을 담아 둔다. iframe 안에서는 하지 않는다
+if(TOPW&&'serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let building=0;const bestOf=c=>Math.min(save.best[c.id]||1e9,save.best[c.id+'~p']||1e9)%1e9;
 function pick(i,scroll){if(i===save.course)return;save.course=i;store();menu();$('course-'+i).scrollIntoView({behavior:REDUCE?'auto':'smooth',inline:'center',block:'nearest'});clearTimeout(building);building=setTimeout(()=>reset(save.course,1),180)}
 function menu(){$('courses').innerHTML=COURSES.map((c,i)=>`<button id="course-${i}" class="${c.x?'px':''}${c.ex?' ex':''}${exOpen(c)?'':' lk'}" aria-pressed="${i===save.course}" style="background:${c.css}"><span class="st${c.x?' pu':''}" aria-label="난이도 ${c.x?'보라 ':''}별 ${c.star}개">${stars(c.star)}</span><span class="dr">${c.tag}</span><b>${c.name}</b><small class="num">${!exOpen(c)?'잠겨 있음':c.ex&&!bestOf(c)?(save.exp[c.id]?'최고 '+save.exp[c.id]+'%':'탈출한 적 없음'):bestOf(c)?fmt(bestOf(c)):(c.len/1000).toFixed(1)+' km'+(c.laps>1?' · '+c.laps+'바퀴':'')}</small></button>`).join('');
@@ -2482,7 +2512,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
 function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

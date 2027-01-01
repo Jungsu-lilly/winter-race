@@ -18,7 +18,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snow Drift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -81,7 +85,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 </style>
 <section id="menu" class="layer on">
   <header>
-    <h1>Snow Drift Club</h1>
+    <h1>Snow Drift Club</h1><button id="inB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 19.500h14"/></svg>앱 설치</button>
     <p>드리프트를 길게 끌었다 놓으면 부스터가 터져요. 점프대, 갈림길, 끊어진 다리를 조심하세요.</p>
   </header>
   <div class="pick">
@@ -281,13 +285,13 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 #eG{margin-top:8px;min-height:38px;padding:6px 14px;border-radius:11px;background:rgba(255,255,255,.16);font-weight:700;font-size:15px;text-align:left;word-break:keep-all}#eG[hidden]{display:none}#eG.new{background:linear-gradient(90deg,#ffd23c,#ff9a3c);color:#1b0f3a;font-size:18px;animation:upp .6s}
 .rp{display:flex;justify-content:center;gap:4px;margin-top:6px}.rp button{height:34px;padding:0 16px;border-radius:9px;background:rgba(255,255,255,.12);font-weight:700;font-size:15px}.rp button[aria-pressed=true]{background:#2f6bff}
 #kPt{height:42px;background:#2f6bff}
-#parts,#news,#acct,#msn,#faq{z-index:5;text-shadow:none;font-size:16px}#parts.layer,#news.layer,#acct.layer,#msn.layer,#faq.layer{pointer-events:auto}#news,#acct,#msn,#faq{background:rgba(20,8,48,.975);align-items:stretch;justify-content:center}
+#parts,#news,#acct,#msn,#faq,#inst{z-index:5;text-shadow:none;font-size:16px}#parts.layer,#news.layer,#acct.layer,#msn.layer,#faq.layer,#inst.layer{pointer-events:auto}#news,#acct,#msn,#faq,#inst{background:rgba(20,8,48,.975);align-items:stretch;justify-content:center}
 #parts{flex-direction:column;justify-content:flex-end;background:linear-gradient(rgba(20,8,48,0) 22%,rgba(20,8,48,.94) 40%)}
 #ptW{display:grid;gap:10px;height:74%;grid-template-rows:auto auto minmax(0,1fr) auto}.hd{display:flex;align-items:center;gap:10px}.hd h2{font:400 32px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0}.hd span{font-size:14px;opacity:.85;flex:1}
 #ptS{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ptS button{padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.1);text-align:left;overflow:hidden;min-height:48px}#ptS small{display:block;font-size:12px;opacity:.75}#ptS b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ptS .f{background:#2f6bff}
 #ptL{overflow:auto;touch-action:pan-y;min-height:0}#ptL h3{font-size:14px;margin:8px 0 5px;opacity:.8}#ptL h3:first-child{margin-top:0}.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pg button{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.1)}.pg i{grid-row:1/3;width:14px;height:30px;border-radius:5px;background:var(--c);box-shadow:0 0 10px var(--c)}.pg b{font-size:15px}.pg small{font-size:13px;color:#ffe27a}.pg .lk{opacity:.62}.pg .lk i{filter:grayscale(.75) brightness(.6);box-shadow:none}.pg .lk small{color:inherit}.pg .eq{background:rgba(47,107,255,.5)}.pg [aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
 #ptD{display:flex;flex-direction:column;gap:9px;min-height:0;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.1)}#ptD p{margin:0;font-size:15px;word-break:keep-all;line-height:1.35}#pdN{font-size:18px}#pdU{color:#8dffc0}#pdD{color:#ffb0a0}#pdS{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:grid;gap:5px;align-content:start}#ptD .two{flex:none}#pdG{display:grid;gap:4px;font-size:14px;word-break:keep-all}#pdG b{font-size:14px}#ptD #pdG p{font-size:14px;opacity:.85}#pdG div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pdG span{padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.09);text-align:center;font-size:12px;line-height:1.25}#pdG span b{display:block;font-size:13px;white-space:nowrap}#pdG .ok{background:rgba(255,210,60,.2);color:#ffe27a}#pdN em{font:500 13px/1 "IBM Plex Sans KR",sans-serif;opacity:.75;margin-left:8px}#ptD .two button{height:44px;border-radius:11px;font-weight:700}#pdE{background:#2f6bff}#pdM{background:var(--hot)}#ptD button[hidden]{display:none}#ptD .two:has([hidden]){grid-template-columns:1fr}
-#news>div,#acct>div,#msn>div,#faq>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;min-height:0}#nwL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}
+#news>div,#acct>div,#msn>div,#faq>div,#inst>div{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;min-height:0}#nwL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}
 #nwL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px}#nwL summary{display:flex;align-items:center;gap:9px;min-height:52px;cursor:pointer;list-style:none}#nwL summary::-webkit-details-marker{display:none}#nwL summary b{flex:1;font-size:17px;word-break:keep-all}#nwL time{font-size:13px;opacity:.75;flex:none}.nt{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--hot)}
 .gm{margin:0 0 8px;font-size:14px;opacity:.9}.gm i{font:700 12px/1 "IBM Plex Sans KR",sans-serif;padding:3px 7px;margin-right:7px;border-radius:6px;background:#ffd23c;color:#1b0f3a}#nwL h4{margin:12px 0 4px;font-size:16px;color:#ffe27a}#nwL ul{margin:0 0 12px;padding-left:18px}#nwL li{margin:4px 0;line-height:1.5;word-break:keep-all;font-size:15px}
 #acct .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:9px}#acct p{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#acN{font-size:20px}#acC{font:700 24px/1.2 "IBM Plex Sans KR",sans-serif;letter-spacing:1px;user-select:text;-webkit-user-select:text}#acM{color:#ffe27a;font-weight:700;min-height:1.5em}#acct .wn,#pdG .wn{color:#ffe27a;font-size:14px}#acB{position:relative}#acB.dot::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px #1b0f3a}#acct .two:has([hidden]){grid-template-columns:1fr}#acR[hidden]{display:none}#acct .alt{height:46px}#acct>div{overflow:auto}#acV{text-transform:uppercase}#acV::placeholder{text-transform:none}
@@ -321,6 +325,12 @@ body.ex #pop.sm{top:calc(104px + var(--st));left:16px;right:auto;text-align:left
 </div></section>
 <section id="faq" class="layer" role="dialog" aria-label="자주 묻는 질문"><div>
   <div class="hd"><h2>자주 묻는 질문</h2><span></span><button class="icon" id="fqX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="fqL"></div><a id="fqC" class="go" hidden target="_blank" rel="noopener">문의하기</a>
+</div></section>
+<section id="inst" class="layer" role="dialog" aria-label="앱으로 설치"><div>
+  <div class="hd"><h2>앱으로 설치</h2><span></span><button class="icon" id="inX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bx"><b id="inH"></b><ol id="inL"></ol><p id="inN"></p></div>
+  <div class="bx" id="inK" hidden><b>아이폰은 먼저 복구 코드를 적어 두세요</b><p>홈 화면 앱은 사파리와 저장 공간을 따로 써요. 앱을 처음 열면 내 차고(사람 모양 버튼)에 아래 코드를 넣으세요. 크레딧과 차, 파츠가 그대로 와요.</p><b id="inC" data-raw></b></div>
+  <a id="inG" class="go" hidden target="_blank" rel="noopener">게임 사이트 열기</a>
 </div></section>
 <section id="gate" class="layer" role="alertdialog" aria-labelledby="gH"><div>
   <h2 id="gH"></h2><p id="gA"></p><p id="gB"></p><p id="gM" aria-live="polite"></p>
@@ -390,7 +400,7 @@ body.rot #chL{touch-action:none}@container app (max-width:560px){#rmT{font-size:
 @container app (max-height:350px){#tap b{margin-bottom:12px}#tap svg{width:80px;height:80px}#tap span{margin-top:12px}}
 </style>
 <style>
-#msn>div,#faq>div{overflow:auto}#msn .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:10px}#msn p{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#msn .bx>b{font-size:19px}#msC{font-weight:700;color:#ffe27a}#msL{display:grid;gap:12px}
+#msn>div,#faq>div,#inst>div{overflow:auto}#inst .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:9px}#inst p,#inst ol{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#inst ol{padding-left:1.4em;display:grid;gap:6px}#inst .bx>b{font-size:19px}#inN{opacity:.85}#inC{font:700 24px/1.2 "IBM Plex Sans KR",sans-serif;letter-spacing:1px;user-select:text;-webkit-user-select:text}#inG{display:grid;place-items:center;height:50px;font-size:20px;text-decoration:none;color:inherit;pointer-events:auto}#inG[hidden],#inB[hidden]{display:none}#menu header{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}#menu header p{flex-basis:100%}#inB{display:inline-flex;align-items:center;gap:6px;height:38px;margin-top:8px;padding:0 15px 0 11px;border-radius:999px;background:#12a06a;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0a6b47;text-shadow:none}#inB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#msn .bx{background:rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;display:grid;gap:10px}#msn p{margin:0;word-break:keep-all;line-height:1.5;font-size:15px}#msn .bx>b{font-size:19px}#msC{font-weight:700;color:#ffe27a}#msL{display:grid;gap:12px}
 .mi{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 10px}.mi b{font-size:16px;word-break:keep-all}.mi u{grid-column:1/3;height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;text-decoration:none}.mi u i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3f8cff,var(--ice))}.mi button{grid-row:1/3;grid-column:3;height:44px;min-width:78px;padding:0 12px;font-size:15px}.mi button:disabled{opacity:.55}.mi.got{opacity:.6}.mi.all b{color:#ffe27a}
 #msM{color:#ffe27a;font-weight:700;min-height:1.5em;margin:0;word-break:break-all}#msn .go{height:50px;font-size:20px}
 #fqL{flex:1;overflow:auto;touch-action:pan-y;display:grid;gap:9px;align-content:start}#fqL details{background:rgba(255,255,255,.09);border-radius:14px;padding:2px 16px;touch-action:pan-y}#fqL summary{display:flex;align-items:center;min-height:52px;cursor:pointer;list-style:none;touch-action:pan-y}#fqL summary::-webkit-details-marker{display:none}#fqL summary b{flex:1;font-size:16px;word-break:keep-all}#fqL details p,#fqL .fn{margin:0 0 12px;line-height:1.55;word-break:keep-all;font-size:15px}#fqL .fn{opacity:.8;margin:6px 4px}#fqC{display:grid;place-items:center;height:50px;font-size:20px;text-decoration:none;color:inherit}#fqC[hidden]{display:none}

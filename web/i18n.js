@@ -247,7 +247,28 @@
     '2명부터 8명까지 실제 사람끼리 겨뤄요. 방장이 팀전과 개인전을 고르고, 비공개로 바꾸면 초대받은 사람만 들어와요. 끝까지 달리면 크레딧을 받아요.': '2 to 8 real players race each other. The host picks team or solo race, and can make the room private so only invited players can join. Finish to earn credits.',
     '공개 방': 'Public', '비공개 방': 'Private', '누르면 비공개 방이 돼요': 'Tap to make the room private', '누르면 열린 방 목록에 보여요': 'Tap to show the room in the open room list',
     '열린 방 목록에 보이는 방이에요': 'This room is shown in the open room list', '초대받은 사람만 들어오는 방이에요': 'Only invited players can join this room',
-    '이제 열린 방 목록에 보여요. 모르는 사람도 들어올 수 있어요.': 'The room is now in the open room list. Anyone can join.', '이제 초대받은 사람만 들어올 수 있어요.': 'Now only invited players can join.'
+    '이제 열린 방 목록에 보여요. 모르는 사람도 들어올 수 있어요.': 'The room is now in the open room list. Anyone can join.', '이제 초대받은 사람만 들어올 수 있어요.': 'Now only invited players can join.',
+    // 앱 설치 (PWA)
+    '앱 설치': 'Install app', '앱으로 설치': 'Install as an app', '게임 사이트 열기': 'Open the game site',
+    '아이폰은 먼저 복구 코드를 적어 두세요': 'On iPhone, note your recovery code first',
+    '홈 화면 앱은 사파리와 저장 공간을 따로 써요. 앱을 처음 열면 내 차고(사람 모양 버튼)에 아래 코드를 넣으세요. 크레딧과 차, 파츠가 그대로 와요.': 'Home Screen apps keep their data apart from Safari. When you first open the app, enter this code in My Garage (the person button). Your credits, karts and parts come along.',
+    '게임 사이트에서 설치해요': 'Install it from the game site', '이 창(itch.io 같은 사이트 안)에서는 앱으로 설치할 수 없어요.': "The game can't be installed from inside this window (a site like itch.io).",
+    '아래 버튼으로 게임 사이트를 열고, 메뉴의 앱 설치를 누르세요.': 'Open the game site with the button below, then tap Install app in the menu.',
+    '아이폰·아이패드': 'iPhone and iPad', '공유 버튼(네모에 위쪽 화살표)을 눌러요. 사파리는 화면 아래, 크롬은 주소창 오른쪽에 있어요.': 'Tap the Share button (a square with an up arrow). In Safari it is at the bottom, in Chrome to the right of the address bar.',
+    '목록을 올려 홈 화면에 추가를 골라요.': 'Scroll the list and choose Add to Home Screen.', '오른쪽 위의 추가를 누르면 홈 화면에 Snow Drift 아이콘이 생겨요.': 'Tap Add at the top right, and a Snow Drift icon appears on your Home Screen.',
+    '아이콘으로 열면 주소창 없이 전체 화면으로 달려요.': 'Open it from the icon to race full screen, with no address bar.',
+    '안드로이드': 'Android', '이 브라우저': 'This browser', '브라우저 메뉴(⋮ 또는 ≡)를 열어요.': 'Open the browser menu (⋮ or ≡).', '앱 설치 또는 홈 화면에 추가를 눌러요.': 'Tap Install app or Add to Home screen.',
+    '홈 화면에 생긴 Snow Drift 아이콘으로 열면 주소창 없이 전체 화면으로 달려요.': 'Open the new Snow Drift icon on your home screen to race full screen, with no address bar.', '이미 설치했다면 홈 화면의 아이콘으로 여세요.': 'If you already installed it, open it from the icon on your home screen.',
+    '폰에 앱으로 설치할 수 있나요?': 'Can I install it as an app on my phone?',
+    '네, 앱스토어 없이 설치할 수 있어요. 메뉴의 앱 설치 버튼을 누르세요. 안드로이드 크롬은 설치 창이 뜨고, 아이폰은 공유 버튼에서 홈 화면에 추가를 고르면 돼요. 설치한 아이콘으로 열면 주소창 없이 전체 화면으로 열리고, 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.': 'Yes, no app store needed. Tap Install app in the menu. Chrome on Android shows an install prompt, and on iPhone you choose Add to Home Screen from the Share button. The icon opens the game full screen with no address bar, and after the first visit you can race solo even offline.',
+    '아이폰 앱에 크레딧이 없어요': "My credits aren't in the iPhone app",
+    '아이폰은 홈 화면 앱이 사파리와 저장 공간을 따로 써요. 사파리에서 내 차고(사람 모양 버튼)의 복구 코드를 확인하고, 앱의 내 차고에 그 코드를 넣으면 크레딧과 차, 파츠가 그대로 와요.': 'On iPhone, Home Screen apps keep their data apart from Safari. Find the recovery code in My Garage (the person button) in Safari, then enter it in My Garage in the app. Your credits, karts and parts come along.',
+    'itch.io에서도 앱으로 설치할 수 있나요?': 'Can I install it from itch.io?',
+    'itch.io 페이지 안에서는 설치할 수 없어요. 앱 설치 버튼을 누르면 게임 사이트로 가는 버튼이 나와요. 거기서 설치하고, 복구 코드를 넣으면 기록을 이어서 할 수 있어요.': "Not from inside the itch.io page. Tap Install app and you'll get a button to the game site. Install it there, and enter your recovery code to keep your progress.",
+    '폰에 앱으로 설치하기': 'Install it as a phone app',
+    '메뉴의 앱 설치 버튼으로 홈 화면에 Snow Drift 아이콘을 만들 수 있어요. 앱스토어는 필요 없어요.': 'Tap Install app in the menu to put a Snow Drift icon on your home screen. No app store needed.',
+    '아이콘으로 열면 주소창 없이 전체 화면으로 달려요. 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.': 'The icon opens the game full screen with no address bar. After the first visit you can race solo even offline.',
+    '아이폰': 'iPhone', '공유 버튼에서 홈 화면에 추가를 고르세요. 아이폰 앱은 저장 공간이 따로라서, 앱에서 복구 코드를 한 번 넣어 주세요.': 'Choose Add to Home Screen from the Share button. The iPhone app keeps its own data, so enter your recovery code in the app once.'
   };
   // 숫자가 끼는 문장: 조각 바꾸기 전에 먼저 바꾼다 (순서대로)
   const N = '([\\d.,]+)', U = { '번': '', '개': '', '초': ' s', '': '' };

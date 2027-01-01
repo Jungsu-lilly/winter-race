@@ -7,7 +7,7 @@ if (!/^https:\/\/[^/]+\/api$/.test(api) && api !== 'off') { console.error('RACE_
 execFileSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit', env: { ...process.env, RACE_API: api, SITE_ORIGIN: process.env.SITE_ORIGIN || api.replace(/\/api$/, '') } });
 rmSync('itch-dist', { recursive: true, force: true });
 cpSync('dist', 'itch-dist', { recursive: true });
-for (const f of ['_headers', '404.html']) rmSync('itch-dist/' + f, { force: true }); // Cloudflare 전용 파일
+for (const f of ['_headers', '404.html', 'sw.js']) rmSync('itch-dist/' + f, { force: true }); // Cloudflare 전용 파일과 서비스 워커(iframe 안에서는 앱 설치를 하지 않는다)
 let n = 0, size = 0; const walk = d => { for (const f of readdirSync(d)) { const p = d + '/' + f; if (statSync(p).isDirectory()) walk(p); else { n++; size += statSync(p).size } } };
 walk('itch-dist');
 if (n > 1000 || size > 500e6) { console.error(`itch.io 한도 초과: 파일 ${n}개, ${size} 바이트`); process.exit(1); }

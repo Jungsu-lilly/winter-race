@@ -1,0 +1,47 @@
+# 임시: Windows PowerShell로 만든 업로드 키로 안드로이드 빌드가 서명되는지 시험 (main에 올리기 전에 지운다)
+name: keytest
+on:
+  push:
+    branches: [android-key]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: 키 만들기 (Windows PowerShell 5.1)
+        shell: powershell
+        env: { PR_NO_SECRETS: '1' }
+        run: |
+          $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'k'
+          $PSVersionTable.PSVersion
+          Get-Content -Raw scripts/android-key.ps1 | Invoke-Expression
+          Get-Content -Raw scripts/android-key.ps1 | Invoke-Expression
+          Get-ChildItem $env:PR_KEY_DIR
+          if ((Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Pocket Rush Upload')) { throw '인증서가 저장소에 남음' }
+      - uses: actions/upload-artifact@v4
+        with: { name: throwaway-test-key, path: '${{ runner.temp }}/k', retention-days: 1 }
+  build:
+    needs: win
+    runs-on: ubuntu-latest
+    env: { APP_HOST: pocketrush.app, VERSION_CODE: '7' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with: { name: throwaway-test-key, path: k }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - name: 키 꺼내기와 서명 빌드
+        run: |
+          export KS=$(base64 -w0 k/upload-key.p12) KSP=$(cat k/upload-key-password.txt)
+          r=$(OUT="$RUNNER_TEMP/upload.keystore" bash scripts/android-key.sh); echo "$r" | sed 's/sha256=\(.\{8\}\).*/sha256=\1.../'
+          a=$(sed -n 's/^alias=//p' <<<"$r")
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.keystore" ANDROID_KEYSTORE_PASSWORD="$KSP" ANDROID_KEY_ALIAS="$a" gradle -p android --no-daemon bundleRelease assembleRelease
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab 2>&1 | head -1
+          bt=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          "$bt/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -E "Signer #1 certificate DN|SHA-256" | sed 's/\(digest: .\{8\}\).*/\1.../'
+          "$bt/aapt2" dump badging android/app/build/outputs/apk/release/app-release.apk | head -3
+          "$bt/aapt2" dump resources android/app/build/outputs/apk/release/app-release.apk | grep -A1 "asset_statements\|launch_url" | head -6

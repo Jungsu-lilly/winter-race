@@ -6,7 +6,8 @@ name: Android 앱 (Play 스토어)
 #   변수 APP_HOST(선택)           앱이 열 게임 사이트 호스트. 기본 pocketrush.app
 #   변수 APP_ID(선택)             패키지 이름. 기본 app.pocketrush.game. 한 번 Play에 올리면 못 바꾼다
 #   시크릿 ANDROID_KEYSTORE        업로드 키 파일(.jks)을 base64로 바꾼 글자
-#   시크릿 ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD(키 비밀번호가 따로 있을 때만)
+#   시크릿 ANDROID_KEYSTORE_PASSWORD. ANDROID_KEY_ALIAS(선택, 비우면 키 파일에서 찾음), ANDROID_KEY_PASSWORD(키 비밀번호가 따로 있을 때만)
+#   scripts/android-key.ps1 을 Windows PowerShell에 붙여 넣으면 키를 만들고 이 시크릿을 넣는다
 on:
   push:
     branches: [main]
@@ -46,21 +47,21 @@ jobs:
           KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          if [ -z "$KS" ] || [ -z "$KSP" ] || [ -z "$KA" ]; then
-            echo "::warning::서명 시크릿(ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS)이 없어 서명 없이 시험 빌드만 합니다. 이 파일은 Play에 올릴 수 없습니다."
+          if [ -z "$KS" ] || [ -z "$KSP" ]; then
+            echo "::warning::서명 시크릿(ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD)이 없어 서명 없이 시험 빌드만 합니다. 이 파일은 Play에 올릴 수 없습니다."
             echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          f="$RUNNER_TEMP/upload.jks"; printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$f"
-          fp=$(keytool -list -v -keystore "$f" -storepass "$KSP" -alias "$KA" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
-          [ -n "$fp" ] || { echo "::error::업로드 키를 열지 못했습니다. 비밀번호와 별칭(alias)을 확인하세요."; exit 1; }
+          f="$RUNNER_TEMP/upload.keystore"
+          r=$(OUT="$f" bash scripts/android-key.sh) || { echo "::error::업로드 키를 열지 못했습니다. 비밀번호 시크릿을 확인하세요."; exit 1; }
+          a=$(sed -n 's/^alias=//p' <<<"$r"); fp=$(sed -n 's/^sha256=//p' <<<"$r")
           echo "ANDROID_KEYSTORE_PATH=$f" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$a" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
           echo "### 업로드 키 SHA-256: \`$fp\`" >> "$GITHUB_STEP_SUMMARY"
       - name: 앱 만들기
         if: steps.gate.outputs.go == 'true'
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle -p android --no-daemon bundleRelease assembleRelease
       - if: steps.key.outputs.signed == 'true'
@@ -74,4 +75,4 @@ jobs:
       - if: steps.key.outputs.signed == 'true'
         run: echo "버전 코드 $VERSION_CODE, 게임 주소 https://$APP_HOST/ 로 만들었습니다." >> "$GITHUB_STEP_SUMMARY"
       - if: always() && steps.key.outputs.signed == 'true'
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+        run: rm -f "$RUNNER_TEMP/upload.keystore"

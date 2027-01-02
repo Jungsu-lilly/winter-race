@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Snow Drift Club",
-  "short_name": "Snow Drift",
-  "description": "드리프트로 달리는 겨울 3D 레이싱. Winter 3D drift racing.",
+  "name": "Drift Rush",
+  "short_name": "Drift Rush",
+  "description": "드리프트로 달리는 3D 카트 레이싱. 3D drift kart racing.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

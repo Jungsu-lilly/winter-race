@@ -1,4 +1,4 @@
-/* Snow Drift Club 3: 트랙, 그래픽, 게임 진행. index.html이 이 파일을 불러온다. */
+/* Drift Rush: 트랙, 그래픽, 게임 진행. index.html이 이 파일을 불러온다. */
 {
 /* 트랙 조각: ['s',길이,옵션] 직선, ['l'|'r',각도,반지름,옵션] 코너.
    옵션: dy 높이 변화, w 반폭, el 고가, adj 닫힐 때 길이를 맞추는 직선, F 장치(위치는 조각 안의 비율)
@@ -2132,7 +2132,7 @@ const net=(()=>{
       const T2=E('div','teams'+(R.solo?' solo':''));if(R.solo){const c=E('div','tm s0');c.append(E('h3','','개인전 '+R.pl.length));R.pl.forEach(p=>c.append(row(p)));T2.append(c)}
       else for(const t of[0,1]){const c=E('div','tm t'+t),l=R.pl.filter(p=>p.team===t);c.append(E('h3','',TEAM[t]+' 팀 '+l.length));l.forEach(p=>c.append(row(p)));if(!l.length)c.append(E('p','mt','아직 아무도 없어요'));T2.append(c)}el.append(T2);
       const C=COURSES[R.course],h=host(),run=R.phase==='race',cs=E('div','cs');cs.style.background=C.css;const mv=d=>say_({t:'course',n:(()=>{let i=R.course;do i=(i+d+COURSES.length)%COURSES.length;while(!exOpen(COURSES[i]));return i})()});if(h&&!run){const a=bt('ar','‹',()=>mv(-1));a.setAttribute('aria-label','이전 코스');cs.append(a)}const ct_=E('div');ct_.append(E('b','',full(C)),E('span','st'+(C.x?' pu':''),stars(C.star)));cs.append(ct_);if(h&&!run){const a=bt('ar','›',()=>mv(1));a.setAttribute('aria-label','다음 코스');cs.append(a)}
-      const inv=bt('alt inv','초대하기',async()=>{const d={title:'Snow Drift Club',text:T_(save.nick+(R.solo?'님이 개인전에 초대했어요! 방 코드 ':'님이 팀전에 초대했어요! 방 코드 ')+code),url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
+      const inv=bt('alt inv','초대하기',async()=>{const d={title:'Drift Rush',text:T_(save.nick+(R.solo?'님이 개인전에 초대했어요! 방 코드 ':'님이 팀전에 초대했어요! 방 코드 ')+code),url:link()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(link());note='초대 링크를 복사했어요.';draw();setTimeout(()=>{note='';draw()},2500)}}catch(e){if(e&&e.name!=='AbortError'){note='이 코드를 알려주세요: '+code;draw()}}});
       const all=R.pl.length>1&&(R.solo||[0,1].every(t=>R.pl.some(p=>p.team===t&&p.on)))&&R.pl.every(p=>p.on&&(p.i===R.host||p.ready));
       const b=E('div','btm');const pb=bt('alt pt'+(R.parts?' on':''),'파츠 '+(R.parts?'켬':'끔'),()=>say_({t:'parts',on:!R.parts}),!h||run);b.append(cs,inv,pb,bt('alt'+(R.solo?' w2':''),'차 바꾸기',()=>garOpen(-1),run||M.ready));if(!R.solo)b.append(bt('alt','팀 바꾸기',()=>say_({t:'team'}),run||M.ready));
       const G=run?bt('go','경기 중이에요',0,1):h?bt('go',all?'시작!':R.pl.length<2?'친구를 초대하세요':'모두 준비하면 시작',()=>say_({t:'start'}),!all):bt('go'+(M.ready?' rdy':''),M.ready?'준비 취소':'준비!',()=>{audio();say_({t:'ready',on:!M.ready})});b.append(G);el.append(b);return}
@@ -2210,8 +2210,10 @@ $('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0102name',d:'2027.01.02',t:'새 이름 Drift Rush',p:[
+  ['이름',['게임 이름이 Drift Rush로 바뀌었어요. 이제 눈길 말고도 여러 곳을 달리거든요.','크레딧, 차, 파츠, 기록, 복구 코드는 모두 그대로예요.','이미 설치한 앱은 아이콘 이름이 조금 늦게 바뀔 수 있어요.']]]},
  {id:'0101app',d:'2027.01.01',t:'폰에 앱으로 설치하기',p:[
-  ['앱 설치',['메뉴의 앱 설치 버튼으로 홈 화면에 Snow Drift 아이콘을 만들 수 있어요. 앱스토어는 필요 없어요.','아이콘으로 열면 주소창 없이 전체 화면으로 달려요. 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.']],
+  ['앱 설치',['메뉴의 앱 설치 버튼으로 홈 화면에 Drift Rush 아이콘을 만들 수 있어요. 앱스토어는 필요 없어요.','아이콘으로 열면 주소창 없이 전체 화면으로 달려요. 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.']],
   ['아이폰',['공유 버튼에서 홈 화면에 추가를 고르세요. 아이폰 앱은 저장 공간이 따로라서, 앱에서 복구 코드를 한 번 넣어 주세요.']]]},
  {id:'0101gift',k:'이벤트',d:'2027.01.01',t:'혼자 달려도 크레딧, 환영 선물, 토요일 선물',p:[
   ['혼자 달리기 크레딧',['이제 혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요.','혼자만 달려도 첫날 썰매 택배를 살 수 있어요.']],
@@ -2252,7 +2254,7 @@ const NEWS=[
   ['팀전',['방을 만들어 친구를 초대하고 두 팀으로 겨뤄요. 방 채팅도 돼요.','팀전을 끝까지 달리면 크레딧을 받아요.']],
   ['캥푸',['주머니에 새끼를 태운 캥거루 차가 나왔어요. 크레딧 3,000으로 열 수 있어요.']],
   ['새 코스',['불타는 협곡, 하늘고래, 폭주 놀이공원이 열렸어요.','폭주 놀이공원 EXTREME이 열렸어요. 시간 안에 못 나오면 캥푸가 데리러 가요.']]]},
- {id:'1230a',k:'오픈',d:'2026.12.30',t:'Snow Drift Club이 문을 열었어요',p:[
+ {id:'1230a',k:'오픈',d:'2026.12.30',t:'Drift Rush가 문을 열었어요',p:[
   ['시작',['코스 8곳, 라이벌 7대, 드리프트 부스터 3단계로 출발했어요.','전체 랭킹이 열렸어요. 이름을 정하면 기록이 올라가요.']]]}];
 
 function newsDraw(){$('nwL').innerHTML=NEWS.map((n,i)=>`<details ${i?'':'open'}><summary><span class="nt">${n.k||'업데이트'}</span><b>${n.t}</b><time>${n.d}</time></summary><p class="gm"><i>GM</i>캥푸 운영자</p>${n.p.map(([h,l])=>`<h4>${h}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details>`).join('')}
@@ -2384,7 +2386,7 @@ async function invClaim(){if(!save.rf||save.rfd||!invOn()||acct.state!=='on')ret
     if(status!==422){if(status>=400&&status<500&&status!==429){save.rfd=1;store()}return}}catch(e){return}await new Promise(r=>setTimeout(r,5000))}}
 // 혼자 달리기 완주(finish)와 팀전 완주(net)에서 부른다
 function runDone(o){const fresh=dmAdd(o);invClaim();const e=$('eM');if(e&&!o.team){e.hidden=!fresh;if(fresh)e.textContent='미션 완료! 눌러서 크레딧을 받으세요'}}
-async function invShare(){const b=$('share'),d={title:'Snow Drift Club',text:T_('Snow Drift Club에서 한 판 붙자!'),url:invUrl()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);b.classList.add('done');inv.msg='초대 링크를 복사했어요. 친구에게 보내 주세요.';msDraw();setTimeout(()=>b.classList.remove('done'),1500)}}catch(e){if(e&&e.name!=='AbortError'){inv.msg=d.url;msDraw()}}}
+async function invShare(){const b=$('share'),d={title:'Drift Rush',text:T_('Drift Rush에서 한 판 붙자!'),url:invUrl()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);b.classList.add('done');inv.msg='초대 링크를 복사했어요. 친구에게 보내 주세요.';msDraw();setTimeout(()=>b.classList.remove('done'),1500)}}catch(e){if(e&&e.name!=='AbortError'){inv.msg=d.url;msDraw()}}}
 function msDraw(){if(!$('msn').classList.contains('on'))return;const m=dm(),done=m.got.filter(Boolean).length,n=streak();
   $('msT').textContent=n?'연속 '+n+'일째':'';
   $('msL').innerHTML=m.ids.map((id,i)=>{const q=MS.find(x=>x.id===id),v=Math.min(q.n,m.c[id]|0),ok=v>=q.n;return `<div class="mi${m.got[i]?' got':''}"><b>${q.t}</b><span class="num">${v}/${q.n}</span><u><i style="width:${v/q.n*100}%"></i></u><button class="alt" id="ms-${i}"${ok&&!m.got[i]?'':' disabled'}>${m.got[i]?'받음':ok?'받기':'+'+MS_CR}</button></div>`}).join('')
@@ -2477,8 +2479,8 @@ function instOpen(){const L=$('inL'),li=a=>a.map(t=>`<li>${t}</li>`).join(''),co
     if(ext){G.href=ext;G.target='_self';G.textContent=!cr?'사파리에서 열기':INAPP==='app'?'크롬에서 열기':'브라우저에서 열기'}
     else{G.href='#';G.textContent='주소 복사';G.onclick=e=>{e.preventDefault();const done=()=>{G.textContent='주소를 복사했어요'};try{navigator.clipboard.writeText(location.href).then(done,()=>{G.textContent=location.href})}catch(_){G.textContent=location.href}}}}
   else if(!TOPW){$('inH').textContent='게임 사이트에서 설치해요';L.innerHTML=li(['이 창(itch.io 같은 사이트 안)에서는 앱으로 설치할 수 없어요.','아래 버튼으로 게임 사이트를 열고, 메뉴의 앱 설치를 누르세요.']);$('inG').href=HOME;$('inN').textContent=HOME.replace(/^https:\/\//,'').replace(/\/$/,'')}
-  else if(IOS){$('inH').textContent='아이폰·아이패드';L.innerHTML=li(['공유 버튼(네모에 위쪽 화살표)을 눌러요. 사파리는 화면 아래, 크롬은 주소창 오른쪽에 있어요.','목록을 올려 홈 화면에 추가를 골라요.','오른쪽 위의 추가를 누르면 홈 화면에 Snow Drift 아이콘이 생겨요.']);$('inN').textContent='아이콘으로 열면 주소창 없이 전체 화면으로 달려요.'}
-  else{$('inH').textContent=AND?'안드로이드':'이 브라우저';L.innerHTML=li(['브라우저 메뉴(⋮ 또는 ≡)를 열어요.','앱 설치 또는 홈 화면에 추가를 눌러요.','홈 화면에 생긴 Snow Drift 아이콘으로 열면 주소창 없이 전체 화면으로 달려요.']);$('inN').textContent='이미 설치했다면 홈 화면의 아이콘으로 여세요.'}
+  else if(IOS){$('inH').textContent='아이폰·아이패드';L.innerHTML=li(['공유 버튼(네모에 위쪽 화살표)을 눌러요. 사파리는 화면 아래, 크롬은 주소창 오른쪽에 있어요.','목록을 올려 홈 화면에 추가를 골라요.','오른쪽 위의 추가를 누르면 홈 화면에 Drift Rush 아이콘이 생겨요.']);$('inN').textContent='아이콘으로 열면 주소창 없이 전체 화면으로 달려요.'}
+  else{$('inH').textContent=AND?'안드로이드':'이 브라우저';L.innerHTML=li(['브라우저 메뉴(⋮ 또는 ≡)를 열어요.','앱 설치 또는 홈 화면에 추가를 눌러요.','홈 화면에 생긴 Drift Rush 아이콘으로 열면 주소창 없이 전체 화면으로 달려요.']);$('inN').textContent='이미 설치했다면 홈 화면의 아이콘으로 여세요.'}
   $('inst').classList.add('on')}
 $('inB').onclick=async()=>{if(bip){const e=bip;bip=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){$('inB').hidden=true;return}}catch(_){}inShow();return}instOpen()};
 $('inX').onclick=()=>$('inst').classList.remove('on');inShow();

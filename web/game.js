@@ -172,7 +172,7 @@ const COURSES=[
   css:'linear-gradient(#5f86c8,#a9c3ea 55%,#eef2fa 56%,#cfd8e8)',zen:'#4a74bc',mid:'#8fb0e0',hor:'#dbe6f6',sun:'#fff0d8',fog:'#b8cbe8',fogSun:'#e4ecf8',fd:.0009,amb:'#a8b4cc',key:'#fff0dc',ground:'#b4c0d6',wall:'#cfd8e8',road:'#2a3044',star0:0,cloud:'#ffffff',el:.6,disc:.2,god:.1,bloom:.26,rock:'#8a93a8',grade:[[0,.005,.02],[1.02,1,1],1.12,.16,.98]},
  // 초록 별(tier:'gn'): 보라 별 다음 단계. tier를 지우면 보라 별로 돌아간다 (TIER)
  {id:'tree',name:'아름드리 숲',tag:'나무 타기',star:3,x:1,tier:'gn',theme:'tree',path:'tree',laps:2,seed:77,w:10,pace:[65,78],cars:0,snow:0,wet:0,fall:.35,fc:[.9,1.15,.35],lit:.2,grip:1,slab:'#6b4426',leg:'#5a7a34',gl:'#6fae3a',puff:[.95,1.05,.8],
-  css:'linear-gradient(#e9f7a8,#7cc95a 42%,#2f8a4c 70%,#3a2a16)',zen:'#3f9f86',mid:'#9ad8a0',hor:'#eef6b4',sun:'#fff0a8',fog:'#a4d8a0',fogSun:'#eaf4b0',fd:.0019,amb:'#8fbf9a',key:'#fff0b8',ground:'#4f8a34',wall:'#7a5a34',road:'#8a6a3c',star0:0,cloud:'#f4fbd0',el:.62,disc:.4,god:.35,bloom:.34,rock:'#5a4a30',grade:[[.01,.02,0],[1.03,1.02,.94],1.16,.18,1.02]}];
+  css:'linear-gradient(#0f4a34,#2f9150 46%,#a9d35a 72%,#7a5228 73%,#3a2612)',zen:'#3f9f86',mid:'#9ad8a0',hor:'#eef6b4',sun:'#fff0a8',fog:'#a4d8a0',fogSun:'#eaf4b0',fd:.0019,amb:'#8fbf9a',key:'#fff0b8',ground:'#4f8a34',wall:'#7a5a34',road:'#8a6a3c',star0:0,cloud:'#f4fbd0',el:.62,disc:.4,god:.35,bloom:.34,rock:'#5a4a30',grade:[[.01,.02,0],[1.03,1.02,.94],1.16,.18,1.02]}];
 // 별 색 단계: [글자 색 클래스, 카드 테두리 클래스, 읽어 주는 이름]. 색은 index.html의 .st.pu / .st.gn
 const TIER=c=>c.tier==='gn'?['gn','gx','초록 ']:c.x?['pu','px','보라 ']:['','',''];
 // 도심 코스의 장치. 위치는 출발선에서 잰 거리(m)

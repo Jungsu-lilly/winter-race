@@ -225,12 +225,12 @@ try {
       if (u.pathname !== '/' && u.pathname !== '/index.html') return r.fulfill({ response: res });
       r.fulfill({ response: res, body: (await res.text()).replace(/<meta name="race-home" content="[^"]*">/, `<meta name="race-home" content="${NEW}/">`) }); });
     await q.addInitScript(([pid, key]) => { if (location.host === 'winter-race.smoke.workers.dev' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', nick: '이사왔음', pid, key, best: { dusk: 61000 } })); if (location.host === 'pocketrush.test' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); }, [pid, key]);
-    await q.goto(OLD + '/?from=old'); await q.waitForURL(u => u.host === 'pocketrush.test', { timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    await q.goto(OLD + '/?from=old', { waitUntil: 'commit' }); await q.waitForURL(u => u.host === 'pocketrush.test', { timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     await q.waitForFunction(p => game.save.pid === p && game.save.nick === '이사왔음' && game.save.best.dusk === 61000 && document.getElementById('acct').classList.contains('on'), pid, { timeout: 30000 });
     const w = await q.evaluate(() => [location.search, location.hash, /^[A-HJ-NP-Z2-9]{12}$/.test(game.save.ac || '')]); assert.deepEqual(w, ['?from=old', '', true], '주소 옮기기: ' + JSON.stringify(w));
     // 기록이 없는 사람은 코드 없이 바로 넘어간다
     const y = await x.newPage(); await y.addInitScript(() => { if (location.host === 'winter-race.smoke.workers.dev') localStorage.clear(); });
-    await y.goto(OLD + '/'); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.close(); }
+    await y.goto(OLD + '/', { waitUntil: 'commit' }); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.close(); }
   // 영어 화면: 브라우저 언어가 영어면 영어로 열리고, 메뉴에 한국어가 남지 않으며, 언어 버튼으로 한국어로 바뀐다
   { const x = await b.newContext({ locale: 'en-US', viewport: { width: 360, height: 640 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('en ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

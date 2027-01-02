@@ -237,13 +237,13 @@ try {
   await h.waitForFunction(() => game.acct.tester && /테스터로 등록했어요/.test(document.getElementById('acM').textContent), null, { timeout: 20000 }); await h.evaluate(() => document.getElementById('acX').click());
   const gift = q => q.evaluate(() => { document.getElementById('msB').click(); const e = document.getElementById('tsB'), r = [getComputedStyle(e).display !== 'none', document.getElementById('tsN').textContent]; document.getElementById('msX').click(); return r; });
   assert.deepEqual([await gift(h), await gift(g)], [[true, '0/14일'], [false, '']]);
-  await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');
-  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
+  await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 15 }); }); await tap(g, '준비!'); await tap(h, '시작!');
+  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 101, null, { timeout: 240000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   // 팀전에서도 두 번 연달아 떨어져도 길로 돌아온다 (눈사태 고개 420~503m는 난간이 없다)
   for (let t = 0; t < 2; t++) { await h.evaluate(() => { const o = game.feat.opens[0], s = (o.a + o.b) / 2, sd = o.sd || 1; Object.assign(game.me, { s, x: sd * (game.sample(s).w + 1), v: 40, vx: sd * 4, h: 0, vy: 0, air: false, inv: 0 }); });
     await h.waitForFunction(() => game.me.fall > 0, null, { timeout: 20000 }); await h.waitForFunction(() => game.me.fall === 0 && Math.abs(game.me.x) <= game.sample(game.me.s).w, null, { timeout: 20000 }); }
-  for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
+  for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[15].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(w => game.save.cr === 25 + w, WELCOME, { timeout: 10000 }); await h.waitForFunction(w => game.save.cr === 8 + w, WELCOME + TEST_CR, { timeout: 10000 });
   const said = q => q.evaluate(() => /테스터/.test(document.getElementById('roomC').textContent)); assert.deepEqual([await said(h), await said(g), await gift(h), await gift(g)], [true, false, [true, '1/14일'], [false, '']]);
   // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다

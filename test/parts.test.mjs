@@ -17,3 +17,16 @@ test('유니크 4개를 끼운 보통 차는 캥푸와 엇비슷하다', () => {
 });
 test('가장 빠른 차도 캥푸를 크게 넘지 않는다', () => { for (const k of rest) { const o = full(k); assert.ok(o.v < kp.v * 1.03 && o.vn < kp.vn * 1.03, `${k.id} ${o.v.toFixed(1)} ${o.vn.toFixed(1)}`); } });
 test('드리프트 차이: 드리프트가 높은 차가 늘 더 좁게 돈다', () => { const l = [...rest].sort((a, b) => a.st[2] - b.st[2]); assert.ok(R(l[0]) > R(l.at(-1)) * 1.5); });
+
+// 일반 파츠: 차고 막대(statUp)가 보여 주는 칸을 그대로 세어 유니크와 견준다. 무게는 빼고, 단점은 뺀 값이다
+const SL = ['engine', 'tire', 'nitro', 'wing'], parts = [...s.matchAll(/\{i:\d+,id:'(\w+)',(map:'\w+',)?slot:'(\w+)'.*?up:(\{[^}]*\}),dn:(\{[^}]*\})/g)].map(m => ({ id: m[1], uq: !m[2], slot: m[3], up: new Function('return ' + m[4])(), dn: new Function('return ' + m[5])() }));
+const LV = JSON.parse(pick(/const LV=(\[[\d.,]+\])/, 'LV').replace(/(^|[,[])\./g, '$10.')), wear = {};
+new Function('o', 'let eq=[],lv=3;const eqNow=()=>eq,ptLv=p=>p.uq?3:lv,LV=' + JSON.stringify(LV) + ';' + pick(/\n(function withParts\(k\)\{[\s\S]*?return o\})\n/, 'withParts') + pick(/\n(function statUp\(k\)\{[\s\S]*?\]\})\n/, 'statUp') + ';o.up=(k,e,l)=>{eq=e;lv=l;return statUp(k)}')(wear);
+const cells = (e, l = 3) => rest.map(k => wear.up(k, e, l)).reduce((a, b) => a.map((x, i) => x + b[i] / rest.length), [0, 0, 0, 0, 0]), sum = a => a[0] + a[1] + a[2] + a[4];
+const uq4 = cells(parts.filter(p => p.uq)), slot = SL.map(n => parts.filter(p => !p.uq && p.slot === n)), combos = slot.reduce((a, l) => a.flatMap(c => l.map(p => [...c, p])), [[]]), name = c => c.map(p => p.id).join('+');
+test('★★★ 일반 파츠 네 개는 어느 조합이든 유니크 네 개의 45~50%', () => {
+  assert.equal(parts.length, 19); assert.equal(combos.length, 180);
+  for (const c of combos) { const r = sum(cells(c)) / sum(uq4) * 100; assert.ok(r >= 44.5 && r < 50.5, `${name(c)} ${r.toFixed(1)}%`); }
+});
+test('일반 파츠 조합은 어떤 능력치도 유니크 네 개보다 더 올리지 않는다', () => { for (const c of combos) cells(c).forEach((x, i) => assert.ok(x <= uq4[i] + .05, `${name(c)} ${i}번째 능력치 ${x.toFixed(2)} / ${uq4[i].toFixed(2)}`)); });
+test('일반 파츠는 하나만 끼워도 티가 난다: ★★★는 단점을 빼고 1칸 넘게, ★도 손해는 아니다', () => { for (const p of slot.flat()) { const a = cells([p]); assert.ok(sum(a) > 1.2 && Math.max(...a) > 1.1, `${p.id} ${a.map(x => x.toFixed(1))}`); assert.ok(sum(cells([p], 1)) > .2, p.id + ' ★'); } });

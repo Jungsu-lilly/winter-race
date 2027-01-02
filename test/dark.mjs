@@ -29,7 +29,8 @@ const mid = (q, f = .5) => p.evaluate(([q, f]) => { const r = document.querySele
 const px = (pngs, pts) => p.evaluate(async ([us, pts]) => { const D = []; for (const u of us) { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(u), c => c.charCodeAt(0))])), k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const x = k.getContext('2d'); x.drawImage(i, 0, 0); D.push(x.getImageData(0, 0, i.width, i.height)); }
   if (pts) return pts.map(([a, b]) => [...D[0].data.slice((b * D[0].width + a) * 4, (b * D[0].width + a) * 4 + 3)]);
   const [A, B] = D.map(d => d.data); let n = 0; for (let i = 0; i < A.length; i++) if (Math.abs(A[i] - B[i]) > 6) n++; return n; }, [pngs.map(v => v.toString('base64')), pts]);
-const same = async (a, b, why) => { const n = a.equals(b) ? 0 : await px([a, b]); assert.ok(n < 30, `${why}: 다른 점 ${n}`); };
+// 그림으로 칠하면 둥근 모서리와 글자 가장자리의 점 몇 개가 조금 다르다(100~300). 색이 바뀐 버튼 하나는 수천 개다
+let most = 0; const same = async (a, b, why) => { const n = a.equals(b) ? 0 : await px([a, b]); most = Math.max(most, n); assert.ok(n < 600, `${why}: 다른 점 ${n}`); };
 const pw = on => p.evaluate(on => document.documentElement.classList.toggle('pw', on), on);
 try {
   // ink.js의 색은 index.html의 변수와 같다
@@ -41,7 +42,7 @@ try {
   for (const s of ['메뉴', '차고', '차고 파츠', '파츠', '소식', '내 차고', '미션', 'FAQ', '랭킹', '레이스', '니트로', '멈춤', '결과']) { await open(s); await p.waitForTimeout(100);
     await p.emulateMedia({ colorScheme: 'light' }); await pw(false); await dark(false); const a = await shot(); await dark(true); await same(a, await shot(), s + ' (밝은 시스템)'); await p.emulateMedia({ colorScheme: 'dark' }); await pw(true); await same(a, await shot(), s + ' (어두운 시스템)'); }
   for (const f of ['privacy.html', 'admin.html', '404.html']) { await dark(false); await p.goto(U + f); const a = await shot(); await dark(true); await same(a, await shot(), f); }
-  console.log('통과: 선언을 지키는 브라우저');
+  console.log('통과: 선언을 지키는 브라우저 (가장 많이 다른 화면도 ' + most + '개)');
 
   deaf = true; await load(); const say = {};
   for (const [s, L] of [['차고 파츠', { 막대: ['#kB i', .1], '막대 바탕': ['#kB div:nth-child(4) u', .95], 오름: ['#kB i.up', .5], '차 색': ['#color-0 i', .5], '파츠 버튼': ['#kPt', .1], '결정 버튼': ['#kGo', .1] }], ['미션', { 칸: ['#msC', .9], '막대 바탕': ['#msL u', .5], '받기 버튼': ['#ms-0', .1] }], ['니트로', { 게이지: ['#gauge i', .5], 조이스틱: ['#knob', .5] }]]) {

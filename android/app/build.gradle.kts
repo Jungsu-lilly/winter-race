@@ -8,7 +8,7 @@ fun opt(p: String, e: String): String? = ((findProperty(p) as String?) ?: System
 val appHost = (opt("appHost", "APP_HOST") ?: "").lowercase()
 require(Regex("^([a-z0-9-]+\\.)+[a-z]{2,}$").matches(appHost)) { "appHost(APP_HOST)에 게임 사이트 호스트를 넣어 주세요. 예: game.example.com" }
 // 한 번 Play에 올리면 바꿀 수 없다
-val appId = opt("appId", "APP_ID") ?: "com.jungsulilly.pocketrush"
+val appId = opt("appId", "APP_ID") ?: "app.pocketrush.game"
 // Play는 올릴 때마다 더 큰 번호를 요구한다. CI 실행 번호를 쓴다
 val code = (opt("versionCode", "VERSION_CODE") ?: "1").toInt()
 val ks = opt("keystore", "ANDROID_KEYSTORE_PATH")

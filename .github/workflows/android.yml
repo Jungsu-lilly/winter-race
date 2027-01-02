@@ -4,7 +4,7 @@ name: Android 앱 (Play 스토어)
 #   app-release.apk : 내 폰에 바로 깔아 보는 파일 (Play에 올리지 않는다)
 # 필요한 값 (Settings → Secrets and variables → Actions)
 #   변수 APP_HOST(선택)           앱이 열 게임 사이트 호스트. 기본 pocketrush.app
-#   변수 APP_ID(선택)             패키지 이름. 기본 com.jungsulilly.pocketrush. 한 번 Play에 올리면 못 바꾼다
+#   변수 APP_ID(선택)             패키지 이름. 기본 app.pocketrush.game. 한 번 Play에 올리면 못 바꾼다
 #   시크릿 ANDROID_KEYSTORE        업로드 키 파일(.jks)을 base64로 바꾼 글자
 #   시크릿 ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD(키 비밀번호가 따로 있을 때만)
 on:

@@ -45,7 +45,7 @@ DB는 파이프라인이 만든다. 게임 주소는 `https://pocketrush.app`이
 
 - 빌드: Actions → "Android 앱 (Play 스토어)" → Run workflow. 결과 아티팩트 `pocket-rush-android`에 `app-release.aab`(Play 업로드용)와 `app-release.apk`(내 폰 시험용).
 - 시크릿: `ANDROID_KEYSTORE`(업로드 키 .jks를 base64로), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, 키 비밀번호가 따로면 `ANDROID_KEY_PASSWORD`. 없으면 서명 없이 시험 빌드만 한다.
-- 변수: `APP_HOST`(기본 `pocketrush.app`), `APP_ID`(기본 `com.jungsulilly.pocketrush`, Play에 올린 뒤에는 못 바꾼다), `ANDROID_SHA256`(Play 콘솔 → 앱 서명의 "앱 서명 키 인증서" SHA-256, 쉼표로 여러 개).
+- 변수: `APP_HOST`(기본 `pocketrush.app`), `APP_ID`(기본 `app.pocketrush.game`, Play에 올린 뒤에는 못 바꾼다), `ANDROID_SHA256`(Play 콘솔 → 앱 서명의 "앱 서명 키 인증서" SHA-256, 쉼표로 여러 개).
 - `/.well-known/assetlinks.json`: Worker가 내보낸다. 배포 때 `ANDROID_SHA256`과 업로드 키 지문(시크릿에서 읽음)을 넣는다. 지문이 하나도 없으면 404이고, 그동안 앱 위에 주소 줄이 보인다.
 - 계정 지우기: 내 차고 → 계정과 기록 지우기 (`POST /api/forget`). 개인정보처리방침: `/privacy.html` (연락처는 변수 `CONTACT_URL`).
 

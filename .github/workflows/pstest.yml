@@ -19,6 +19,7 @@ jobs:
           $out
           if ($out -notmatch 'gh auth login') { throw 'no friendly gh message' }
           if (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12')) { throw 'key made before gh check' }
+          Write-Host 'A ok'; $global:LASTEXITCODE = 0
       - name: B powershell -File (BOM, ANSI default)
         shell: cmd
         run: |

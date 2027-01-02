@@ -96,8 +96,8 @@ test('욕설, 혐오, 사칭, 광고가 든 이름은 랭킹에 못 올린다', 
 });
 test('불가능하게 빠른 기록은 보류하고, 서로 다른 곳에서 3번이면 자동 차단한다', async () => {
   const me = P(41);
-  // rain2 4800m: 평균 100 m/s보다 빠른 47초는 보류, 지름길 코스(giant2)는 속도 검사를 하지 않는다
-  let j = await (await post({ ...me, nick: '빠름', best: { rain2: 47, dusk2: 90, giant2: 73 } })).json();
+  // rain2 4800m: 평균 106 m/s보다 빠른 44초는 보류, 지름길 코스(giant2)는 속도 검사를 하지 않는다
+  let j = await (await post({ ...me, nick: '빠름', best: { rain2: 44, dusk2: 90, giant2: 73 } })).json();
   assert.deepEqual(j.held, ['rain2']); assert.equal(j.me.rain2, undefined); assert.equal(j.me.dusk2 > 0, true); assert.equal(j.me.giant2 > 0, true);
   j = await (await post({ ...me, nick: '빠름', best: { dawn2: 45 } })).json(); assert.deepEqual(j.held, ['dawn2']);
   assert.equal((await post({ ...me, nick: '빠름', best: { ice2: 44 } })).status, 200);

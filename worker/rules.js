@@ -1,5 +1,5 @@
 // 랭킹과 팀전이 함께 쓰는 규칙
-// 코스 길이(m, 전체 바퀴). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (부스터 최고 속도 약 105 m/s).
+// 코스 길이(m, 전체 바퀴). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (유니크 파츠를 모두 끼운 차의 니트로 최고 속도 약 105 m/s).
 export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863, volcano: 5150, whale: 6100, carnival2: 7658, carnivalx: 5146, whalex: 5332, giant2: 8118, glitch2: 7542 };
 export const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora', 'sled', 'bungeo', 'clunker', 'flush', 'kangpu']);
 // 파츠를 끼운 기록은 '코스~p'로 따로 겨룬다
@@ -42,12 +42,14 @@ export function badNick(v, extra = []) {
   if (FAKE.some(w => { const [x] = squash(w); return a.includes(x) || b.includes(x); }) || FAKE_RE.test(b) || FAKE_RE.test(f)) return 'fake';
   return '';
 }
-// 기록 검사: 전체 평균 시속이 이보다 빠르면(최고 속도 약 105 m/s) 사실상 불가능 → 보류하고 경고 한 번
-export const SUS = 1.12; // minMs(112 m/s 기준) × 1.12 ≈ 평균 100 m/s
+// 기록 검사: 전체 평균 속도가 이보다 빠르면 사실상 불가능 → 보류하고 경고 한 번
+// 2027.01.02에 유니크 파츠가 세져서 1.12(평균 100 m/s)에서 늦췄다. 유니크 네 개를 끼우고 잘 달리면 하늘고래는 평균 96, EXTREME은 그보다 조금 더 나온다
+export const SUS = 1.06; // minMs(112 m/s 기준) × 1.06 ≈ 평균 106 m/s
 // 지름길이 있는 코스는 평균 속도로 가릴 수 없어 속도 검사를 하지 않는다
 export const SHORTCUT = new Set(['giant2', 'glitch2']);
 // 5명 이상 달린 코스에서 1등보다 이만큼 더 빠르면 사람이 확인할 때까지 보류한다 (경고는 없음)
-export const JUMP = 0.8;
+// 2027.01.02 드리프트와 유니크 강화로 같은 차가 최대 20%쯤 빨라져서 0.8에서 늦췄다
+export const JUMP = 0.75;
 
 // 운영자가 더한 금지어. 요청마다 읽지 않게 잠깐(1분) 기억해 둔다. 표가 아직 없으면 기본 목록만 쓴다.
 let words = { at: 0, list: [] };

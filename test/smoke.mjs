@@ -239,7 +239,10 @@ try {
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));
   // 대기실도 가로 폰에서 안 잘리고, 대기실에서 연 차고도 차가 전시대에 서며 닫으면 대기실로 돌아온다
   await resize(h, 799, 384); await h.waitForTimeout(300); assert.deepEqual(await clipped(h), [], '대기실 799x384');
-  await tap(h, '차 바꾸기'); await h.waitForFunction(() => game.garage && game.showroom.look().solo); assert.deepEqual(await clipped(h), [], '대기실에서 연 차고 799x384');
+  await tap(h, '차 바꾸기'); await h.waitForFunction(() => game.garage && game.showroom.look().solo);
+  // 파츠가 꺼진 방에서 연 차고는 기본 능력치만 보여 주고 그렇다고 알린다
+  assert.deepEqual(await h.evaluate(() => { const S = game.save, w = [S.pt, S.eq], q = game.net.dbg.R.parts; S.pt = { dawn: 3 }; S.eq = { engine: 'dawn' }; const see = on => { game.net.dbg.R.parts = on; document.getElementById('kX').click(); document.getElementById('kP').click(); return [document.querySelectorAll('#kB i.up').length, document.querySelectorAll('#kB i.dn').length, /꺼져/.test(document.getElementById('kE').textContent)]; }; const r = [see(false), see(true)]; game.net.dbg.R.parts = q; [S.pt, S.eq] = w; document.getElementById('kX').click(); document.getElementById('kP').click(); return [...r, document.getElementById('kE').hidden]; }), [[0, 0, true], [1, 1, false], true]);
+   assert.deepEqual(await clipped(h), [], '대기실에서 연 차고 799x384');
   await h.evaluate(() => document.getElementById('kC').click()); await h.waitForFunction(() => document.getElementById('room').classList.contains('on') && !game.garage && !game.showroom.look().solo); await resize(h, 480, 270);
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
   // 열린 방 목록: 방장 화면에 공개 방 표시가 있고, 첫 화면으로 돌아온 친구의 목록에 그 방이 보인다

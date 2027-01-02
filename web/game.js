@@ -466,8 +466,9 @@ const KARTS=[
    {g:loft([[-.02,.4,1.12,1.5,1.62],[.3,.46,1.1,1.56,1.7],[.7,.42,1.1,1.46,1.56]]),c:L},ball(.25,.25,.27,0,1.86,.3,'#d49355'),ball(.13,.11,.17,0,1.8,.06,L),...pair(s=>[ball(.07,.24,.055,s*.15,2.16,.38,'#d49355',[.1,0,-s*.25]),ball(.035,.045,.03,s*.1,1.92,.07,'#0c0a0a')]),
    box(1.1,.22,.05,0,.72,2.03,'#5a3417'),...pipe(.42,.42,2.02,.1),box(1.7,.07,3,0,.18,0,'#0c0c12'),...arch(-1.28,.4,.93),...arch(1.3,.42,1.05),...four(.86,-1.28,.35,.96,1.3,.37)],
   light:[...pair(s=>[round(s*.7,.78,1.98,.13,'#ff2438'),round(s*.62,.62,-1.86,.12,'#eaf6ff')])]}}}];
-// 드리프트(c): 2027.01.01에 모든 차를 조금씩 올렸다(꺾임 +5%, 미끄러짐 -4%, 부스터 모이는 속도 +5%, 속도 손실 -5%). 차마다의 차이(c-5 항)는 그대로다
-KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=21*(1+(c-5)*.04);k.dp=.317*(1-(c-5)*.05);k.fill=.21*(1+(c-5)*.16);k.scrub=.209*(1-(c-5)*.15);k.m=.4+.12*d});
+// 드리프트(c): 모든 차에 똑같이 얹는 기본값(21, .317 같은 앞 숫자)만 바꾸고, 차마다의 차이(c-5 항)는 그대로 둔다
+// 2027.01.02: 꺾임 21→21.8, 바깥으로 밀림 .317→.31. 시속 223km(DV)를 넘으면 밀리는 힘이 반도 안 늘어서(dh) 니트로 중에도 꺾인다
+KARTS.forEach(k=>{const [a,b,c,d,e]=k.st;k.v=66.5+a*.7;k.vn=k.v+22*(.85+.03*e);k.acc=22*(.7+.06*b);k.bacc=30*(.8+.04*e);k.drain=.36*(1.2-.04*e);k.dl=21.8*(1+(c-5)*.04);k.dp=.31*(1-(c-5)*.05);k.dh=.45;k.fill=.21*(1+(c-5)*.16);k.scrub=.209*(1-(c-5)*.15);k.m=.4+.12*d});
 // 새 차의 특기는 파츠 효과와 같은 이름(p_*)으로 차에 붙는다. 파츠를 끼우면 그 위에 더해진다
 KARTS.forEach(k=>{for(const f in k.perk||{})if(f==='dq')k.dq=1+k.perk.dq;else k['p_'+f]=k.perk[f];if(k.round)k.scrub*=.8});
 const kartGeo=k=>k.geo||(k.geo=(()=>{WP.length=0;const m=k.make(),wh=WP.slice();return{wh,body:merge(m.body),dark:merge(m.dark),light:merge(m.light)}})());
@@ -1644,16 +1645,17 @@ const PTS=[
  {i:14,id:'cat',map:'giant2',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3},dn:{v:-.008},say:['장애물을 막아 주는 보호막이 생겨요 (단계만큼)','최고 속도가 조금 내려가요']},
  {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']},
  // 유니크 파츠: 맵 도전 대신 크레딧(buy)으로만 얻는다. 처음부터 ★★★이고 단점이 없다
- {i:16,id:'core',slot:'engine',buy:6000,name:'오로라 코어',c:[2.5,2.1,.5],up:{v:.035,acc:.2},dn:{},say:['최고 속도와 가속이 함께 올라가요','단점이 없어요']},
- {i:17,id:'diamond',slot:'tire',buy:6000,name:'다이아 스파이크',c:[2.5,2.3,1.2],up:{dq:.3,scrub:-.45,wet:.7},dn:{},say:['드리프트 부스터가 빨리 모이고 급커브와 웅덩이에서도 속도를 지켜요','단점이 없어요']},
- {i:18,id:'meteor',slot:'nitro',buy:8000,name:'혜성 분사구',c:[2.6,1.7,.3],up:{vn:.05,fill:.3},dn:{},say:['니트로가 빨리 차고 니트로 최고 속도도 올라가요','단점이 없어요']},
- {i:19,id:'crown',slot:'wing',buy:12000,name:'눈의 여왕 왕관',c:[2.6,2.2,.6],up:{fs:.6,af:.8,sh:2},dn:{},say:['추락해도 금방 돌아오고, 공중에서 잘 꺾이고, 보호막 2개가 생겨요','단점이 없어요']}];
+ // 네 개를 모두 끼우면 보통 차(능력치 5~6)가 파츠 없는 캥푸와 엇비슷해지게 맞췄다 (무게는 빼고). npm test의 parts.test.mjs가 본다
+ {i:16,id:'core',slot:'engine',buy:6000,name:'오로라 코어',c:[2.5,2.1,.5],up:{v:.035,acc:.25},dn:{},say:['최고 속도와 가속이 함께 올라가요','단점이 없어요']},
+ {i:17,id:'diamond',slot:'tire',buy:6000,name:'다이아 스파이크',c:[2.5,2.3,1.2],up:{dl:.08,dp:-.18,dq:.3,scrub:-.45,wet:.7},dn:{},say:['드리프트가 잘 꺾이고 부스터가 빨리 모여요. 급커브와 웅덩이에서도 속도를 지켜요','단점이 없어요']},
+ {i:18,id:'meteor',slot:'nitro',buy:8000,name:'혜성 분사구',c:[2.6,1.7,.3],up:{vn:.054,fill:.35,bacc:.25,drain:-.2},dn:{},say:['니트로가 빨리 차고 오래가요. 니트로 최고 속도와 미는 힘도 올라가요','단점이 없어요']},
+ {i:19,id:'crown',slot:'wing',buy:12000,name:'눈의 여왕 왕관',c:[2.6,2.2,.6],up:{v:.025,vn:.03,acc:.08,fs:.6,af:.8,sh:2},dn:{},say:['최고 속도와 가속이 조금 오르고 추락해도 금방 돌아와요. 공중에서 잘 꺾이고 보호막 2개가 생겨요','단점이 없어요']}];
 const PTV=PTS.filter(p=>p.buy||COURSES.some(c=>c.id===p.map));
 const LV=[0,.5,.75,1],P36='0123456789abcdefghijklmnopqrstuvwxyz',ptOf=i=>PTS.find(p=>p.i===i),ptId=id=>PTS.find(p=>p.id===id),ptLv=p=>p?save.pt[p.id]|0:0;
 const eqNow=()=>SLOT.map(([s])=>{const p=ptId(save.eq[s]);return p&&p.slot===s&&ptLv(p)?p:null}),eqStr=()=>eqNow().map(p=>p?P36[p.i]:'0').join('');
 const eqOf=s=>[...String(s||'0000')].slice(0,4).map((c,i)=>{const p=ptOf(P36.indexOf(c));return p&&p.slot===SLOT[i][0]?p:null});
 // 끼운 파츠를 차 성능에 얹는다. 겉모습은 늘 보이고, 성능은 혼자 달릴 때와 방장이 켠 팀전에서만 붙는다
-function withParts(k){const e=eqNow().filter(Boolean);if(!e.length)return k;const o=Object.create(k);o.pt=1;const add=(x,n)=>{for(const f in x){const v=x[f]*n;if(['v','vn','acc','bacc','dl','fill','drain','scrub','m'].includes(f))o[f]=(o[f]||0)*(1+v);else if(f==='dq')o.dq=(o.dq||1)*(1+v);else o['p_'+f]=(o['p_'+f]||0)+v}};
+function withParts(k){const e=eqNow().filter(Boolean);if(!e.length)return k;const o=Object.create(k);o.pt=1;const add=(x,n)=>{for(const f in x){const v=x[f]*n;if(['v','vn','acc','bacc','dl','dp','fill','drain','scrub','m'].includes(f))o[f]=(o[f]||0)*(1+v);else if(f==='dq')o.dq=(o.dq||1)*(1+v);else o['p_'+f]=(o['p_'+f]||0)+v}};
   for(const p of e){add(p.up,LV[ptLv(p)]);add(p.dn,1)}return o}
 /* 겉모습 */
 const roofRay=new T.Raycaster,roofY=(G,z)=>{const m=new T.Mesh(G.body,new T.MeshBasicMaterial({side:T.DoubleSide}));m.updateMatrixWorld();roofRay.layers.enableAll();roofRay.set(new V3(0,9,z),new V3(0,-1,0));const h=roofRay.intersectObject(m,false)[0];return h?h.point.y:1};
@@ -1705,7 +1707,7 @@ const RK=['rudolph','sled','icicle','bungeo','blizzard','clunker','flush'].map(i
 /* EXTREME: 차가 폭주하고, 제한 시간이 끝나면 검은 캥푸에게 잡힌다 */
 let exs=false,tl=0,caught=0,exT=0,darkV=0,hb_=0;
 // 폭주한 차: 최고 속도, 가속, 드리프트가 모두 오른다. 드리프트 중에는 오히려 더 빨라진다
-const hotK=k=>k.hot||(k.hot=Object.assign(Object.create(k),{v:k.v*1.2,vn:k.vn*1.19,acc:k.acc*1.7,bacc:k.bacc*1.6,dl:k.dl*1.5,dp:k.dp*.72,scrub:k.scrub*.45,fill:k.fill*1.9,drain:k.drain*.85,dq:1.7,dv:9,hs:32,sl:20,sk:.33}));
+const hotK=k=>k.hot||(k.hot=Object.assign(Object.create(k),{v:k.v*1.2,vn:k.vn*1.19,acc:k.acc*1.7,bacc:k.bacc*1.6,dl:k.dl*1.5,dp:k.dp*.72,dh:1,scrub:k.scrub*.45,fill:k.fill*1.9,drain:k.drain*.85,dq:1.7,dv:9,hs:32,sl:20,sk:.33}));
 const tune=()=>me.k=course&&course.ex&&mode!=='menu'?hotK(KARTS[ki]):KARTS[ki];
 let chs=null;const chaser=()=>chs||(chs=(()=>{const car=raceCar('#120206',KARTS.length-1);scene.add(car);car.visible=false;return{car,s:0,x:0,v:0,h:0,yaw:0,race:1,w:2,l:4}})());
 const left=()=>Math.max(0,tl),gapM=()=>tl>10?60+(tl-10)*5:tl>2.5?6+(tl-2.5)*7.2:lerp(-1.5,6,cl(tl/2.5,0,1));
@@ -1769,6 +1771,8 @@ const stage=t=>t>STG[2]?3:t>STG[1]?2:t>STG[0]?1:0;
 function turbo(n,msg){me.ts=n;me.tb=Math.max(me.tb,[0,.45,.8,1.15][n]*(1+(me.k.p_tm||0)));me.v=Math.min(me.k.vn+4,me.v+[0,3,6,9][n]);const p=tail();ring(p,2.4+n,.3,SC[n-1]);if(n>1)ring(p,1.6+n,.45,SC[n-1]);jolt(0,.5,0,0,16+9*n);buzz(10+14*n);if(on()){hit(S.ac.currentTime,.35+.15*n,.55,700,'bandpass',S.m);tone('sawtooth',160,420+160*n,.22+.08*n,.16);tone('sine',70,45,.25,.6)}if(msg)pop(msg,'sm b'+n)}
 const tail=()=>tv.copy(me.car.position).addScaledVector(U.uCarD.value,-2.3).setY(me.car.position.y+.5).clone();
 
+// 드리프트 중 바깥으로 밀리는 힘 (커브 곡률에 곱한다). 빠를수록 커지지만 DV를 넘으면 dh만큼만 더 커진다
+const DV=62,drift=(K,v)=>K.dp*(v>DV?DV*DV+(v*v-DV*DV)*K.dh:v*v);
 function step(dt){
   BR=me.br||null;time+=dt;const c=course,race=mode==='race',go=race&&cd<=.6;
   if(garage&&!race){if(net.live)net.tick(dt);return} // 차고에서는 차를 세워 둔다
@@ -1805,9 +1809,9 @@ function step(dt){
     const bst=me.on||me.pb>0||me.tb>0;
     const top=(me.pb>0?K.vn+5:me.on?K.vn:me.tb>0?K.v+[0,7,12,18][me.ts]:K.v)+(draft>.3?5:0)-(me.dr?5-(K.st[2]-5)*.8-(K.dv||0):0),acc=go?(me.v<top?(bst?K.bacc:K.acc)*(1-(me.v/(top+6))**2)+1:-9):0;
     me.v=Math.max(0,me.v+(me.air?-1.5*dt:(acc-o.g*7-Math.max(0,ak-.007)*me.v*me.v*(me.dr?me.k.scrub:.4))*dt));if(key.d&&!me.dr&&go&&!me.air&&me.dt<=0)me.v=Math.max(18,me.v-26*dt);
-    const f=Math.min(1,me.v/28);let tvx=me.st*(me.dr?K.dl:K.sl||14)*f-k*me.v*me.v*(me.dr?K.dp:K.sk||.47);
+    const f=Math.min(1,me.v/28);let tvx=me.st*(me.dr?K.dl:K.sl||14)*f-k*(me.dr?drift(K,me.v):me.v*me.v*(K.sk||.47));
     if(!BR)for(const w of feat.winds){const s=lapS(me.s);if(s>w.a&&s<w.b){const g=w.f*(.45+.55*Math.sin(raceT*1.7));tvx+=g;if(c.ex&&Math.random()<dt*34){const p=at(me.s+8+Math.random()*34,-Math.sign(g)*(6+Math.random()*8),.8+Math.random()*3,new V3),q=at(me.s+20,0,0,new V3),r=at(me.s+20,1,0,new V3).sub(q);puff(p,r.multiplyScalar(g*2.6).addScaledVector(U.uCarD.value,me.v*.55),.7+Math.random()*.8,.5,.42,2.4)}}}
-    if(me.hp)me.vx=damp(me.vx,me.st*(K.hs||22),K.hs?11:8,dt);else if(me.can)me.vx=damp(me.vx,me.st*15,5,dt);else if(me.air)me.vx=damp(me.vx,me.st*9*(1+(K.p_af||0)),2.2*(1+(K.p_af||0)),dt);else me.vx=damp(me.vx,tvx,(me.dr?4.5:9)*gr,dt);
+    if(me.hp)me.vx=damp(me.vx,me.st*(K.hs||22),K.hs?11:8,dt);else if(me.can)me.vx=damp(me.vx,me.st*15,5,dt);else if(me.air)me.vx=damp(me.vx,me.st*9*(1+(K.p_af||0)),2.2*(1+(K.p_af||0)),dt);else me.vx=damp(me.vx,tvx,(me.dr?5:9)*gr,dt);
     me.x+=me.vx*dt;me.s+=me.v*dt/cl(1-k*me.x,.6,1.6)/brR(me.s);brStep(me);
     me.yaw=damp(me.yaw,me.st*(me.dr?.46:.11)*f+k*(me.dr?11:6)+(sl?Math.sin(time*9)*.12:0),me.dr?6:8,dt);
     const e=air(me,dt);
@@ -2210,7 +2214,7 @@ const net=(()=>{
   const typ=i=>{i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)})};
   typ($('chI'));
   const show=()=>{if(mode==='menu')goto('room');view=R?view:'door';draw()};
-  N.show=show;N.look=()=>{say_({t:'look',kart:KARTS[ki].id,color:save.color,eq:eqStr()});goto('room');draw()};N.inRoom=()=>!!R;
+  N.show=show;N.look=()=>{say_({t:'look',kart:KARTS[ki].id,color:save.color,eq:eqStr()});goto('room');draw()};N.inRoom=()=>!!R;N.ptOff=()=>!!R&&!R.parts;
   $('duo').onclick=()=>{note='';show()};$('rmX').onclick=()=>{if(view==='door'){N.inv='';url0('');cars(null);toMenu();return}if(view==='result'&&!res)return;leave()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='door'&&!rt)poll();if(N.live&&S.ac)document.hidden?S.ac.suspend():S.ac.resume();if(!document.hidden&&want&&(!ws||ws.readyState>1)){tries=0;dial()}});
   const inv=(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(/^[A-HJ-NP-Z2-9]{5}$/.test(inv)){N.inv=inv}
@@ -2260,7 +2264,7 @@ function ptDraw(){const eq=eqNow(),L=$('ptL');if(!ptSel)ptSel=eq.find(Boolean)||
   $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').textContent=l>=3?'이 맵으로 가기':'도전하러 가기';$('pdM').hidden=mode==='room'||garR}
   $('ptT').textContent=`${PTV.filter(ptLv).length}/${PTV.length} 모음, 별 ${PTV.reduce((a,p)=>a+ptLv(p),0)}/${PTV.length*3}`}
 function ptOpen(){if(!garage)garOpen(-1);$('garage').classList.remove('on');$('parts').classList.add('on');ptSel=null;ptDraw()}
-function ptClose(){store();$('parts').classList.remove('on');$('garage').classList.add('on');garBtn()}
+function ptClose(){store();$('parts').classList.remove('on');$('garage').classList.add('on');garDraw();garBtn()}
 $('ptB').onclick=$('kPt').onclick=ptOpen;$('ptX').onclick=ptClose;$('eG').onclick=ptOpen;
 $('pdE').onclick=()=>{const p=ptSel;save.eq[p.slot]=save.eq[p.slot]===p.id?'':p.id;store();dress(me.car,eqNow());buzz(14);if(on()){tone('square',220,520,.09,.12);hit(S.ac.currentTime,.06,.5,2400,'highpass',S.m)}ptDraw()};
 // 서버에 사 달라고 한 뒤 실패하면 이유를 보여 준다
@@ -2271,6 +2275,11 @@ $('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0102drift',d:'2027.01.02',t:'드리프트와 유니크 파츠가 좋아졌어요',p:[
+  ['주행',['모든 차의 드리프트가 더 잘 꺾여요. 니트로를 켠 채로 도는 코너에서 차이가 가장 커요.','차마다의 드리프트 차이는 그대로예요.']],
+  ['유니크 파츠',['네 개를 모두 끼우면 보통 차도 캥푸와 엇비슷해져요.','다이아 스파이크는 드리프트가 더 꺾이고, 혜성 분사구는 니트로가 오래가고, 눈의 여왕 왕관은 속도와 가속도 조금 올려 줘요.']],
+  ['차고',['파츠로 오른 능력치는 금색, 내려간 능력치는 빨간색으로 보여요.']],
+  ['고친 점',['추락했다 돌아온 뒤 또 떨어지면 맵 밖을 계속 떠다니던 문제를 고쳤어요.']]]},
  {id:'0102home',d:'2027.01.02',t:'새 주소 pocketrush.app',p:[
   ['주소',['게임 주소가 pocketrush.app으로 바뀌었어요.','예전 주소로 들어와도 새 주소로 넘어가고, 크레딧과 차, 파츠, 기록도 함께 옮겨져요.']],
   ['앱',['전에 홈 화면에 설치한 앱은 새 주소에서 다시 설치해 주세요. 예전 아이콘은 지워도 돼요.']]]},
@@ -2596,10 +2605,19 @@ $('gBack').onclick=()=>$('gate').classList.remove('on');$('gIn').onclick=()=>{se
 $('gBuy').onclick=()=>{$('gate').classList.remove('on');pick(needI(gc))};
 /* 차고 */
 const STAT=['최고 속도','가속','드리프트','무게','니트로'];
+// 끼운 파츠가 능력치를 몇 칸 올리고 내리는지. 실제 달리는 값(withParts)을 KARTS의 식으로 거꾸로 풀어서 칸으로 바꾼다
+// 드리프트 = 꺾임(버틸 수 있는 커브) 50% + 급커브 속도 손실 20% + 부스터 모이는 속도 15% + 니트로 채우기 15%. 니트로 = 최고 속도 40% + 미는 힘 30% + 오래가기 30%
+function statUp(k){const w=withParts(k);if(w===k)return null;const c=k.st[2],q=(1-(c-5)*.05)/(1+(c-5)*.04)*(w.dp/k.dp)/(w.dl/k.dl);
+  return[(w.v-k.v)/.7,(w.acc-k.acc)/1.32,.5*((1-q)/(.05+.04*q)+5-c)+.2*(k.scrub-w.scrub)/.03135+.15*(20+c)*((w.dq||1)/(k.dq||1)-1)+.15*(w.fill-k.fill)/.0336,(w.m-k.m)/.12,.4*(w.vn-k.vn)/1.36+.3*(w.bacc-k.bacc)/1.2+.3*(k.drain-w.drain)/.0144]}
+// 막대는 캥푸(13칸)가 꽉 차는 길이. 파츠로 오른 만큼은 금색 ▲, 내려간 만큼은 빨간색 ▼. 파츠가 꺼진 방에서 열면 기본 능력치만 보여 준다
+const ST_MAX=13,stN=v=>+v.toFixed(Math.abs(v)<.95?1:0);
+function barDraw(k){const off=garR&&net.ptOff(),d=off?null:statUp(k),W=v=>(cl(v/ST_MAX,0,1)*100).toFixed(1);$('kB').classList.toggle('pt',!!d);
+  $('kB').innerHTML=STAT.map((t,i)=>{const b=k.st[i],x=d?stN(d[i]):0,lo=W(Math.min(b,b+x)),hi=W(Math.max(b,b+x));return`<div><span>${t}</span><u><i style="width:${lo}%"></i>${x?`<i class="${x>0?'up':'dn'}" style="width:${(hi-lo).toFixed(1)}%"></i>`:''}</u>${d?`<b class="num">${+(b+x).toFixed(1)}${x?`<em class="${x>0?'up':'dn'}">${x>0?'▲':'▼'}${Math.abs(x)}</em>`:''}</b>`:''}</div>`}).join('');
+  const n=$('kE'),e=eqNow().some(Boolean);n.hidden=!e;n.classList.toggle('off',off);n.textContent=!e?'':off?'이 방은 파츠가 꺼져 있어서 기본 능력치로 달려요.':garR?'▲▼는 끼운 파츠 효과예요.':'▲▼는 끼운 파츠 효과예요. 친구와 대결에서는 방장이 파츠를 켜야 붙어요.'}
 let gi=ki,garR=false;
 const garBtn=()=>{const pn=PTV.filter(ptLv).length;$('ptB').textContent=$('kPt').textContent=`파츠 ${pn}/${PTV.length}`;const n=KARTS.filter(open).length;$('gN').textContent=KARTS[ki].name;$('gT').textContent=`차 바꾸기 (${n}/${KARTS.length})`;$('gC').style.background=PAINT[save.color][1]};
 function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);if(gi!==ki)showroom.spin();setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type+(k.who?' · 운전사 '+k.who:'');$('kS').textContent=k.say;$('kW').hidden=!k.pk;$('kW').textContent=k.pk?'특기: '+k.pk:'';
-  $('kB').innerHTML=STAT.map((t,i)=>`<div><span>${t}</span><u><i style="width:${k.st[i]*10}%"></i></u></div>`).join('');
+  barDraw(k);
   $('kL').hidden=ok;$('kL').textContent=ok||!k.lock?'':`잠김: ${k.lock[2]}`+(b>1?` (${a}/${b})`:'');$('kGo').disabled=!ok;$('kGo').textContent=ok?'이 차로 결정':'아직 잠겨 있어요';kpDraw(k,ok);
   $('kD').innerHTML=KARTS.map((q,i)=>`<button id="kart-${i}" aria-label="${q.name}${open(q)?'':' (잠김)'}" aria-pressed="${i===gi}" class="${open(q)?'':'lk'}"></button>`).join('');KARTS.forEach((q,i)=>$('kart-'+i).onclick=()=>{gi=i;garDraw()});
   $('colors').innerHTML=PAINT.map((p,i)=>`<button id="color-${i}" aria-label="${p[0]}" aria-pressed="${i===save.color}"><i style="background:${p[1]}"></i></button>`).join('');
@@ -2649,7 +2667,7 @@ async function moveOut(){const o=document.createElement('div');o.style.cssText='
   location.replace(B+(c?'#move='+c:''))}
 function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE,TAKE);wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={back,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={back,drift,statUp,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

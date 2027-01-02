@@ -1,4 +1,5 @@
 // 차고 화면 시험: 모든 차가 한 바퀴 도는 동안 빈 자리 안에 온전히 보이고, 단추와 설명 칸이 화면을 벗어나지 않는다.
+// 유니크 파츠를 모두 끼운 상태로 재서 능력치 숫자와 안내 글이 가장 길 때도 들어가는지 본다.
 // smoke.mjs가 부른다. page는 게임이 열린 메뉴 상태여야 한다.
 import assert from 'node:assert/strict';
 // 폰 가로(안드로이드 2340x1080이 799x384쯤 된다), 주소창이 있는 낮은 화면, 작은 폰, 폰 세로, PC
@@ -10,7 +11,8 @@ export async function garage(page, sizes = SIZES) {
   for (const [w, h] of sizes) {
     await resize(page, w, h);
     const bad = await page.evaluate(() => {
-      const $ = i => document.getElementById(i), out = [], W = innerWidth, H = innerHeight, draw = game.R.render, N = ['kC', 'kP', 'kX', 'kN', 'kT', 'kS', 'kW', 'kB', 'kPt', 'kL', 'codeF', 'colors', 'kGo'];
+      const $ = i => document.getElementById(i), out = [], W = innerWidth, H = innerHeight, draw = game.R.render, N = ['kC', 'kP', 'kX', 'kN', 'kT', 'kS', 'kW', 'kB', 'kE', 'kPt', 'kL', 'codeF', 'colors', 'kGo'];
+      const S = game.save, was = [S.pt, S.eq]; S.pt = { ...S.pt, core: 3, diamond: 3, meteor: 3, crown: 3 }; S.eq = { engine: 'core', tire: 'diamond', nitro: 'meteor', wing: 'crown' };
       game.save.view = 'port'; game.size(); game.R.render = () => { }; game.garOpen(0);
       game.KARTS.forEach((k, i) => {
         $('kart-' + i).click(); const no = t => out.push(`${k.id} ${W}x${H} ${t}`), m = [1e9, 1e9, -1e9, -1e9]; let q, wide = 0;
@@ -22,13 +24,15 @@ export async function garage(page, sizes = SIZES) {
         for (const n of N) { const e = $(n), r = e.getBoundingClientRect(); if (!r.width) continue; if (r.left < 0 || r.top < 0 || r.right > W + .5 || r.bottom > H + .5) no(n + ' 화면 밖 ' + [r.left, r.top, r.right, r.bottom].map(Math.round));
           if (e.tagName === 'BUTTON') { const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!t || t.closest('button') !== e) no(n + ' 가려짐'); } }
         for (const n of ['kC', 'kP', 'kX', 'kGo']) if (!$(n).getBoundingClientRect().width) no(n + ' 없음');
+        if ($('kB').querySelectorAll('i.up').length !== 4 || $('kB').querySelector('.dn')) no('유니크 4개면 무게를 뺀 네 칸이 금색으로 오른다');
+        for (const d of $('kB').children) { const b = d.querySelector('b'); if (!b || b.scrollWidth > b.clientWidth + 1) no('능력치 숫자가 잘린다 ' + d.textContent); }
         const I = $('kInfo'); if (getComputedStyle(I).overflowY === 'auto' && I.scrollHeight > I.clientHeight + 1) no('설명이 잘린다 ' + I.scrollHeight + '/' + I.clientHeight);
       });
       // 파츠 창에 다녀와도 차가 그 자리에 서고, 닫으면 차가 길로 돌아간다
       $('kPt').click(); for (let j = 0; j < 30; j++) game.render(.05); { const q = game.showroom.look(); if (q.car[0] < -1 || q.car[1] < -1 || q.car[2] > W + 1 || q.car[3] > H + 1) out.push(`${W}x${H} 파츠 창에서 차가 잘린다`); }
       $('ptX').click(); game.render(.05); $('kC').click(); game.R.render = draw; game.render(.05);
       if (game.garage || game.showroom.look().solo || !$('menu').classList.contains('on')) out.push('차고를 닫아도 차가 길로 안 돌아온다');
-      return out;
+      [S.pt, S.eq] = was; game.dress(game.me.car, game.eqNow()); return out;
     });
     assert.deepEqual(bad, [], `차고 ${w}x${h}`);
   }

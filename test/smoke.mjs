@@ -24,7 +24,8 @@ try {
     assert.equal((await fetch(U + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"op":"list"}' })).status, 401); }
   b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   // 아래 검사는 한국어 화면 기준이다. 영어 화면은 맨 끝에서 따로 본다
-  { const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = (o = {}) => nc({ locale: 'ko-KR', ...o }); b.newPage = (o = {}) => np({ locale: 'ko-KR', ...o }); }
+  { const nc = b.newContext.bind(b), np = b.newPage.bind(b); const slow = x => { x.setDefaultNavigationTimeout(90000); x.setDefaultTimeout(60000); return x; }; // 느린 CI에서도 기다린다
+    b.newContext = async (o = {}) => slow(await nc({ locale: 'ko-KR', ...o })); b.newPage = async (o = {}) => slow(await np({ locale: 'ko-KR', ...o })); }
   const p = await b.newPage({ viewport: { width: 320, height: 568 } });
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|ERR_TUNNEL|ERR_CERT/.test(m.text() + m.location().url)) errs.push(m.text()); });
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
@@ -150,6 +151,8 @@ try {
       // iframe 안에서는 서비스 워커를 쓰지 않고, 앱 설치 창은 게임 사이트로 안내한다
       assert.deepEqual(await f.evaluate(async () => { game.instOpen(); return [(await navigator.serviceWorker.getRegistrations()).length, document.getElementById('inH').textContent, document.getElementById('inG').hidden]; }), [0, '게임 사이트에서 설치해요', false]); await x.close();
     } finally { files.close(); top.close(); } }
+  // 첫 페이지는 여기까지만 쓴다. 열어 두면 계속 그려서 느린 CI에서 다음 페이지들이 시간을 넘긴다
+  await p.close();
   // 폰으로 접속하면 첫 화면을 누르는 것만으로 전체 화면이 되고 메뉴가 나온다
   const c = await b.newContext({ viewport: { width: 360, height: 749 }, hasTouch: true, isMobile: true }), m = await c.newPage(); m.on('pageerror', e => errs.push(String(e)));
   await m.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
@@ -218,7 +221,7 @@ try {
   // 팀전: 방 만들기 → 초대 링크로 입장 → 끊겨도 다시 붙기 → 준비 → 시작 → 서로 보이기 → 완주 → 크레딧 → 추방
   const phone = async (nick, url) => { const x = await b.newContext({ viewport: { width: 480, height: 270 } }), q = await x.newPage(); q.on('pageerror', e => errs.push(nick + ' ' + e)); await q.addInitScript(n => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', course: 6, nick: n })); }, nick); await q.goto(url); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); return q; };
   const tap = (q, t) => q.waitForFunction(t => { const e = [...document.querySelectorAll('#roomC button')].find(e => e.textContent === t && !e.disabled); if (e) e.click(); return !!e; }, t, { timeout: 30000 }); // 느린 CI에서는 화면이 멈추길 기다리지 않고 바로 누른다
-  await p.close(); const h = await phone('방장' + nick.slice(-3), U); await h.click('#duo'); await tap(h, '방 만들기'); await h.waitForFunction(() => game.net.dbg.R); const code = await h.evaluate(() => game.net.dbg.code);
+  const h = await phone('방장' + nick.slice(-3), U); await h.click('#duo'); await tap(h, '방 만들기'); await h.waitForFunction(() => game.net.dbg.R); const code = await h.evaluate(() => game.net.dbg.code);
   const g = await phone('친구', `${U}/?room=${code}`); await g.waitForFunction(() => game.net.dbg.R); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2);
   await g.evaluate(() => game.net.dbg.ws.close()); await h.waitForFunction(() => game.net.dbg.R.pl.some(x => !x.on)); await h.waitForFunction(() => game.net.dbg.R.pl.length === 2 && game.net.dbg.R.pl.every(x => x.on));
   await g.waitForFunction(() => game.net.dbg.ws.readyState === 1); // 친구 화면에서도 다시 연결된 다음에 보낸다

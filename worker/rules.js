@@ -1,6 +1,6 @@
 // 랭킹과 팀전이 함께 쓰는 규칙
 // 코스 길이(m, 전체 바퀴). 이보다 빠른 기록은 물리적으로 불가능하므로 버린다 (유니크 파츠를 모두 끼운 차의 니트로 최고 속도 약 105 m/s).
-export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863, volcano: 5150, whale: 6100, carnival2: 7658, carnivalx: 5146, whalex: 5332, giant2: 8118, glitch2: 7542, tree: 6016 };
+export const COURSES = { dusk2: 4400, dawn2: 4900, rain2: 4800, aurora2: 5275, forest2: 5304, port2: 4589, blizz2: 3487, ice2: 4863, volcano: 5150, whale: 6100, carnival2: 7658, carnivalx: 5146, whalex: 5332, giant2: 8118, glitch2: 7542, tree2: 10216 };
 export const KARTS = new Set(['rudolph', 'bunny', 'bear', 'icicle', 'blizzard', 'blackice', 'comet', 'aurora', 'sled', 'bungeo', 'clunker', 'flush', 'kangpu']);
 // 파츠를 끼운 기록은 '코스~p'로 따로 겨룬다
 export const PARTS_TAG = '~p';

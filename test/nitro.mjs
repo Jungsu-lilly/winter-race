@@ -56,7 +56,7 @@ try {
   await race(); await tap(); await p.evaluate(() => { document.getElementById('pause').click(); document.getElementById('resume').click(); }); await step(5); await is(OFF, '멈췄다 돌아오면 꺼져 있다');
   await race(); await tap(); await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await step(5); await is(OFF, '다른 창에 다녀오면 꺼져 있다');
   await race(); await tap(); await p.evaluate(() => { document.getElementById('pause').click(); document.getElementById('quit').click(); }); await race(); await step(5); await is(OFF, '나갔다 새로 시작하면 꺼져 있다');
-  await race(); await down(1, pos[N]); on.clear(); await send('touchCancel'); await step(); await is(OFF, '터치가 취소되면 꺼진다');
+  await race(); await down(1, pos[N]); on.clear(); await send('touchCancel'); await p.waitForFunction(() => !game.key.n, null, { polling: 20, timeout: 5000 }); await step(); await is(OFF, '터치가 취소되면 꺼진다');
 
   // 출발: [누른 때(출발까지 남은 초), 누른 시간(초)] → 완벽한 출발인지, 출발 뒤 니트로가 이어지는지
   for (const [when, hold, good, keep] of [[.3, .1, true, true], [.3, .7, true, false], [1.5, .1, false, false], [1.5, 2, false, false], [.44, .35, false, false]]) {

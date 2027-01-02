@@ -222,7 +222,7 @@
     '오늘 혼자 달리기 크레딧은 다 받았어요': "You've earned all of today's solo credits", '혼자 달리기 오늘 ': 'Solo today ', ' 크레딧: 토요일 선물을 받았어요!': ' credits: your Saturday gift is here!',
     '선물': 'Gifts', '오늘은 토요일! 오늘 들어온 분께 크레딧 100을 드렸어요.': "It's Saturday! Everyone who visits today gets 100 credits.", '매주 토요일(한국 시간)에 들어오면 크레딧 100을 선물로 드려요.': 'Visit any Saturday (Korea time) and get 100 credits as a gift.',
     '혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요. 첫 완주에는 환영 선물 300도 한 번 드려요.': 'Every solo finish earns 10 credits, up to 200 a day. Your first finish also brings a one-time 300 credit welcome gift.',
-    '계정 번호': 'Account number', '운영자에게 문의할 때 알려 주는 번호예요. 이 번호로는 내 차고를 열 수 없어요.': 'Share this number when you contact us. It cannot be used to open your garage.', '서버에 연결되면 보여요': 'Shown once connected to the server',
+    '계정 번호': 'Account number', '운영자에게 문의할 때 알려 주는 번호예요. 이 번호로는 내 차고를 열 수 없어요.': 'Share this number when you contact us. It cannot be used to open your garage.', '서버에 연결되면 보여요': 'Shown once connected to the server', '번호 복사': 'Copy number', '복사했어요': 'Copied', '복사가 안 되면 계정 번호를 드래그하거나 길게 눌러 복사하세요.': "If copying doesn't work, drag or press and hold the account number to copy it.",
     '이벤트': 'Event', '혼자 달려도 크레딧, 환영 선물, 토요일 선물': 'Solo credits, a welcome gift and Saturday gifts', '혼자 달리기 크레딧': 'Solo race credits',
     '이제 혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요.': 'Solo races now earn 10 credits per finish, up to 200 a day.', '혼자만 달려도 첫날 썰매 택배를 살 수 있어요.': 'Even racing solo, you can buy the Sled Express on day one.',
     '처음 완주하면 환영 선물로 크레딧 300을 드려요. 계정마다 딱 한 번이에요.': 'Finish your first race and get 300 credits as a welcome gift. Once per account.', '이미 달려 본 분도 다음 완주 때 한 번 받아요.': 'Already raced before? You get it once on your next finish.',

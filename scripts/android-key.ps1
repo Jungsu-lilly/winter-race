@@ -1,5 +1,5 @@
 # Pocket Rush 안드로이드 업로드 키 만들기 + GitHub 시크릿 넣기 (Windows PowerShell 5.1 이상)
-# 이 파일 내용을 PowerShell 창에 통째로 붙여 넣는다. Java나 keytool은 필요 없다.
+# 이 파일 내용을 PowerShell 창에 통째로 붙여 넣거나, irm <raw 주소> | iex 로 받아 실행한다. Java나 keytool은 필요 없다.
 # - 키(upload-key.p12)와 비밀번호(upload-key-password.txt)를 내 폴더\PocketRush-upload-key 에 만든다. 비밀번호는 화면에 찍지 않는다
 # - 이미 키가 있으면 새로 만들지 않고 그 키를 쓴다 (덮어쓰지 않는다)
 # - gh(GitHub CLI)로 저장소 시크릿 ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD 를 넣고 안드로이드 빌드를 한 번 돌린다
@@ -17,8 +17,12 @@
       Write-Host '  winget install --id GitHub.cli' -ForegroundColor Cyan
       return
     }
+    # PowerShell 5.1은 Stop 상태에서 외부 명령의 오류 출력을 예외로 바꾸므로, gh를 부르는 동안만 Continue로 둔다
+    $ErrorActionPreference = 'Continue'
     gh auth status *> $null
-    if ($LASTEXITCODE -ne 0) { Write-Host 'gh 로그인이 필요합니다. gh auth login 을 실행한 뒤 이 스크립트를 다시 붙여 넣어 주세요.' -ForegroundColor Yellow; return }
+    $ghOk = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = 'Stop'
+    if (-not $ghOk) { Write-Host 'gh 로그인이 필요합니다. gh auth login 을 실행한 뒤 이 스크립트를 다시 붙여 넣어 주세요.' -ForegroundColor Yellow; return }
   }
 
   New-Item -ItemType Directory -Force -Path $Dir | Out-Null
@@ -50,6 +54,7 @@
   $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($P12))
   if ($NoGh) { Write-Host '시크릿 넣기는 건너뜁니다 (PR_NO_SECRETS).'; return }
 
+  $ErrorActionPreference = 'Continue'
   gh secret set ANDROID_KEYSTORE --repo $Repo --body $b64
   if ($LASTEXITCODE -ne 0) { Write-Host '시크릿 ANDROID_KEYSTORE 를 넣지 못했습니다. 저장소 권한을 확인해 주세요.' -ForegroundColor Red; return }
   gh secret set ANDROID_KEYSTORE_PASSWORD --repo $Repo --body $pw

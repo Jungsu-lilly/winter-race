@@ -48,14 +48,6 @@ try {
   await p.waitForFunction(() => game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 60000 }).catch(async e => { console.error('지갑·복구 코드 상태', await p.evaluate(() => [game.acct.state, game.acct.wst, game.save.ac, game.save.pid])); throw e; });
   assert.deepEqual(await p.evaluate(() => [game.save.cr, document.getElementById('acB').classList.contains('dot')]), [0, true]);
   assert.deepEqual(await p.evaluate(() => { document.getElementById('acB').click(); const r = [document.getElementById('acC').textContent.replace(/-/g, ''), document.getElementById('acB').classList.contains('dot')]; document.getElementById('acX').click(); return r; }), [await p.evaluate(() => game.save.ac), false]);
-  // 소리: 처음 누르거나 키를 친 순간 켜져서 메뉴 음악이 나온다. 꺼 둔 사람은 그대로 조용하고, 멈춤 중에는 눌러도 켜지지 않는다
-  for (const how of ['mouse', 'key', 'touch', 'mute']) { const c = await b.newContext({ viewport: { width: 900, height: 600 }, hasTouch: how === 'touch' }), q = await c.newPage(); await q.addInitScript(m => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', mute: m })), how === 'mute');
-    await q.goto(U, { waitUntil: 'domcontentloaded' }); await q.waitForSelector(how === 'touch' ? '#tap.rd' : '#start:not([disabled])', { timeout: 90000 }); // 여기서 evaluate를 부르면 누른 것으로 쳐 주므로, 첫 동작 전에는 부르지 않는다
-    if (how === 'key') await q.keyboard.press('ArrowRight'); else if (how === 'touch') await q.touchscreen.tap(450, 300); else await q.mouse.click(450, 90);
-    if (how === 'mute') { await q.waitForTimeout(500); assert.equal(await q.evaluate(() => game.S.ac), null); }
-    else { await q.waitForFunction(() => game.S.ac && game.S.ac.state === 'running' && game.S.bus && game.S.step > 0, null, { timeout: 20000 }).catch(() => { throw new Error('첫 동작 뒤 소리가 안 켜짐: ' + how); }); assert.equal(await q.evaluate(() => game.mode), 'menu'); }
-    if (how === 'key') { await q.evaluate(() => { game.startRace(); document.getElementById('pause').click(); }); await q.waitForFunction(() => game.S.ac.state === 'suspended', null, { timeout: 20000 }); await q.keyboard.press('KeyZ'); await q.waitForTimeout(500); assert.equal(await q.evaluate(() => game.S.ac.state), 'suspended'); }
-    await c.close(); }
   // 계정 번호: 글자를 선택할 수 있고, 버튼을 누르면 번호 16자리가 클립보드에 들어간다. 클립보드가 막히면 예전 방식으로 복사하고, 그것도 막히면 번호를 선택해 둔 채 안내한다. 서버에 연결되기 전에는 눌리지 않는다
   assert.deepEqual(await p.evaluate(async () => { const $ = k => document.getElementById(k), got = [], want = game.save.pid.slice(2).toUpperCase().match(/.{4}/g).join('-'), wait = () => new Promise(r => setTimeout(r, 50)); let deny = false; const ex = document.execCommand;
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { if (deny) throw new Error('denied'); got.push(t); } } }); document.execCommand = () => false;

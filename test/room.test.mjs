@@ -33,7 +33,7 @@ test('모두 준비해야, 방장만 시작할 수 있다', async () => {
   const b = await join('AAAA3', 2); await b.until(m => m.t === 'room'); a.say({ t: 'start' }); assert.equal((await a.until(m => m.t === 'no')).why, 'ready');
   b.say({ t: 'course', n: 1 }); b.say({ t: 'kick', i: 0 }); b.say({ t: 'start' }); b.say({ t: 'ready', on: true });
   const r = await a.room(r => me(r, 1)?.ready); assert.equal(r.course, 3); assert.equal(r.phase, 'lobby'); assert.equal(r.pl.length, 2);
-  a.say({ t: 'course', n: 6 }); a.say({ t: 'start' }); const g = await b.until(m => m.t === 'go'); assert.equal(g.course, 6); assert.equal(g.pl.length, 2);
+  a.say({ t: 'course', n: 15 }); a.say({ t: 'start' }); const g = await b.until(m => m.t === 'go'); assert.equal(g.course, 15); assert.equal(g.pl.length, 2);
 });
 test('방장은 추방할 수 있고, 추방되면 다시 못 들어온다', async () => {
   const a = await join('AAAA4', 1, { make: 1 }), b = await join('AAAA4', 2); await a.room(r => r.pl.length === 2); a.say({ t: 'kick', i: 1 });

@@ -168,6 +168,9 @@ const T_=s=>window.L?window.L(s):s;
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
 // 예전 주소에서 넘어올 때 주소 뒤(#move=)에 붙여 온 복구 코드. 읽자마자 주소에서 지운다
 const MOVE=(()=>{const m=/^#move=([A-Za-z0-9-]{12,20})$/.exec(location.hash);if(m)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return m?m[1]:''})();
+// 예전 주소에서 기기에 있던 기록을 통째로 들고 올 때(#take=, base64url JSON). 서버 주소를 못 쓰는 옛 페이지(github.io)가 쓴다. 읽자마자 주소에서 지운다
+const TAKE=(()=>{const m=/^#take=([A-Za-z0-9_-]{8,30000})$/.exec(location.hash);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return j&&typeof j==='object'&&!Array.isArray(j)?j:null}catch(e){return null}})();
 // 홈 화면에 설치한 앱으로 열렸는지 (안드로이드: fullscreen/standalone, 아이폰: navigator.standalone). iframe(itch.io) 안인지
 // Play 스토어 앱(TWA)은 처음 열 때 referrer가 android-app:// 이다. 새로 고침해도 알 수 있게 세션에 적어 둔다
 const TWA=(()=>{try{if(/^android-app:\/\//.test(document.referrer))sessionStorage.setItem('twa','1');return sessionStorage.getItem('twa')==='1'}catch(e){return /^android-app:\/\//.test(document.referrer)}})();
@@ -2380,7 +2383,18 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   acDot();
   // 예전 주소에서 복구 코드를 들고 왔으면 그 계정을 불러온다. 안 되면 평소처럼 시작한다
   const moved=()=>{msg='예전 주소에 있던 크레딧과 차, 기록을 옮겨 왔어요. 전에 홈 화면에 설치한 앱은 지우고, 여기서 다시 설치해 주세요.';$('acct').classList.add('on');draw()};
-  return{start(mv){if(!ok)return;(mv&&norm(mv)!==save.ac?useCode(mv).then(moved,()=>pull()):pull()).catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
+  // 못 불러왔을 때는 말없이 새 계정으로 가지 않고, 내 차고 창을 열어 알려 준다. 코드는 입력 칸에 넣어 두어 다시 누르기만 하면 된다
+  const moveFail=(c,t)=>{msg=t;if(c)$('acV').value=pretty(norm(c));$('acct').classList.add('on');draw()};
+  // 예전 주소의 기기 기록(계정 번호와 키, 기록, 기기에만 있던 크레딧)을 받아 그 계정으로 바꾼다. 기록은 합친다
+  async function takeIn(t){const P=/^p-[0-9a-f]{16}$/,K=/^[0-9a-f]{48}$/;if(!P.test(t.pid||'')||!K.test(t.key||'')||t.pid===save.pid){join(t,false);store();show();return pull()}
+    const mine=Object.keys(save.best).length||Object.keys(save.kb).length;
+    if(mine&&!confirm(T_('예전 주소의 계정으로 바꿀까요? 기록은 합쳐지지만, 이 주소에서 새로 시작한 계정의 크레딧은 옮겨지지 않아요.')))return pull();
+    const prev=[save.pid,save.key,save.ac];save.pid=t.pid;save.key=t.key;save.ac='';save.acn=0;join(t,true);for(const f of['ce','cs'])save[f]=Math.max(save[f]|0,t[f]|0);store();acDot();
+    try{await pull(true);await wget();await board.connect();moved()}catch(e){if(e&&e.status===403){[save.pid,save.key,save.ac]=prev;store()}throw e}}
+  return{start(mv,tk){if(!ok)return;
+    const go=tk?takeIn(tk).catch(e=>{moveFail('',e&&e.status===403?'가져온 기록을 불러올 수 없었어요. 예전 주소의 복구 코드를 아래에 넣어 주세요.':'서버에 연결하지 못해 예전 기록을 아직 못 불러왔어요. 인터넷을 확인하고 게임을 다시 열어 주세요.');return pull()})
+      :mv&&norm(mv)!==save.ac?useCode(mv).then(moved,e=>{moveFail(mv,e&&e.status===404?'예전 주소의 복구 코드를 찾지 못했어요. 코드를 확인하고 불러오기를 눌러 주세요.':'예전 기록을 불러오지 못했어요. 인터넷을 확인하고 아래 불러오기를 다시 눌러 주세요.');return pull()}):pull();
+    go.catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
     push,pull,makeCode,useCode,wget,buy,mission,solo,wal:ok,get state(){return state},get wst(){return wst}}})();
 /* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
 // 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.
@@ -2615,8 +2629,10 @@ const OLDHOST=TOPW&&/^https:\/\//.test(HOME)&&/\.(workers\.dev|github\.io)$/.tes
 async function moveOut(){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;text-align:center;background:#24124f;color:#fff;font-weight:700';o.textContent=T_('게임 주소가 바뀌었어요. 기록을 가지고 새 주소로 옮기는 중이에요.');document.body.append(o);
   let c=save.ac||'';const used=c||Object.keys(save.best).length||(save.ce|0)>0||Object.keys(save.kb).length||save.nick;
   if(used&&acct.wal&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)try{await Promise.race([(async()=>{await acct.pull();await acct.wget();if(c)await acct.push();else c=await acct.makeCode()})(),new Promise(r=>setTimeout(r,8000))])}catch(e){}
-  c=save.ac||c;location.replace(HOME.replace(/\/$/,'')+'/'+location.search+(c?'#move='+c:''))}
-function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE);wkLocal();
+  c=save.ac||c;const B=HOME.replace(/\/$/,'')+'/'+location.search;
+  if(!c&&used){const b=new TextEncoder().encode(JSON.stringify(save));let t='';for(const x of b)t+=String.fromCharCode(x);return location.replace(B+'#take='+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''))}
+  location.replace(B+(c?'#move='+c:''))}
+function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE,TAKE);wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
 window.game={back,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));

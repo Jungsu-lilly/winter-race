@@ -3,10 +3,12 @@
 import assert from 'node:assert/strict';
 // 폰 가로(안드로이드 2340x1080이 799x384쯤 된다), 주소창이 있는 낮은 화면, 작은 폰, 폰 세로, PC
 export const SIZES = [[799, 384], [740, 360], [915, 412], [800, 300], [667, 375], [568, 320], [384, 799], [360, 640], [1366, 768]];
+// 창 크기를 바꾸고 게임이 새 크기에 맞출 때까지 기다린다 (느린 CI에서는 resize 이벤트가 늦게 온다)
+export async function resize(page, w, h) { await page.setViewportSize({ width: w, height: h }); await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [w, h], { timeout: 20000 }); await page.evaluate(() => game.size()); }
 export async function garage(page, sizes = SIZES) {
   await page.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await page.waitForTimeout(300); // 전체 화면이면 크기를 못 바꾼다
   for (const [w, h] of sizes) {
-    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150);
+    await resize(page, w, h);
     const bad = await page.evaluate(() => {
       const $ = i => document.getElementById(i), out = [], W = innerWidth, H = innerHeight, draw = game.R.render, N = ['kC', 'kP', 'kX', 'kN', 'kT', 'kS', 'kW', 'kB', 'kPt', 'kL', 'codeF', 'colors', 'kGo'];
       game.save.view = 'port'; game.size(); game.R.render = () => { }; game.garOpen(0);

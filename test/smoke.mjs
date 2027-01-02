@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { COURSES, SOLO_CR, SOLO_DAY, WELCOME } from '../worker/rules.js';
-import { clipped, garage } from './garage.mjs';
+import { clipped, garage, resize } from './garage.mjs';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 // itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
 const FRAME = 'http://localhost:8791', TOP = 'http://127.0.0.1:8792', ADMIN = 'smoke-admin-token-0123456789';
@@ -186,7 +186,7 @@ try {
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', view: 'port' })); });
     await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); await q.evaluate(() => { document.getElementById('tap').hidden = true; });
     await garage(q);
-    for (const [w, h] of [[799, 384], [568, 320], [384, 799]]) { await q.setViewportSize({ width: w, height: h }); await q.waitForTimeout(200);
+    for (const [w, h] of [[799, 384], [568, 320], [384, 799]]) { await resize(q, w, h);
       for (const [o, c] of [['garageB', 'kC'], ['ptB', 'ptX'], ['nwB', 'nwX'], ['acB', 'acX'], ['msB', 'msX'], ['fqB', 'fqX'], ['rankB', 'rClose'], ['inB', 'inX'], ['duo', 'rmX']]) { await q.evaluate(o => document.getElementById(o).click(), o); await q.waitForTimeout(150);
         assert.deepEqual(await clipped(q), [], `${o} 창 ${w}x${h}`); await q.evaluate(c => { document.getElementById(c).click(); if (game.garage) document.getElementById('kC').click(); }, c); } }
     await x.close(); }
@@ -224,9 +224,9 @@ try {
   await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));
   // 대기실도 가로 폰에서 안 잘리고, 대기실에서 연 차고도 차가 전시대에 서며 닫으면 대기실로 돌아온다
-  await h.setViewportSize({ width: 799, height: 384 }); await h.waitForTimeout(300); assert.deepEqual(await clipped(h), [], '대기실 799x384');
+  await resize(h, 799, 384); await h.waitForTimeout(300); assert.deepEqual(await clipped(h), [], '대기실 799x384');
   await tap(h, '차 바꾸기'); await h.waitForFunction(() => game.garage && game.showroom.look().solo); assert.deepEqual(await clipped(h), [], '대기실에서 연 차고 799x384');
-  await h.evaluate(() => document.getElementById('kC').click()); await h.waitForFunction(() => document.getElementById('room').classList.contains('on') && !game.garage && !game.showroom.look().solo); await h.setViewportSize({ width: 480, height: 270 }); await h.waitForTimeout(300);
+  await h.evaluate(() => document.getElementById('kC').click()); await h.waitForFunction(() => document.getElementById('room').classList.contains('on') && !game.garage && !game.showroom.look().solo); await resize(h, 480, 270);
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
   // 열린 방 목록: 방장 화면에 공개 방 표시가 있고, 첫 화면으로 돌아온 친구의 목록에 그 방이 보인다
   assert.equal(await h.evaluate(() => document.getElementById('rmP').textContent), '공개 방');

@@ -1845,23 +1845,24 @@ document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{save.mute=!save.mute
 
 /* ---------- 파츠: 맵마다 도전을 깨면 그 맵만의 파츠를 얻는다 ---------- */
 // i는 저장과 팀전에서 쓰는 번호라 바꾸지 않는다. goal: [재는 것, [1단계, 2단계, 3단계], 설명]. up은 3단계 기준 효과, dn은 단점(단계와 상관없이 그대로)
+// 일반 파츠 ★★★ 네 개를 끼우면 어느 조합이든 차고 막대에서 오르는 칸(무게 빼고, 단점 뺀 값)이 유니크 네 개의 45~50%가 되게 맞췄다. 속성마다 봐도 유니크 네 개를 넘지 않는다. npm test의 parts.test.mjs가 본다
 const SLOT=[['engine','엔진'],['tire','타이어'],['nitro','니트로'],['wing','날개']];
 const PTS=[
- {i:1,id:'dusk',map:'dusk2',slot:'nitro',name:'노을 점화기',c:[2.2,.9,.35],goal:['near',[5,10,17],'아슬아슬 추월'],up:{fill:.36},dn:{vn:-.015},say:['드리프트로 니트로가 더 빨리 차요','니트로 최고 속도가 조금 내려가요']},
- {i:2,id:'dawn',map:'dawn2',slot:'engine',name:'첫눈 크랭크',c:[.9,1.4,2.2],goal:['wall',[6,3,1],'벽 충돌',-1],up:{acc:.28},dn:{v:-.01},say:['가속이 빨라져요','최고 속도가 조금 내려가요']},
- {i:3,id:'rain',map:'rain2',slot:'tire',name:'빗길 배수 타이어',c:[.35,.9,2.4],goal:['dr',[8,14,20],'드리프트한 시간','초'],up:{dl:.13,wet:.7},dn:{acc:-.05},say:['드리프트가 더 크게 꺾이고 웅덩이에서 덜 미끄러져요','가속이 조금 느려져요']},
- {i:4,id:'aurora',map:'aurora2',slot:'wing',name:'오로라 날개',c:[.4,2.2,1.3],goal:['air',[5,7,8.5],'하늘에 떠 있는 시간','초'],up:{af:1.1},dn:{v:-.008},say:['공중에서 방향을 훨씬 잘 바꿔요','최고 속도가 조금 내려가요']},
- {i:5,id:'forest',map:'forest2',slot:'tire',name:'솔잎 타이어',c:[.7,2.1,.4],goal:['ultra',[4,7,10],'울트라 부스터'],up:{dq:.34},dn:{dl:-.05},say:['드리프트 부스터가 더 빨리 모여요','드리프트가 조금 덜 꺾여요']},
- {i:6,id:'port',map:'port2',slot:'engine',name:'네온 인버터',c:[2.2,.4,1.9],goal:['turbos',[14,19,24],'드리프트 부스터'],up:{tm:.45},dn:{vn:-.01},say:['드리프트 부스터가 더 오래 가요','니트로 최고 속도가 조금 내려가요']},
- {i:7,id:'blizz',map:'blizz2',slot:'nitro',name:'눈사태 분사구',c:[1.3,1.8,2.4],goal:['time',[58,53,49],'완주 시간',-1,'초'],up:{vn:.055},dn:{drain:.2},say:['니트로 최고 속도가 올라가요','니트로가 더 빨리 닳아요']},
- {i:8,id:'ice',map:'ice2',slot:'tire',name:'얼음 송곳 타이어',c:[.5,1.9,2.5],goal:['slip',[15,9,4],'벽 충돌과 추락',-1],up:{scrub:-.5,dl:.07},dn:{v:-.012},say:['급커브에서 속도를 덜 잃어요','최고 속도가 조금 내려가요']},
- {i:9,id:'volcano',map:'volcano',slot:'engine',name:'마그마 엔진',c:[2.5,.8,.15],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{v:.034},dn:{acc:-.1},say:['최고 속도가 올라가요','가속이 느려져요']},
- {i:10,id:'whale',map:'whale',slot:'nitro',name:'고래 숨구멍',c:[.5,1.5,2.5],goal:['ring',[5,8,10],'하늘의 링','개'],up:{bacc:.4,vn:.025},dn:{drain:.26},say:['니트로가 폭발하듯 밀어줘요','니트로가 훨씬 빨리 닳아요']},
- {i:11,id:'park',map:'carnival2',slot:'wing',name:'바람개비',c:[2.4,1.2,.4],goal:['per',[1,2,4],'징검다리 완벽하게 건너기'],up:{st:.6},dn:{fill:-.07},say:['니트로를 채운 채로 출발해요','니트로가 조금 천천히 차요']},
- {i:12,id:'spring',map:'carnivalx',slot:'wing',name:'캥푸 스프링',c:[2.4,.3,.3],goal:['fall',[4,2,0],'탈출할 때까지 추락',-1],up:{fs:.6},dn:{m:-.15},say:['추락해도 훨씬 빨리 돌아와요','가벼워져서 몸싸움에 약해요']},
- {i:13,id:'tail',map:'whalex',slot:'wing',name:'고래 꼬리',c:[.4,.9,2.2],goal:['left',[.1,1.5,3.5],'남기고 탈출한 시간','초'],up:{drain:-.32},dn:{dl:-.05},say:['니트로가 오래 가요','드리프트가 조금 덜 꺾여요']},
- {i:14,id:'cat',map:'giant2',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3},dn:{v:-.008},say:['장애물을 막아 주는 보호막이 생겨요 (단계만큼)','최고 속도가 조금 내려가요']},
- {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1},dn:{drain:.1},say:['달리다 보면 가끔 저절로 부스터가 터져요','니트로가 조금 빨리 닳아요']},
+ {i:1,id:'dusk',map:'dusk2',slot:'nitro',name:'노을 점화기',c:[2.2,.9,.35],goal:['near',[5,10,17],'아슬아슬 추월'],up:{fill:.4,bacc:.14,drain:-.14},dn:{vn:-.0075},say:['드리프트로 니트로가 더 빨리 차고, 니트로가 세게 오래 밀어줘요','니트로 최고 속도가 아주 조금 내려가요']},
+ {i:2,id:'dawn',map:'dawn2',slot:'engine',name:'첫눈 크랭크',c:[.9,1.4,2.2],goal:['wall',[6,3,1],'벽 충돌',-1],up:{acc:.28},dn:{v:-.006},say:['가속이 크게 빨라져요','최고 속도가 아주 조금 내려가요']},
+ {i:3,id:'rain',map:'rain2',slot:'tire',name:'빗길 배수 타이어',c:[.35,.9,2.4],goal:['dr',[8,14,20],'드리프트한 시간','초'],up:{dl:.14,dp:-.21,wet:.7},dn:{acc:-.025},say:['드리프트가 더 크게 꺾이고 웅덩이에서 덜 미끄러져요','가속이 조금 느려져요']},
+ {i:4,id:'aurora',map:'aurora2',slot:'wing',name:'오로라 날개',c:[.4,2.2,1.3],goal:['air',[5,7,8.5],'하늘에 떠 있는 시간','초'],up:{af:1.1,drain:-.18,bacc:.15},dn:{v:-.004},say:['공중에서 방향을 훨씬 잘 바꿔요. 니트로도 오래 가요','최고 속도가 아주 조금 내려가요']},
+ {i:5,id:'forest',map:'forest2',slot:'tire',name:'솔잎 타이어',c:[.7,2.1,.4],goal:['ultra',[4,7,10],'울트라 부스터'],up:{dq:.34,fill:.24},dn:{dl:-.025},say:['드리프트 부스터가 더 빨리 모이고 니트로도 더 차요','드리프트가 아주 조금 덜 꺾여요']},
+ {i:6,id:'port',map:'port2',slot:'engine',name:'네온 인버터',c:[2.2,.4,1.9],goal:['turbos',[14,19,24],'드리프트 부스터'],up:{tm:.45,acc:.16,v:.014},dn:{vn:-.005},say:['드리프트 부스터가 더 오래 가요. 가속과 최고 속도도 올라가요','니트로 최고 속도가 아주 조금 내려가요']},
+ {i:7,id:'blizz',map:'blizz2',slot:'nitro',name:'눈사태 분사구',c:[1.3,1.8,2.4],goal:['time',[58,53,49],'완주 시간',-1,'초'],up:{vn:.064,bacc:.16},dn:{drain:.1},say:['니트로 최고 속도와 미는 힘이 올라가요','니트로가 조금 빨리 닳아요']},
+ {i:8,id:'ice',map:'ice2',slot:'tire',name:'얼음 송곳 타이어',c:[.5,1.9,2.5],goal:['slip',[15,9,4],'벽 충돌과 추락',-1],up:{scrub:-.55,dl:.08,dp:-.19},dn:{v:-.006},say:['급커브에서 속도를 덜 잃고 드리프트가 더 꺾여요','최고 속도가 아주 조금 내려가요']},
+ {i:9,id:'volcano',map:'volcano',slot:'engine',name:'마그마 엔진',c:[2.5,.8,.15],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{v:.048,vn:.01},dn:{acc:-.05},say:['최고 속도가 크게 올라가요','가속이 조금 느려져요']},
+ {i:10,id:'whale',map:'whale',slot:'nitro',name:'고래 숨구멍',c:[.5,1.5,2.5],goal:['ring',[5,8,10],'하늘의 링','개'],up:{bacc:.37,vn:.01},dn:{drain:.13},say:['니트로가 폭발하듯 밀어줘요','니트로가 조금 빨리 닳아요']},
+ {i:11,id:'park',map:'carnival2',slot:'wing',name:'바람개비',c:[2.4,1.2,.4],goal:['per',[1,2,4],'징검다리 완벽하게 건너기'],up:{st:.65,bacc:.17,v:.008},dn:{fill:-.035},say:['니트로를 채운 채로 출발하고, 니트로가 더 세게 밀어줘요. 최고 속도도 조금 올라가요','니트로가 아주 조금 천천히 차요']},
+ {i:12,id:'spring',map:'carnivalx',slot:'wing',name:'캥푸 스프링',c:[2.4,.3,.3],goal:['fall',[4,2,0],'탈출할 때까지 추락',-1],up:{fs:.6,v:.012,acc:.05},dn:{m:-.075},say:['추락해도 훨씬 빨리 돌아와요. 최고 속도와 가속도 올라가요','조금 가벼워져서 몸싸움에 약해요']},
+ {i:13,id:'tail',map:'whalex',slot:'wing',name:'고래 꼬리',c:[.4,.9,2.2],goal:['left',[.1,1.5,3.5],'남기고 탈출한 시간','초'],up:{drain:-.33},dn:{dl:-.025},say:['니트로가 오래 가요','드리프트가 아주 조금 덜 꺾여요']},
+ {i:14,id:'cat',map:'giant2',slot:'wing',name:'고양이 귀',c:[2.3,1.1,1.5],goal:['haz',[3,1,0],'장애물에 맞은 횟수',-1],up:{sh:3,dl:.05,dp:-.12,bacc:.2},dn:{v:-.004},say:['장애물을 막아 주는 보호막이 생겨요. 드리프트와 니트로 힘도 좋아져요','최고 속도가 아주 조금 내려가요']},
+ {i:15,id:'bug',map:'glitch2',slot:'engine',name:'버그 난 엔진',c:[1.9,.3,2.4],goal:['bug',[6,10,14],'버그 조각 줍기','개'],up:{bug:1,v:.03,acc:.08},dn:{drain:.05},say:['달리다 보면 가끔 저절로 부스터가 터져요. 최고 속도와 가속도 올라가요','니트로가 아주 조금 빨리 닳아요']},
  // 유니크 파츠: 맵 도전 대신 크레딧(buy)으로만 얻는다. 처음부터 ★★★이고 단점이 없다
  // 네 개를 모두 끼우면 보통 차(능력치 5~6)가 파츠 없는 캥푸와 엇비슷해지게 맞췄다 (무게는 빼고). npm test의 parts.test.mjs가 본다
  {i:16,id:'core',slot:'engine',buy:6000,name:'오로라 코어',c:[2.5,2.1,.5],up:{v:.035,acc:.25},dn:{},say:['최고 속도와 가속이 함께 올라가요','단점이 없어요']},
@@ -2515,6 +2516,9 @@ const NEWS=[
   ['달라진 맵',['나무줄기를 뱅글뱅글 감으며 구름 위까지 올라가요. 나무를 옮겨 탈 때마다 도는 방향이 바뀌어요.','두 바퀴에서 한 바퀴로 바뀌고 길이는 10km로 길어졌어요. 출발은 숲 바닥, 결승은 꼭대기 꽃 옆이에요.','오를수록 길이 좁아져요. 꼭대기 근처는 처음의 절반도 안 돼요.','나무 속 S자 굴, 회오리, 가지를 휘감는 길이 새로 생겼어요.']],
   ['오르막과 내리막',['이 맵에서는 오르막에서 조금 느려지고 내리막에서 빨라져요. 라이벌도 똑같아요.']],
   ['기록',['길이 완전히 바뀌어서 이 맵의 랭킹은 새로 시작해요.']]]},
+ {id:'0103parts',d:'2027.01.03',t:'일반 파츠가 훨씬 세졌어요',p:[
+  ['파츠',['맵 도전으로 얻는 파츠 15개의 효과가 커지고 단점은 절반으로 줄었어요.','★★★ 파츠를 네 개 끼우면 유니크 파츠 네 개의 절반쯤 세져요.','이미 얻은 파츠와 별은 그대로예요.']],
+  ['차고',['보호막이나 출발 니트로처럼 막대에 안 나오는 효과는 능력치 아래에 글로 보여요.']]]},
  {id:'0102easy',d:'2027.01.02',t:'드리프트가 약하던 차를 손보고 방해물을 줄였어요',p:[
   ['달라진 차',['루돌프, 눈토끼, 북극곰, 블랙아이스, 혜성, 썰매 택배, 덜컹이의 드리프트가 한 칸씩 올랐어요.','그래도 드리프트가 가장 약한 북극곰은 최고 속도, 덜컹이는 니트로도 한 칸 올랐어요.','콸콸이는 드리프트 특화 카트가 됐어요. 드리프트가 6에서 9로 올랐어요.']],
   ['달라진 맵',['한밤 빗길에서 만나는 일반 차가 절반으로 줄었어요. 노을 눈길과 새벽 첫눈도 조금 한산해졌어요.','캥펀치는 수가 줄고 길 가운데까지 뻗지 않아요. 때리기 전에 맞을 자리에 노란 빗금이 차올라요.','통나무, 화물, 눈덩이, 얼음 망치, 운석, 번개, 고양이 발도 조금씩 줄었어요.','노을 눈길의 아슬아슬 추월 목표는 5, 10, 17번으로 낮췄어요.']],
@@ -2866,12 +2870,18 @@ function statUp(k){const w=withParts(k);if(w===k)return null;const c=k.st[2],q=(
   return[(w.v-k.v)/.7,(w.acc-k.acc)/1.32,.5*((1-q)/(.05+.04*q)+5-c)+.2*(k.scrub-w.scrub)/.03135+.15*(20+c)*((w.dq||1)/(k.dq||1)-1)+.15*(w.fill-k.fill)/.0336,(w.m-k.m)/.12,.4*(w.vn-k.vn)/1.36+.3*(w.bacc-k.bacc)/1.2+.3*(k.drain-w.drain)/.0144]}
 // 막대는 캥푸(13칸)가 꽉 차는 길이. 파츠로 오른 만큼은 금색 ▲, 내려간 만큼은 빨간색 ▼. 파츠가 꺼진 방에서 열면 기본 능력치만 보여 준다
 const ST_MAX=13,stN=v=>+v.toFixed(Math.abs(v)<.95?1:0);
+// 막대로는 티가 안 나는 특수 효과. 지금 별 단계로 실제로 붙는 값을 글로 보여 준다
+function spTxt(){const q={},n=Math.round,o=[];for(const p of eqNow())if(p)for(const f in p.up)q[f]=(q[f]||0)+p.up[f]*LV[ptLv(p)];
+  if(q.st){const v=Math.min(100,n((.35+q.st)*100));o.push(v>99?'출발할 때 니트로 가득':`출발할 때 니트로 ${v}%`)}
+  if(q.bug)o.push(`${n(11/q.bug)}초마다 저절로 부스터`);if(q.tm)o.push(`드리프트 부스터 ${n(q.tm*100)}% 더 오래`);if(q.wet)o.push('웅덩이에 강함');
+  if(q.sh)o.push(`보호막 ${n(q.sh)}번`);if(q.af)o.push(`공중 조향 +${n(q.af*100)}%`);if(q.fs)o.push(`추락 복귀 ${(1/(1-q.fs)).toFixed(1)}배 빠름`);return o}
 function barDraw(k){const off=garR&&net.ptOff(),d=off?null:statUp(k),W=v=>(cl(v/ST_MAX,0,1)*100).toFixed(1);$('kB').classList.toggle('pt',!!d);
   $('kB').innerHTML=STAT.map((t,i)=>{const b=k.st[i],x=d?stN(d[i]):0,lo=W(Math.min(b,b+x)),hi=W(Math.max(b,b+x));return`<div><span>${t}</span><u>${inkH(TRK,'bg')}<i style="width:${lo}%">${inkH(BAR)}</i>${x?`<i class="${x>0?'up':'dn'}" style="width:${(hi-lo).toFixed(1)}%">${x>0?inkH('#ffc933'):inkH('#ff5364|#a3182c','dg')}</i>`:''}</u>${d?`<b class="num">${+(b+x).toFixed(1)}${x?`<em class="${x>0?'up':'dn'}">${x>0?'▲':'▼'}${Math.abs(x)}</em>`:''}</b>`:''}</div>`}).join('');inkOn($('kB'));
+  const sp=off?[]:spTxt();$('kF').hidden=!sp.length;$('kF').innerHTML=sp.map(t=>`<span>${t}</span>`).join('');
   const n=$('kE'),e=eqNow().some(Boolean);n.hidden=!e;n.classList.toggle('off',off);n.textContent=!e?'':off?'이 방은 파츠가 꺼져 있어서 기본 능력치로 달려요.':garR?'▲▼는 끼운 파츠 효과예요.':'▲▼는 끼운 파츠 효과예요. 친구와 대결에서는 방장이 파츠를 켜야 붙어요.'}
 let gi=ki,garR=false;
 const garBtn=()=>{const pn=PTV.filter(ptLv).length;$('ptB').textContent=$('kPt').textContent=`파츠 ${pn}/${PTV.length}`;const n=KARTS.filter(open).length;$('gN').textContent=KARTS[ki].name;$('gT').textContent=`차 바꾸기 (${n}/${KARTS.length})`;$('gC').innerHTML=inkH(PAINT[save.color][1]);inkOn($('gC'))};
-function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);if(gi!==ki)showroom.spin();setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type+(k.who?' · 운전사 '+k.who:'');$('kS').textContent=k.say;$('kW').hidden=!k.pk;$('kW').textContent=k.pk?'특기: '+k.pk:'';
+function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);if(gi!==ki)showroom.spin();setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type+(k.who?' · 운전사 '+k.who:'');$('kS').textContent=k.say;$('kS').className='';$('kW').hidden=!k.pk;$('kW').textContent=k.pk?'특기: '+k.pk:'';
   barDraw(k);
   $('kL').hidden=ok;$('kL').textContent=ok||!k.lock?'':`잠김: ${k.lock[2]}`+(b>1?` (${a}/${b})`:'');$('kGo').disabled=!ok;$('kGo').textContent=ok?'이 차로 결정':'아직 잠겨 있어요';kpDraw(k,ok);
   $('kD').innerHTML=KARTS.map((q,i)=>`<button id="kart-${i}" aria-label="${q.name}${open(q)?'':' (잠김)'}" aria-pressed="${i===gi}" class="${open(q)?'':'lk'}"></button>`).join('');KARTS.forEach((q,i)=>$('kart-'+i).onclick=()=>{gi=i;garDraw()});
@@ -2883,12 +2893,14 @@ function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('winter-race:'+v.normalize('NFC').replace(/\s/g,'').toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const CODE='65d1f5ebe73d023ff617699133da4962685a7180e7e54d44c1bf69a8ff8f97ac',codeF=$('codeF');
 function kpDraw(k,ok){const kp=k.id==='kangpu'&&!ok,w=kp||k.buy&&!ok,c=save.cr|0,n=k.buy||PRICE;if(codeF)codeF.hidden=!kp;if(!w)return;$('kL').hidden=false;$('kL').innerHTML=`<span>크레딧 ${c.toLocaleString()} / ${n.toLocaleString()}</span><small class="lg"> (팀전, 개인전, 미션, 친구 초대로 모아요)</small><small class="sm">경기, 미션, 초대로 모아요</small>`;$('kGo').disabled=c<n;$('kGo').textContent=c<n?'크레딧이 모자라요':'크레딧 '+n.toLocaleString()+'으로 열기'}
+// 소개 글 자리에 잠깐 보여 주는 말 (낮은 화면에서도 숨기지 않는다)
+const kSay=t=>{$('kS').textContent=t;$('kS').className='msg'};
 // 크레딧으로 사는 차: 서버가 있으면 서버 지갑에서 사고(산 차 목록도 서버가 정한다), 없으면 save.kb에 남는다. 운전사가 인사한다
-async function kbBuy(k){if(!k.buy||open(k)||(save.cr|0)<k.buy)return;if(acct.wal){$('kGo').disabled=true;try{await acct.buy(k.id)}catch(e){garDraw();$('kS').textContent=shopErr(e);return}}else{save.cs=(save.cs|0)+k.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.kb[k.id]=1}store();garDraw();garBtn();audio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,60]);$('kS').textContent=k.hi}
-function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);$('kS').textContent='캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.'}
+async function kbBuy(k){if(!k.buy||open(k)||(save.cr|0)<k.buy)return;if(acct.wal){$('kGo').disabled=true;try{await acct.buy(k.id)}catch(e){garDraw();kSay(shopErr(e));return}}else{save.cs=(save.cs|0)+k.buy;save.cr=Math.max(0,(save.ce|0)-save.cs);save.kb[k.id]=1}store();garDraw();garBtn();audio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,60]);kSay(k.hi)}
+function kpOpen(){save.kp=1;store();garDraw();garBtn();audio();[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*90));buzz([30,40,30,40,90]);kSay('캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.')}
 if(codeF){const i=$('code');i.addEventListener('focus',()=>{typing=true;size()});i.addEventListener('blur',()=>{typing=false;setTimeout(size,60)});codeF.addEventListener('submit',async e=>{e.preventDefault();const v=i.value;if(!v.trim())return;const h=await sha(v);i.value='';i.blur();if(h===CODE)kpOpen();else{$('kL').textContent='그 코드는 아니에요.';buzz(60)}})}
 const garMove=d=>{gi=(gi+d+KARTS.length)%KARTS.length;garDraw()};
-$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.buy){kbBuy(k);return}if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){if(acct.wal){$('kGo').disabled=true;acct.buy('kangpu').then(kpOpen,e=>{garDraw();$('kS').textContent=shopErr(e)});return}save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
+$('garageB').onclick=()=>garOpen(-1);$('eU').onclick=()=>garOpen(garagePick);$('kP').onclick=()=>garMove(-1);$('kX').onclick=()=>garMove(1);$('kGo').onclick=()=>{const k=KARTS[gi];if(!open(k)&&k.buy){kbBuy(k);return}if(!open(k)&&k.id==='kangpu'&&(save.cr|0)>=PRICE){if(acct.wal){$('kGo').disabled=true;acct.buy('kangpu').then(kpOpen,e=>{garDraw();kSay(shopErr(e))});return}save.cr-=PRICE;save.cs=(save.cs|0)+PRICE;kpOpen();return}garClose(1)};$('kC').onclick=()=>garClose(0);
 {let x0=null;const g=$('garage');g.addEventListener('pointerdown',e=>x0=e.target.closest('button,input')?null:local(e));g.addEventListener('pointercancel',()=>x0=null);g.addEventListener('pointerup',e=>{if(x0){const[x,y]=local(e),d=x-x0[0];if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-x0[1]))garMove(d<0?1:-1)}x0=null})}
 addEventListener('keydown',e=>{if(mode!=='menu'||$('rank').classList.contains('on')||$('parts').classList.contains('on')||$('news').classList.contains('on')||$('acct').classList.contains('on')||$('gate').classList.contains('on')||/INPUT/.test(document.activeElement.tagName))return;if(garage){if(e.key==='ArrowRight')garMove(1);if(e.key==='ArrowLeft')garMove(-1);if(e.key==='Escape')garClose(0);return}if(e.key==='ArrowRight')pick(Math.min(COURSES.length-1,save.course+1));if(e.key==='ArrowLeft')pick(Math.max(0,save.course-1))});
 
@@ -2922,7 +2934,7 @@ async function moveOut(){const o=document.createElement('div');o.style.cssText='
   location.replace(B+(c?'#move='+c:''))}
 function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE,TAKE);wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={back,nb,get cd(){return cd},set cd(v){cd=v},drift,statUp,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get turns(){return turns},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={back,nb,get cd(){return cd},set cd(v){cd=v},drift,statUp,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},spTxt,get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get turns(){return turns},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

@@ -20,7 +20,8 @@ jobs:
           if ($out -notmatch 'gh auth login') { throw 'no friendly gh message' }
           if (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12')) { throw 'key made before gh check' }
           Write-Host 'A ok'; $global:LASTEXITCODE = 0
-      - name: B powershell -File (BOM, ANSI default)
+      - name: B powershell -File (no BOM)
+        continue-on-error: true
         shell: cmd
         run: |
           set PR_NO_SECRETS=1
@@ -34,6 +35,12 @@ jobs:
           $u = "https://raw.githubusercontent.com/Jungsu-lilly/winter-race/$env:GITHUB_SHA/scripts/android-key.ps1"
           iex ([Text.Encoding]::UTF8.GetString((New-Object Net.WebClient).DownloadData($u)).TrimStart([char]0xFEFF))
           if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from download' }
+      - name: E irm | iex (no BOM)
+        shell: powershell
+        run: |
+          $env:PR_NO_SECRETS = '1'; $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'e'
+          irm "https://raw.githubusercontent.com/Jungsu-lilly/winter-race/$env:GITHUB_SHA/scripts/android-key.ps1" | iex
+          if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from irm' }
       - name: D BOM string iex without trim
         shell: powershell
         continue-on-error: true

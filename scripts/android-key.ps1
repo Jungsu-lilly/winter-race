@@ -1,4 +1,4 @@
-﻿# Pocket Rush 안드로이드 업로드 키 만들기 + GitHub 시크릿 넣기 (Windows PowerShell 5.1 이상)
+# Pocket Rush 안드로이드 업로드 키 만들기 + GitHub 시크릿 넣기 (Windows PowerShell 5.1 이상)
 # 이 파일 내용을 PowerShell 창에 통째로 붙여 넣거나, irm <raw 주소> | iex 로 받아 실행한다. Java나 keytool은 필요 없다.
 # - 키(upload-key.p12)와 비밀번호(upload-key-password.txt)를 내 폴더\PocketRush-upload-key 에 만든다. 비밀번호는 화면에 찍지 않는다
 # - 이미 키가 있으면 새로 만들지 않고 그 키를 쓴다 (덮어쓰지 않는다)

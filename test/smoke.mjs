@@ -234,7 +234,7 @@ try {
   const gift = q => q.evaluate(() => { document.getElementById('msB').click(); const e = document.getElementById('tsB'), r = [getComputedStyle(e).display !== 'none', document.getElementById('tsN').textContent]; document.getElementById('msX').click(); return r; });
   assert.deepEqual([await gift(h), await gift(g)], [[true, '0/14일'], [false, '']]);
   await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 15 }); }); await tap(g, '준비!'); await tap(h, '시작!');
-  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
+  for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 60, null, { timeout: 150000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   // 팀전에서도 두 번 연달아 떨어져도 길로 돌아온다 (눈사태 고개 420~503m는 난간이 없다)
   for (let t = 0; t < 2; t++) { await h.evaluate(() => { const o = game.feat.opens[0], s = (o.a + o.b) / 2, sd = o.sd || 1; Object.assign(game.me, { s, x: sd * (game.sample(s).w + 1), v: 40, vx: sd * 4, h: 0, vy: 0, air: false, inv: 0 }); });

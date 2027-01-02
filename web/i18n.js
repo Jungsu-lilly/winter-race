@@ -241,6 +241,10 @@
     '전체 화면 끄기': 'Exit full screen', '전체 화면': 'Full screen', '잠겨 있음': 'Locked', '최고 ': 'Best ', '바퀴': 'laps', '출발하기': 'Start race',
     ' 달리러 가기': ': go race', '최고 속도': 'Top speed', '가속': 'Acceleration', '드리프트': 'Drift', '무게': 'Weight', '차 바꾸기 (': 'Change car (',
     '잠김: ': 'Locked: ', '이 차로 결정': 'Choose this car', '아직 잠겨 있어요': 'Still locked', ' (잠김)': ' (locked)', '뒤로': 'Back', '경기, 미션, 초대로 모아요': 'earn in races, missions, invites', ' (팀전, 개인전, 미션, 친구 초대로 모아요)': ' (earn in team and solo races, missions and invites)',
+    // 휴대폰 니트로 톡 누르기 (2027.01.02)
+    '휴대폰에서 니트로를 톡 눌러 켜요': 'Tap to turn on nitro on phones', '조작': 'Controls', '휴대폰에서 니트로를 톡 누르면 계속 켜져 있어요. 이제 니트로를 켠 채로 드리프트할 수 있어요.': 'On phones, one tap keeps nitro on, so you can now drift with nitro running.',
+    '한 번 더 누르거나 니트로가 다 닳으면 꺼져요. 길게 누르면 예전처럼 누르는 동안만 켜져요.': 'It turns off when you tap again or run out. Press and hold works as before: on only while you hold.', 'PC에서는 그대로예요.': 'Nothing changes on PC.',
+    '휴대폰에서는 어떻게 조작해요?': 'How do I play on a phone?', '화면 왼쪽 아래를 누른 채 좌우로 밀어 방향을 바꾸고, 오른쪽 버튼으로 드리프트와 니트로를 써요. 니트로는 톡 누르면 계속 켜져 있어서, 켠 채로 드리프트를 누를 수 있어요. 한 번 더 누르면 꺼지고, 길게 누르면 누르는 동안만 켜져요.': 'Hold the bottom-left of the screen and slide left or right to steer. Use the buttons on the right to drift and fire nitro. One tap keeps nitro on, so you can drift with it running. Tap again to turn it off, or press and hold to use it only while you hold.',
     // 드리프트·유니크 파츠·차고 능력치 (2027.01.02)
     '드리프트와 유니크 파츠가 좋아졌어요': 'Better drifts and unique parts', '모든 차의 드리프트가 더 잘 꺾여요. 니트로를 켠 채로 도는 코너에서 차이가 가장 커요.': 'Every car turns harder when drifting. You will feel it most in corners with nitro on.', '차마다의 드리프트 차이는 그대로예요.': 'The differences between cars stay the same.',
     '네 개를 모두 끼우면 보통 차도 캥푸와 엇비슷해져요.': 'With all four equipped, an ordinary car gets close to Kangpu.', '다이아 스파이크는 드리프트가 더 꺾이고, 혜성 분사구는 니트로가 오래가고, 눈의 여왕 왕관은 속도와 가속도 조금 올려 줘요.': 'Diamond Spikes drift harder, Comet Thruster makes nitro last longer, and Snow Queen\'s Crown adds a little speed and acceleration.',
@@ -251,7 +255,7 @@
     '크레딧이 모자라요': 'Not enough credits', '캥푸가 주머니를 열었어요! 이제 폴짝폴짝 달려보세요.': 'Kangpu opened its pouch! Now go hop along.', '그 코드는 아니에요.': "That's not the code.",
     '드리프트를 길게 끌었다 놓으면 부스터가 터져요. 점프대, 갈림길, 끊어진 다리를 조심하세요.': 'Hold a long drift, then release for a boost. Watch out for ramps, forks and broken bridges.',
     '브라우저로 열기': 'Open in browser', '코스를 만드는 중': 'Building the course', '입력': 'Enter', '비밀 코드': 'Secret code', '일시정지': 'Paused',
-    '화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 또는 A D 조향, S 또는 Space 드리프트, Shift 또는 W 니트로, P 일시정지예요.': 'Hold the bottom-left of the screen and slide left or right to steer. Keyboard: ← → or A D steer, S or Space drift, Shift or W nitro, P pause.',
+    '화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 니트로는 톡 누르면 켜지고, 한 번 더 누르면 꺼져요.': 'Hold the bottom-left of the screen and slide left or right to steer. Tap nitro to turn it on, tap again to turn it off.', '키보드는 ← → 또는 A D 조향, S 또는 Space 드리프트, Shift 또는 W 니트로, P 일시정지예요.': 'Keyboard: ← → or A D steer, S or Space drift, Shift or W nitro, P pause.',
     '키보드 조작': 'Keyboard controls', '조향': 'Steer', '멈춤': 'Pause',
     'PC에서는 어떻게 조작해요?': 'How do I play on a PC?', '← →(또는 A, D)로 방향을 바꾸고, S(또는 Space, ↓)로 드리프트, Shift(또는 W, ↑)로 니트로를 켜요. 속도는 저절로 붙고, P나 Esc를 누르면 멈춰요. 메뉴에서는 ← →로 코스를 골라요.': 'Steer with ← → (or A, D), drift with S (or Space, ↓), and fire nitro with Shift (or W, ↑). Speed builds up on its own. Press P or Esc to pause. In the menu, pick a course with ← →.',
     '계속 달리기': 'Resume', '화면을 눌러 시작하세요': 'Tap the screen to start', '레이싱 게임 화면': 'Racing game screen', '링크 공유': 'Share link',

@@ -1746,10 +1746,10 @@ function reset(ci,demo){
   parts.length=puffs.length=0;raceT=0;hitT=shake=hs=flash=scr=0;rings.length=bits.length=0;for(const k in kv)kv[k]=0;camI=first=true;last.mis=last.turn=null;$('mis').hidden=c.laps<2;$('turn').style.opacity=0}
 const PRICE=3000,LAYERS={menu:'menu',hud:'race',end:'end'};if($('room'))LAYERS.room='room';
 const nextC=()=>{let i=save.course;do i=(i+1)%COURSES.length;while(!exOpen(COURSES[i]));return i};
-function goto(m){mode=m;if(m!=='end')document.body.classList.remove('dead');if(m!=='race')document.body.classList.remove('ex');$('gate').classList.remove('on');for(const i in LAYERS)$(i).classList.toggle('on',m===LAYERS[i]);$('paused').classList.remove('on');$('rank').classList.remove('on');$('garage').classList.remove('on');garage=false}
+function goto(m){mode=m;if(m!=='end')document.body.classList.remove('dead');if(m!=='race')document.body.classList.remove('ex');$('gate').classList.remove('on');for(const i in LAYERS)$(i).classList.toggle('on',m===LAYERS[i]);$('paused').classList.remove('on');$('rank').classList.remove('on');$('garage').classList.remove('on');garage=false;nb.off()}
 let garage=false;
 let pausedF=false,lastC=0;
-function pause(p){if(mode!=='race')return;if(net.live){$('paused').classList.toggle('on',p);return}pausedF=p;$('paused').classList.toggle('on',p);$('hud').classList.toggle('on',!p);if(S.ac)p?S.ac.suspend():S.ac.resume();stick.off();key.l=key.r=key.d=key.n=0;document.querySelectorAll('.pad').forEach(b=>b.classList.remove('dn'))}
+function pause(p){if(mode!=='race')return;nb.off();if(net.live){$('paused').classList.toggle('on',p);return}pausedF=p;$('paused').classList.toggle('on',p);$('hud').classList.toggle('on',!p);if(S.ac)p?S.ac.suspend():S.ac.resume();stick.off();key.l=key.r=key.d=key.n=0;document.querySelectorAll('.pad').forEach(b=>b.classList.remove('dn'))}
 function startRace(){audio();reset(save.course);goto('race');pausedF=false;cd=3.6;if(exs){save.ext[course.id]=(save.ext[course.id]|0)+1;store()}lastC=0;nAt=9;$('count').textContent='';if(S.ac)S.ac.resume();}
 const inTun=s=>inZ(course.tun,s);
 const tv=new V3;
@@ -1776,7 +1776,7 @@ const DV=62,drift=(K,v)=>K.dp*(v>DV?DV*DV+(v*v-DV*DV)*K.dh:v*v);
 function step(dt){
   BR=me.br||null;time+=dt;const c=course,race=mode==='race',go=race&&cd<=.6;
   if(garage&&!race){if(net.live)net.tick(dt);return} // 차고에서는 차를 세워 둔다
-  if(go){if(me.fall>0&&!run.pf)run.fall++;run.pf=me.fall>0;if(me.dr)run.dr+=dt;if(me.air&&!(me.fall>0))run.air+=dt;run.cb=Math.max(run.cb,me.cb|0);run.wt-=dt;
+  if(go){if(me.fall>0&&!run.pf){run.fall++;if(nb.lk)nb.lock(0)}run.pf=me.fall>0;if(me.dr)run.dr+=dt;if(me.air&&!(me.fall>0))run.air+=dt;run.cb=Math.max(run.cb,me.cb|0);run.wt-=dt;
     if(me.k.p_bug&&(run.bt-=dt)<=0&&!me.air&&!(me.fall>0)){run.bt=11/me.k.p_bug;turbo(2,'버그 발생!')}}
   if(race&&(cd>-1||net.live)){const was=cd;if(net.live)net.tick(dt);else cd-=dt;const n=Math.ceil(cd-.6);if(key.n&&nAt===9)nAt=cd;if(!key.n)nAt=9;
     if(was>.6&&cd<=.6&&nAt<1.05){me.v=22;turbo(3);pop('완벽한 출발!','b3')}
@@ -1801,6 +1801,7 @@ function step(dt){
     if(me.dr){const a=stage(me.dt);me.dt+=dt*(.8+.04*K.st[2])*(K.dq||1);me.dg=.14;const b=stage(me.dt);if(b>a){buzz(8+6*b);if(on()){tone('triangle',420+220*b,900+300*b,.14,.5);tone('square',840+440*b,1300+400*b,.07,.1);hit(S.ac.currentTime,.05,.5,3800,'highpass',S.m)}}}
     else if(me.dt>0&&(me.dg-=dt)<=0){const n=stage(me.dt);if(n&&!me.air){turbo(n,SN2[n-1]);if(n===3)run.ultra++;me.turbos++;if(me.turbos>(save.turbo|0))save.turbo=me.turbos}me.dt=0}
     if(key.n&&!me.on&&me.nit>.12&&go){me.on=true;if(me.k.hop&&!me.air){me.vy=7.4;me.h=Math.max(me.h,.05);me.air=true;me.at=0;me.sq=1.2;if(on())tone('sine',240,760,.2,.4)}const p=tail();ring(p,4.2,.34,[.5,1.2,2.6]);ring(p,2.4,.22,[1.6,2,2.6]);jolt(0,.8,0,0,34);flash=Math.max(flash,.16);buzz([14,16,34]);if(on()){hit(S.ac.currentTime,.55,.8,480,'bandpass',S.m);tone('sine',110,36,.4,1);tone('sawtooth',90,260,.3,.14)}}
+    if(nb.lk&&!me.on&&go)nb.lock(0); // 톡 켠 니트로는 다 닳으면 끝난다. 다시 찼을 때 저절로 켜지지 않는다
     if(me.nit<=0||!key.n)me.on=false;me.tb-=dt;me.pb-=dt;
     if(me.on)me.nit=Math.max(0,me.nit-dt*K.drain);else if(go)me.nit=Math.min(1,me.nit+dt*(.018+(me.dr?K.fill:0)+(draft>.3?.09:0)));
     // 부스터 발판
@@ -2227,9 +2228,20 @@ const stick={id:null,ox:0,r:50,off(){this.id=null;key.a=0;$('stick').classList.r
   move(x){const d=x-this.ox;if(Math.abs(d)>this.r)this.ox=x-Math.sign(d)*this.r;const v=cl(d/this.r,-1,1),m=Math.max(0,Math.abs(v)-.07)/.93;key.a=Math.sign(v)*Math.pow(m,1.15)}};
 {const z=$('zone');z.addEventListener('pointerdown',e=>{if(stick.id!==null)return;e.preventDefault();const [x,y]=local(e),b=box2($('stick')),on=x>b.left-12&&x<b.right+12&&y>b.top-26;stick.id=e.pointerId;stick.r=on?b.width/2-31:50;stick.ox=on?b.left+b.width/2:x;stick.move(x);$('stick').classList.add('dn');try{z.setPointerCapture(e.pointerId)}catch(_){}});
   z.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)stick.move(local(e)[0])});for(const n of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(n,e=>{if(e.pointerId===stick.id)stick.off()})}
-for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.classList.remove('dn')};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();key[k]=1;b.classList.add('dn');try{b.releasePointerCapture(e.pointerId)}catch(_){}});
-  for(const e of['pointerup','pointercancel','pointerleave'])b.addEventListener(e,off);b.addEventListener('pointerenter',e=>{if(e.buttons){key[k]=1;b.classList.add('dn')}})}
+for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.classList.remove('dn')},nt=e=>k==='n'&&e.pointerType!=='mouse'; // 손가락으로 누르는 니트로는 아래 nb가 맡는다
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.releasePointerCapture(e.pointerId)}catch(_){}if(nt(e))return nb.down(e);key[k]=1;b.classList.add('dn')});
+  for(const e of['pointerup','pointercancel','pointerleave'])b.addEventListener(e,e=>{if(!nt(e))off()});b.addEventListener('pointerenter',e=>{if(!e.buttons)return;if(nt(e))return nb.down(e,1);key[k]=1;b.classList.add('dn');if(k==='d')nb.slid(e)})}
+// 손가락 니트로: 톡 누르면 켜 둔 채로 있고(lk), 다시 누르거나 다 닳으면 꺼진다. 길게 누르면 누르는 동안만 켜진다.
+// 그래서 오른손 엄지 하나로 니트로를 켠 채 드리프트를 누를 수 있다. 누른 채 드리프트 버튼으로 밀고 가도 켜져 있다. 마우스와 키보드는 누르는 동안만이다.
+// 출발 전에는 완벽한 출발 때(nAt<1.05)에 톡 누른 것만 이어진다. 너무 일찍 누른 것은 예전처럼 손을 떼면 없던 일이 되어 다시 누를 수 있다.
+const TAP=250,nb={id:null,t0:0,cd:0,lk:0,
+  lock(v){this.lk=key.n=v;const b=$('bN');b.classList.toggle('lk',!!v);b.setAttribute('aria-pressed',!!v)},
+  off(){if(this.id===null&&!this.lk)return;this.id=null;this.lock(0);$('bN').classList.remove('dn')},
+  can(){return cd>.6?this.cd<1.05:me.on||me.nit>.12},
+  down(e,slide){if(slide&&(this.lk||this.id===e.pointerId))return;const on=this.lk&&cd<=.6;this.off();if(on)return;this.id=e.pointerId;this.t0=e.timeStamp;this.cd=cd;key.n=1;$('bN').classList.add('dn')},
+  up(e,keep){if(e.pointerId!==this.id)return;this.off();if(keep&&this.can())this.lock(1)},
+  slid(e){this.up(e,1)}};
+addEventListener('pointerup',e=>nb.up(e,e.timeStamp-nb.t0<TAP));addEventListener('pointercancel',e=>nb.up(e,0));
 // 화면을 돌려 그릴 때는 브라우저 스크롤 방향이 어긋나므로 목록을 직접 민다. 나중에 만들어지는 목록까지 한곳에서 맡는다
 {const SC='#courses,#rows,#chL,#ptL,#pdS,#nwL,#acct>div,#ptW,.ls,.tm,#gate>div';let p=null,mv=0,v=0;
   const find=t=>{for(let e=t.closest&&t.closest(SC);e;e=e.parentElement&&e.parentElement.closest(SC)){if(e.id==='courses')return[e,0];if(e.scrollHeight>e.clientHeight+2)return[e,1]}return null};
@@ -2245,7 +2257,7 @@ for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.cl
 addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('#acP,#acC')))e.preventDefault()}); // 복구 코드와 계정 번호는 오른쪽 클릭으로도 복사할 수 있다
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'d',ArrowDown:'d',KeyS:'d',ShiftLeft:'n',ShiftRight:'n',ArrowUp:'n',KeyW:'n'};
 addEventListener('keydown',e=>{if(mode==='race'){if(e.code==='KeyP'||e.code==='Escape')return e.repeat||pause(!pausedF);if(!pausedF&&KM[e.code]){key[KM[e.code]]=1;e.preventDefault()}}});
-addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener('blur',()=>{stick.off();key.l=key.r=key.d=key.n=0});
+addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener('blur',()=>{stick.off();nb.off();key.l=key.r=key.d=key.n=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='race')pause(true);else if(S.ac)S.ac.suspend()}else if(S.ac&&!pausedF)S.ac.resume()});
 // 브라우저는 사람이 누르기 전에는 소리를 막는다. 출발을 기다리지 않고 처음 누르거나 키를 친 순간 소리를 켜서 메뉴 음악부터 들리게 한다.
 // 마우스는 누를 때, 터치는 뗄 때 허락된다. 소리를 꺼 두었거나, 멈춤 중이거나, 다른 탭에 있을 때는 켜지 않는다
@@ -2279,6 +2291,8 @@ $('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0102tap',d:'2027.01.02',t:'휴대폰에서 니트로를 톡 눌러 켜요',p:[
+  ['조작',['휴대폰에서 니트로를 톡 누르면 계속 켜져 있어요. 이제 니트로를 켠 채로 드리프트할 수 있어요.','한 번 더 누르거나 니트로가 다 닳으면 꺼져요. 길게 누르면 예전처럼 누르는 동안만 켜져요.','PC에서는 그대로예요.']]]},
  {id:'0102drift',d:'2027.01.02',t:'드리프트와 유니크 파츠가 좋아졌어요',p:[
   ['주행',['모든 차의 드리프트가 더 잘 꺾여요. 니트로를 켠 채로 도는 코너에서 차이가 가장 커요.','차마다의 드리프트 차이는 그대로예요.']],
   ['유니크 파츠',['네 개를 모두 끼우면 보통 차도 캥푸와 엇비슷해져요.','다이아 스파이크는 드리프트가 더 꺾이고, 혜성 분사구는 니트로가 오래가고, 눈의 여왕 왕관은 속도와 가속도 조금 올려 줘요.']],
@@ -2519,6 +2533,7 @@ msDot();
 
 // 자주 묻는 질문. 문의 주소(race-contact)가 있으면 맨 아래에 문의하기 버튼을 보인다
 const FAQ=[
+ ['휴대폰에서는 어떻게 조작해요?','화면 왼쪽 아래를 누른 채 좌우로 밀어 방향을 바꾸고, 오른쪽 버튼으로 드리프트와 니트로를 써요. 니트로는 톡 누르면 계속 켜져 있어서, 켠 채로 드리프트를 누를 수 있어요. 한 번 더 누르면 꺼지고, 길게 누르면 누르는 동안만 켜져요.'],
  ['PC에서는 어떻게 조작해요?','← →(또는 A, D)로 방향을 바꾸고, S(또는 Space, ↓)로 드리프트, Shift(또는 W, ↑)로 니트로를 켜요. 속도는 저절로 붙고, P나 Esc를 누르면 멈춰요. 메뉴에서는 ← →로 코스를 골라요.'],
  ['기록과 크레딧은 어디에 저장되나요?','가입 없이 처음 들어올 때 서버에 내 계정이 만들어지고, 크레딧과 산 차, 파츠가 서버에 저장돼요. 메뉴의 사람 모양 버튼(내 차고)에 있는 복구 코드를 적어 두면, 브라우저 데이터를 지워도 되찾을 수 있어요.'],
  ['다른 기기에서 이어서 하고 싶어요','메뉴의 사람 모양 버튼(내 차고)에서 복구 코드를 복사하고, 다른 기기의 같은 창에 그 코드를 넣으세요. 두 기기의 기록은 좋은 쪽으로 합쳐져요.'],
@@ -2677,7 +2692,7 @@ async function moveOut(){const o=document.createElement('div');o.style.cssText='
   location.replace(B+(c?'#move='+c:''))}
 function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE,TAKE);wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
-window.game={back,drift,statUp,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
+window.game={back,nb,get cd(){return cd},set cd(v){cd=v},drift,statUp,showroom,get garage(){return garage},instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"','가눈'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data));
 }

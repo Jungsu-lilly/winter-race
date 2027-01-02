@@ -86,13 +86,13 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 </style>
 <style>
 /* PC 키 안내: 마우스가 있는 환경에서만 보인다 (폰·태블릿 터치 화면에서는 숨김) */
-.keys,.kk{display:none}.keys{flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font-size:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px rgba(20,8,48,.85)}
+.keys,.kk,.kc{display:none}.keys{flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;font-size:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px rgba(20,8,48,.85)}
 .keys span{display:flex;align-items:center;gap:4px}.keys b{margin-left:3px;font-weight:700}
 kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:rgba(27,15,58,.6);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.4);color:#fff;text-shadow:none}
 #menu .keys{grid-column:1/-1}#keysR{position:absolute;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(36px + var(--sb));padding:8px 14px;border-radius:12px;background:rgba(20,8,48,.55)}
 .kk{margin-top:3px;height:20px;min-width:0;font-size:11px;background:rgba(255,255,255,.14)}
 @container app (max-height:560px){#keysR{bottom:auto;top:calc(34% + 136px)}}
-@media (hover:hover) and (pointer:fine){#keysM,#keysR.on{display:flex}.kk{display:inline-grid}}
+@media (hover:hover) and (pointer:fine){#keysM,#keysR.on{display:flex}.kk{display:inline-grid}.kc{display:inline}.kt{display:none}}@media (any-pointer:coarse){.kt{display:inline}}
 </style>
 <section id="menu" class="layer on">
   <header>
@@ -185,7 +185,7 @@ kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;pad
 .pad svg{width:32px;height:32px;stroke-width:3}
 .pad.dn{background:rgba(255,255,255,.4)}
 #bN{width:84px;background:rgba(38,110,255,.62)}
-#bN.dn{background:var(--ice);color:var(--deep)}
+#bN.dn,#bN.lk{background:var(--ice);color:var(--deep)}#bN.lk{box-shadow:inset 0 0 0 3px #fff,0 0 20px 3px var(--ice)}
 .pads{display:flex;gap:8px}
 #zone{position:absolute;left:0;bottom:0;width:50%;height:46%;pointer-events:auto;touch-action:none}
 #stick{position:relative;width:152px;height:76px;border-radius:38px;background:rgba(27,15,58,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.38);display:flex;justify-content:space-between;align-items:center;padding:0 10px;flex:none}
@@ -249,7 +249,7 @@ kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;pad
 </div></section>
 <section id="paused" class="layer" style="background:rgba(20,8,48,.72);align-items:center"><div class="pick">
   <h2 style="font:400 48px/1 'Black Han Sans','IBM Plex Sans KR',sans-serif;margin:0">일시정지</h2>
-  <p style="margin:0;word-break:keep-all">화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 키보드는 ← → 또는 A D 조향, S 또는 Space 드리프트, Shift 또는 W 니트로, P 일시정지예요.</p>
+  <p style="margin:0;word-break:keep-all"><span class="kt">화면 왼쪽 아래를 누른 채 좌우로 밀면 방향이 바뀌어요. 니트로는 톡 누르면 켜지고, 한 번 더 누르면 꺼져요. </span><span class="kc">키보드는 ← → 또는 A D 조향, S 또는 Space 드리프트, Shift 또는 W 니트로, P 일시정지예요.</span></p>
   <button class="go" id="resume">계속 달리기</button>
   <div class="two"><button class="alt" id="quit">처음으로</button><button class="alt snd" id="snd2" aria-label="소리 켜기 끄기">소리</button></div><div class="two"><button class="alt" id="view2">가로 화면</button><button class="alt" id="gfx2">그래픽 자동</button></div><button class="alt fs" id="fs2" hidden>전체 화면</button>
 </div></section>

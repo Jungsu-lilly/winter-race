@@ -108,13 +108,15 @@ function layout(P,w0){
   return{seg,L,s0,F,open,kAt,loc,yAt:(g,q)=>g.y+(g.o.dy||0)*S(q/g.L),w:g=>g.o.w||w0}}
 
 const $=i=>document.getElementById(i),T=window.THREE;
-// 막대와 차 색은 배경색 대신 캔버스로 칠한다. 삼성 인터넷의 다크 모드는 배경색을 멋대로 어둡게 바꾸지만 캔버스는 그대로 둔다.
+// 막대와 차 색은 배경색 대신 캔버스로 칠한다. 강제 다크 모드는 배경색을 어둡게 바꾸지만 캔버스는 그대로 둔다 (삼성 인터넷은 어두운 화면이라는 선언도 무시한다).
 // inkH(색)는 넣을 HTML이고, 화면에 넣은 뒤 inkOn(상자)이 칠한다. 색이 둘이면 왼쪽에서 오른쪽으로 이어지고, x가 dg면 빗금
 const BAR='#3f8cff|#8fe9ff',TRK='rgba(255,255,255,.18)',inkH=(c,x='')=>`<canvas class="ink ${x}" data-c="${c}"></canvas>`;
 const inkOn=e=>{for(const k of e.querySelectorAll('.ink')){const [a,b]=k.dataset.c.split('|'),dg=k.classList.contains('dg'),w=k.width=dg?640:b?256:1,h=k.height=dg?24:1,x=k.getContext('2d');x.fillStyle=a;
   if(b&&!dg){const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g}x.fillRect(0,0,w,h);
   if(dg){x.fillStyle=b;for(let q=8;q<50*16;q+=16){const l=q*Math.SQRT2,r=(q+8)*Math.SQRT2;x.beginPath();x.moveTo(l,0);x.lineTo(r,0);x.lineTo(r-h,h);x.lineTo(l-h,h);x.fill()}}}};
 inkOn(document);
+// 밝은 칸과 버튼도 같은 까닭으로 ink.js의 그림으로 칠한다. 어두운 모드가 아니거나 그림을 못 쓰는 브라우저는 원래 배경색 그대로다
+if(window.CSS&&CSS.paintWorklet&&(matchMedia('(prefers-color-scheme:dark)').matches||/SamsungBrowser/.test(navigator.userAgent)))CSS.paintWorklet.addModule('ink.js').then(()=>document.documentElement.classList.add('pw'),()=>{});
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

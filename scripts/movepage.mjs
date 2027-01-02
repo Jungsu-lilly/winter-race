@@ -17,7 +17,7 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;color-scheme:only dark}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#24124f;color:#fff;font:500 17px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center}
 main{max-width:460px;padding:28px 22px}h1{font-size:24px;margin:0 0 10px}p{margin:10px 0;color:#e7defa}
 .code{font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:#0000004d;border-radius:14px;padding:16px 10px;margin:14px 0 8px;user-select:all;word-break:break-all}

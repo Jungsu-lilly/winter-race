@@ -1,0 +1,36 @@
+# 임시: 업로드 키 스크립트를 Windows PowerShell 5.1에서 여러 방법으로 돌려 본다 (main에 올리기 전에 지운다)
+name: pstest
+on:
+  push:
+    branches: [ps1-fix]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: A gh not logged in (expect friendly message, no exception)
+        shell: powershell
+        run: |
+          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue; Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'a'
+          $out = Get-Content -Raw -Encoding UTF8 scripts/android-key.ps1 | Invoke-Expression *>&1 | Out-String
+          $out
+          if ($out -notmatch 'gh auth login') { throw 'no friendly gh message' }
+          if (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12')) { throw 'key made before gh check' }
+      - name: B powershell -File (BOM, ANSI default)
+        shell: cmd
+        run: |
+          set PR_NO_SECRETS=1
+          set PR_KEY_DIR=%RUNNER_TEMP%\b
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\android-key.ps1
+          if not exist "%RUNNER_TEMP%\b\upload-key.p12" exit 1
+      - name: C irm raw URL | iex
+        shell: powershell
+        run: |
+          $env:PR_NO_SECRETS = '1'; $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'c'
+          irm "https://raw.githubusercontent.com/Jungsu-lilly/winter-race/$env:GITHUB_SHA/scripts/android-key.ps1" | iex
+          if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from irm' }
+          $s = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes('scripts/android-key.ps1')); $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'd'; Invoke-Expression $s
+          if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from BOM string' }

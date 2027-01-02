@@ -24,7 +24,7 @@ try {
   await p.addInitScript(() => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })));
   await p.goto(U); await p.waitForSelector('#start:not([disabled])', { timeout: 90000 });
   // 앱 설치: 앱 정보 파일과 아이콘이 있고, 서비스 워커가 게임 파일을 담아 둔다. 서버 요청(/api)은 담지 않는다
-  { const mf = await (await fetch(U + '/manifest.webmanifest')).json(); assert.deepEqual([mf.name, mf.display, mf.orientation, mf.icons.some(i => i.purpose === 'maskable')], ['Snow Drift Club', 'fullscreen', 'landscape', true]);
+  { const mf = await (await fetch(U + '/manifest.webmanifest')).json(); assert.deepEqual([mf.name, mf.display, mf.orientation, mf.icons.some(i => i.purpose === 'maskable')], ['Pocket Kart', 'fullscreen', 'landscape', true]);
     for (const i of mf.icons) assert.equal((await fetch(U + '/' + i.src)).status, 200);
     const sw = await fetch(U + '/sw.js'); assert.equal(sw.headers.get('cache-control'), 'no-cache'); assert.ok(!/%\w+%/.test(await sw.text()), 'sw.js 빈칸이 안 채워짐');
     const box = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready, k = (await caches.keys()).find(k => k.startsWith('sdc-')); return { on: !!r.active, u: k ? (await (await caches.open(k)).keys()).map(q => { const u = new URL(q.url); return u.pathname + u.search; }) : [] }; });

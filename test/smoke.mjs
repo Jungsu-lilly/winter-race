@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { COURSES, SOLO_CR, SOLO_DAY, WELCOME } from '../worker/rules.js';
+import { COURSES, SOLO_CR, SOLO_DAY, TEST_CR, WELCOME } from '../worker/rules.js';
 import { clipped, garage, resize } from './garage.mjs';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 // itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
@@ -216,11 +216,18 @@ try {
   await g.waitForFunction(() => game.net.dbg.ws.readyState === 1); // 친구 화면에서도 다시 연결된 다음에 보낸다
   await g.evaluate(() => { document.getElementById('chB').click(); document.getElementById('chI').value = '<i>안녕</i>'; document.querySelector('#chF button').click(); });
   await h.waitForFunction(() => document.getElementById('chN').textContent === '1' && document.getElementById('chT').textContent === '친구<i>안녕</i>'); await g.waitForFunction(() => document.querySelector('#chL .mine')); await g.evaluate(() => document.getElementById('chX').click());
+  // 방장만 테스터: 운영자가 만든 코드를 내 차고의 코드 칸에 넣는다. 테스터가 아닌 친구에게는 아무것도 안 보인다
+  const tester = async o => (await fetch(U + '/api/admin', { method: 'POST', headers: { authorization: 'Bearer ' + ADMIN, 'content-type': 'application/json' }, body: JSON.stringify(o) })).json(), tc = (await tester({ op: 'tester-set', code: true })).set.code;
+  await h.evaluate(c => { document.getElementById('acB').click(); document.getElementById('acV').value = c.slice(0, 4).toLowerCase() + '-' + c.slice(4); document.getElementById('acG').click(); }, tc);
+  await h.waitForFunction(() => game.acct.tester && /테스터로 등록했어요/.test(document.getElementById('acM').textContent), null, { timeout: 20000 }); await h.evaluate(() => document.getElementById('acX').click());
+  const gift = q => q.evaluate(() => { document.getElementById('msB').click(); const e = document.getElementById('tsB'), r = [getComputedStyle(e).display !== 'none', document.getElementById('tsN').textContent]; document.getElementById('msX').click(); return r; });
+  assert.deepEqual([await gift(h), await gift(g)], [[true, '0/14일'], [false, '']]);
   await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');
   for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
-  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(w => game.save.cr === 25 + w, WELCOME, { timeout: 10000 }); await h.waitForFunction(w => game.save.cr === 8 + w, WELCOME, { timeout: 10000 });
+  await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(w => game.save.cr === 25 + w, WELCOME, { timeout: 10000 }); await h.waitForFunction(w => game.save.cr === 8 + w, WELCOME + TEST_CR, { timeout: 10000 });
+  const said = q => q.evaluate(() => /테스터/.test(document.getElementById('roomC').textContent)); assert.deepEqual([await said(h), await said(g), await gift(h), await gift(g)], [true, false, [true, '1/14일'], [false, '']]);
   // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다
   await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));

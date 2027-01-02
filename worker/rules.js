@@ -98,3 +98,23 @@ export const SOLO_CR = 10, SOLO_DAY = 200, WELCOME = 300, WEEK_CR = 100, GIFT_DO
 export const dowOf = t => (dayOf(t) + 4) % 7; // 한국 시간 요일. 0 일요일 ~ 6 토요일 (1970-01-01은 목요일)
 // 운영자가 한 번에 더하거나 뺄 수 있는 크레딧 (잘못 누른 0 하나를 막는다)
 export const ADM_MAX = 20000;
+
+// ---------- Play 비공개 테스트 감사 크레딧 ----------
+// 테스터(testers 표에 있는 계정)만 받는다. 그날(한국 시간) 혼자든 대결이든 한 판을 완주하면 TEST_CR, 받은 날이 TEST_DAYS가 되면 TEST_ALL을 한 번 더.
+// 하루쯤 빠져도 이어서 센다. 계정마다 TEST_DAYS까지라 최대 200 × 14 + 1,000 = 3,800이다. 혼자 달리기·대결의 하루 상한과는 따로 센다.
+// 설치, 리뷰, 평점에는 걸지 않는다 (Google Play 정책이 그 대가의 보상을 금지한다). 보상은 게임을 달린 것에만 준다
+export const TEST_CR = 200, TEST_DAYS = 14, TEST_ALL = 1000;
+export const TEST_CAP = 30, TEST_CAP_MAX = 200; // 코드로 들어올 수 있는 인원의 기본값과 운영자가 올릴 수 있는 한도
+// 완주한 테스터 한 명에게 오늘 몫을 넣는 두 문장. 같은 batch(트랜잭션)에서 차례로 돌려야 14일째에 보너스가 같이 들어간다.
+// 테스터가 아니거나, 운영자가 멈췄거나(pay 0), 차단됐거나, 오늘 이미 받았거나, 14일을 채웠으면 아무 줄도 안 들어간다
+const TEST_OK = `EXISTS (SELECT 1 FROM testers WHERE player_id = ?1) AND EXISTS (SELECT 1 FROM tester_set WHERE id = 1 AND pay = 1)
+  AND NOT EXISTS (SELECT 1 FROM bans WHERE player_id = ?1 AND (until = 0 OR until > ?4))`;
+const TEST_N = "(SELECT COUNT(*) FROM wallet WHERE player_id = ?1 AND kind = 'tst')";
+export const testerPay = (db, id, now) => [
+  db.prepare(`INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) SELECT ?1, 'tst', CAST(CAST(?2 AS INTEGER) AS TEXT), ?3, ?2, ?4 WHERE ${TEST_OK} AND ${TEST_N} < ?5`).bind(id, dayOf(now), TEST_CR, now, TEST_DAYS),
+  db.prepare(`INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) SELECT ?1, 'tsa', 'done', ?3, ?2, ?4 WHERE ${TEST_OK} AND ${TEST_N} >= ?5`).bind(id, dayOf(now), TEST_ALL, now, TEST_DAYS),
+];
+// 테스터에게만 보여 줄 상태. 테스터가 아니면 줄이 없다
+export const testerRow = (db, id, day) => db.prepare(`SELECT ${TEST_N} AS n, EXISTS (SELECT 1 FROM wallet WHERE player_id = ?1 AND kind = 'tst' AND day = ?2) AS today,
+  COALESCE((SELECT pay FROM tester_set WHERE id = 1), 0) AS pay FROM testers WHERE player_id = ?1`).bind(id, day);
+export const testerView = r => r ? { n: r.n, max: TEST_DAYS, today: !!r.today, on: !!r.pay } : undefined;

@@ -7,14 +7,14 @@
 //   POST /api/save                   {id, key, data?}  내 차고 읽기, data가 있으면 저장
 //   POST /api/link                   {id, key, code, blob}  이어하기 코드 만들기 (code는 해시, blob은 암호문)
 //   POST /api/open                   {code}  복구(이어하기) 코드로 암호문 받기. 한 곳에서 한 시간에 20번 넘게 틀리면 잠시 막는다
-//   POST /api/wallet                 {id, key, op?, dev?, item?, day?, i?, course?, ms?}  내 크레딧과 산 물건. op: get(기본, 토요일이면 선물) | buy | mission | solo(혼자 달리기 완주)
+//   POST /api/wallet                 {id, key, op?, dev?, item?, day?, i?, course?, ms?}  내 크레딧과 산 물건. op: get(기본, 토요일이면 선물) | buy | mission | solo(혼자 달리기 완주) | tester(테스터 코드 넣기, code)
 //   POST /api/invite                 {id, key, by}  초대 링크로 온 사람이 첫 판을 끝냈다고 알린다 (by는 초대한 사람)
 //   POST /api/invites                {id, key}  내가 초대해서 보상을 받는 친구 수
-//   POST /api/forget                 {id, key}  내 계정 지우기: 차고, 랭킹 기록, 크레딧, 복구 코드, 초대 기록. 차단 기록과 운영자 기록은 남긴다
+//   POST /api/forget                 {id, key}  내 계정 지우기: 차고, 랭킹 기록, 크레딧, 복구 코드, 초대 기록, 테스터 등록. 차단 기록과 운영자 기록은 남긴다
 //   GET  /.well-known/assetlinks.json  Play 스토어 앱(TWA)이 이 사이트 주인임을 확인하는 파일 (ANDROID_SHA256이 있을 때만)
 //   POST /api/admin                  운영자 전용 (Authorization: Bearer <ADMIN_TOKEN>). 차단, 보류된 기록 확인, 금지어. scripts/admin.mjs 참고
 
-import { ADM_MAX, GIFT_DOW, INV_GET, INV_NEW, JUMP, KARTS, MS_ALL, MS_CR, MS_DAY, SHOP, SHORTCUT, SOLO_CR, SOLO_DAY, SUS, UNIQUE, WEEK_CR, WELCOME, badNick, banned, cleanNick, courseOf, dayOf, dowOf, extraWords, forgetWords, minMs, startCredit } from './rules.js';
+import { ADM_MAX, GIFT_DOW, INV_GET, INV_NEW, JUMP, KARTS, MS_ALL, MS_CR, MS_DAY, SHOP, SHORTCUT, SOLO_CR, SOLO_DAY, SUS, TEST_ALL, TEST_CAP, TEST_CAP_MAX, TEST_CR, TEST_DAYS, UNIQUE, WEEK_CR, WELCOME, badNick, banned, cleanNick, courseOf, dayOf, dowOf, extraWords, forgetWords, minMs, startCredit, testerPay, testerRow, testerView } from './rules.js';
 import { MAX, Room } from './room.js';
 export { Room };
 
@@ -83,15 +83,17 @@ async function link(req, env, url) {
 }
 // 코드는 60비트라 맞혀 보기로는 찾을 수 없지만, 한 곳(접속 주소)에서 한 시간에 TRY_MAX번 넘게 틀리면 그 시간이 지날 때까지 막는다
 const TRY_MAX = 20, TRY_WIN = 3600e3;
+// 틀린 횟수를 세는 표(tries): 막혀 있으면 429 응답을, 아니면 undefined를 준다 / 한 번 틀렸다고 적는다
+const locked = async (db, k, now, max = TRY_MAX) => { const t = await db.prepare('SELECT n, at FROM tries WHERE k = ?').bind(k).first(); if (t && now - t.at < TRY_WIN && t.n >= max) return fail(429, 'too many tries', { 'retry-after': String(Math.ceil((t.at + TRY_WIN - now) / 1000)) }); };
+const missed = (db, k, now) => db.prepare('INSERT INTO tries (k, n, at) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - at < ?3 THEN n + 1 ELSE 1 END, at = CASE WHEN ?2 - at < ?3 THEN at ELSE ?2 END').bind(k, now, TRY_WIN).run();
 async function openLink(req, env, url) {
   const { b, res } = await read(req, env, url, 512); if (res) return res;
   if (!validCode(b.code)) return fail(400, 'code');
   const db = env.DB, now = Date.now(), k = await sha256('open:' + (req.headers.get('cf-connecting-ip') || 'local'));
-  const t = await db.prepare('SELECT n, at FROM tries WHERE k = ?').bind(k).first();
-  if (t && now - t.at < TRY_WIN && t.n >= TRY_MAX) return fail(429, 'too many tries', { 'retry-after': String(Math.ceil((t.at + TRY_WIN - now) / 1000)) });
+  const shut = await locked(db, k, now); if (shut) return shut;
   const r = await db.prepare('SELECT blob FROM links WHERE code_hash = ?').bind(b.code).first();
   if (r) return json({ blob: r.blob });
-  await db.prepare('INSERT INTO tries (k, n, at) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - at < ?3 THEN n + 1 ELSE 1 END, at = CASE WHEN ?2 - at < ?3 THEN at ELSE ?2 END').bind(k, now, TRY_WIN).run();
+  await missed(db, k, now);
   if (Math.random() < .02) await db.prepare('DELETE FROM tries WHERE at < ?').bind(now - TRY_WIN).run();
   return fail(404, 'no such code');
 }
@@ -100,12 +102,13 @@ async function openLink(req, env, url) {
 // 크레딧은 wallet 표의 amount를 더한 값이다. 기기는 '받기', '사기'를 부탁할 뿐이고, 얼마를 주고 빼는지는 서버가 정한다.
 const W = "INSERT OR IGNORE INTO wallet (player_id, kind, ref, amount, day, at) VALUES (?, ?, ?, ?, ?, ?)";
 async function purse(db, id, day = dayOf(Date.now())) {
-  const [a, o, r] = (await db.batch([
+  const [a, o, r, t] = (await db.batch([
     db.prepare('SELECT COALESCE(SUM(amount), 0) AS cr FROM wallet WHERE player_id = ?').bind(id),
     db.prepare("SELECT ref FROM wallet WHERE player_id = ? AND kind = 'buy'").bind(id),
     db.prepare("SELECT COALESCE(SUM(CASE WHEN kind = 'race' THEN amount END), 0) AS race, COALESCE(SUM(CASE WHEN kind = 'solo' THEN amount END), 0) AS solo, COALESCE(SUM(kind = 'wk'), 0) AS wk FROM wallet WHERE player_id = ? AND kind IN ('race', 'solo', 'wk') AND day = ?").bind(id, day),
+    testerRow(db, id, day),
   ])).map(x => x.results);
-  return { cr: a[0].cr, own: o.map(x => x.ref).filter(k => Object.hasOwn(SHOP, k)), race: r[0].race, solo: r[0].solo, soloMax: SOLO_DAY, wk: !!r[0].wk };
+  return { cr: a[0].cr, own: o.map(x => x.ref).filter(k => Object.hasOwn(SHOP, k)), race: r[0].race, solo: r[0].solo, soloMax: SOLO_DAY, wk: !!r[0].wk, tester: testerView(t[0]) };
 }
 // 선물 요일. GIFT_DOW 변수는 시험에서만 쓴다 (7이면 선물 없음)
 const giftDow = env => { const v = Number(env.GIFT_DOW); return Number.isInteger(v) && v >= 0 && v <= 7 && env.GIFT_DOW !== undefined && env.GIFT_DOW !== '' ? v : GIFT_DOW; };
@@ -145,7 +148,7 @@ async function wallet(req, env, url) {
     moved = { cr, drop: st.drop };
   }
 
-  let add = 0, streak, gift, wel, why;
+  let add = 0, streak, gift, wel, why, tst, tsa;
   // 토요일(한국 시간) 선물: 그날 처음 지갑을 열 때 한 번
   if ((b.op === undefined || b.op === 'get') && !ban && dowOf(now) === giftDow(env)) {
     const r = await db.prepare(W).bind(id, 'wk', String(day), WEEK_CR, day, now).run(); if (r.meta.changes) gift = WEEK_CR;
@@ -161,6 +164,21 @@ async function wallet(req, env, url) {
       if (w.meta.changes) { wel = WELCOME; add += WELCOME; }
       if (r.meta.changes) add += (await db.prepare("SELECT amount FROM wallet WHERE player_id = ? AND kind = 'solo' AND ref = ?").bind(id, ref).first()).amount;
       else why = 'wait';
+      // 테스터 감사 크레딧: 오늘 첫 완주면 혼자 달리기 상한과 따로 들어간다. add에는 넣지 않고 따로 알려 준다
+      const [d, all] = await db.batch(testerPay(db, id, now)); if (d.meta.changes) tst = TEST_CR; if (all.meta.changes) tsa = TEST_ALL;
+    }
+  } else if (b.op === 'tester') {
+    // 테스터 코드 넣기. 코드는 운영자 페이지에서 만들고 바꾸고 끈다. 틀린 횟수는 접속 주소마다 센다
+    if (ban) return fail(403, 'banned');
+    const k = await sha256('tester:' + (req.headers.get('cf-connecting-ip') || 'local')), shut = await locked(db, k, now); if (shut) return shut;
+    const v = typeof b.code === 'string' ? b.code.toUpperCase().replace(/[^A-Z0-9]/g, '') : '', [set, was] = (await db.batch([
+      db.prepare('SELECT code, open, cap FROM tester_set WHERE id = 1'), db.prepare('SELECT 1 AS y FROM testers WHERE player_id = ?').bind(id),
+    ])).map(r => r.results[0]);
+    if (!set || v !== set.code) { await missed(db, k, now); return fail(404, 'no such code'); }
+    if (!was) {
+      if (!set.open) return fail(410, 'closed');
+      const r = await db.prepare("INSERT OR IGNORE INTO testers (player_id, via, at) SELECT ?1, 'code', ?2 WHERE (SELECT COUNT(*) FROM testers) < (SELECT cap FROM tester_set WHERE id = 1)").bind(id, now).run();
+      if (!r.meta.changes && !await db.prepare('SELECT 1 AS y FROM testers WHERE player_id = ?').bind(id).first()) return fail(409, 'full');
     }
   } else if (b.op === 'buy') {
     if (ban) return fail(403, 'banned');
@@ -192,7 +210,7 @@ async function wallet(req, env, url) {
   } else if (b.op !== undefined && b.op !== 'get') return fail(400, 'op');
   const w = await purse(db, id, day);
   if (why === 'wait' && w.solo >= SOLO_DAY) why = 'cap';
-  return json({ ...w, add, streak, moved, gift, wel, why, ban: ban || undefined });
+  return json({ ...w, add, streak, moved, gift, wel, why, tst, tsa, ban: ban || undefined });
 }
 
 // 친구 초대. 초대받은 사람이 실제로 한 판을 끝내고 차고를 저장해야 기록된다.
@@ -245,7 +263,7 @@ async function forget(req, env, url) {
   const [s, p] = (await db.batch(['saves WHERE player_id', 'players WHERE id'].map(t => db.prepare(`SELECT key_hash FROM ${t} = ?`).bind(b.id)))).map(r => r.results[0]);
   if (s && s.key_hash !== hash || p && p.key_hash !== hash) return fail(403, 'not yours');
   await db.batch([
-    ...['scores', 'held', 'trusted', 'wallet', 'links', 'saves'].map(t => db.prepare(`DELETE FROM ${t} WHERE player_id = ?`).bind(b.id)),
+    ...['scores', 'held', 'trusted', 'wallet', 'testers', 'links', 'saves'].map(t => db.prepare(`DELETE FROM ${t} WHERE player_id = ?`).bind(b.id)),
     db.prepare('DELETE FROM invites WHERE invitee = ?1 OR inviter = ?1').bind(b.id),
     db.prepare('DELETE FROM players WHERE id = ?').bind(b.id),
   ]);
@@ -335,21 +353,32 @@ async function room(req, env, url) {
 //   {op:'word', word} / {op:'unword', word} / {op:'words'}   금지어 더하기, 빼기, 보기
 //   {op:'wallet', id}                   크레딧, 산 물건, 최근 50줄
 //   {op:'credit', id, amount, why}      크레딧을 더하거나(양수) 뺀다(음수). 한 번에 ADM_MAX까지. 지갑에 'adm' 줄로 남는다
+//   {op:'testers'}                      테스터 코드와 설정, 테스터 목록(받은 날 수, 오늘 받았는지)
+//   {op:'tester-set', code?, open?, pay?, cap?}  code:true면 새 코드를 만든다(전 코드는 못 쓴다, 이미 들어온 테스터는 그대로). open 코드로 새 테스터 받기, pay 감사 크레딧 주기, cap 인원
+//   {op:'tester-add', id} / {op:'tester-del', id}  테스터로 넣기, 빼기. 빼도 받은 크레딧과 받은 날 수는 남아서, 다시 넣으면 이어서 센다
 //   {op:'log'}                          운영자 기록 최근 100줄 (누가: 접속 주소 해시, 언제, 무엇을, 얼마나, 이유)
 // id는 'p-' 뒤 16자리, 또는 게임의 '내 차고'에 보이는 계정 번호(16자리, 하이픈은 있어도 된다)로 준다.
 // 비밀 값이 틀리면 한 곳(접속 주소)에서 한 시간에 ADM_TRY번까지만 받고 그 뒤로는 막는다. 관리자 페이지는 /admin.html
 const same = async (a, b) => { const [x, y] = await Promise.all([sha256('admin:' + a), sha256('admin:' + b)]); let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i); return d === 0; };
 const ADM_TRY = 10;
+const testers = async (db, now) => {
+  const [set, list] = (await db.batch([
+    db.prepare('SELECT code, open, pay, cap FROM tester_set WHERE id = 1'),
+    db.prepare(`SELECT t.player_id AS id, p.nick, t.via, t.at, EXISTS (SELECT 1 FROM bans WHERE player_id = t.player_id AND (until = 0 OR until > ?2)) AS ban,
+      (SELECT COUNT(*) FROM wallet WHERE player_id = t.player_id AND kind = 'tst') AS n, EXISTS (SELECT 1 FROM wallet WHERE player_id = t.player_id AND kind = 'tst' AND day = ?1) AS today
+      FROM testers t LEFT JOIN players p ON p.id = t.player_id ORDER BY t.at LIMIT 500`).bind(dayOf(now), now),
+  ])).map(r => r.results);
+  return { set: set[0] ? { ...set[0], open: !!set[0].open, pay: !!set[0].pay } : null, max: TEST_DAYS, testers: list.map(r => ({ ...r, ban: !!r.ban, today: !!r.today })) };
+};
 const normId = v => { if (typeof v !== 'string') return v; const h = v.trim().toLowerCase().replace(/^p-/, '').replace(/[\s-]/g, ''); return /^[0-9a-f]{16}$/.test(h) ? 'p-' + h : v; };
 async function admin(req, env) {
   if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 16) return fail(404, 'not found');
   if (req.method !== 'POST') return fail(405, 'method', { allow: 'POST' });
   const db = env.DB, now = Date.now(), ipk = await sha256('admtry:' + (req.headers.get('cf-connecting-ip') || 'local'));
-  const t = await db.prepare('SELECT n, at FROM tries WHERE k = ?').bind(ipk).first();
-  if (t && now - t.at < TRY_WIN && t.n >= ADM_TRY) return fail(429, 'too many tries', { 'retry-after': String(Math.ceil((t.at + TRY_WIN - now) / 1000)) });
+  const shut = await locked(db, ipk, now, ADM_TRY); if (shut) return shut;
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token || !await same(token, env.ADMIN_TOKEN)) {
-    await db.prepare('INSERT INTO tries (k, n, at) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ?2 - at < ?3 THEN n + 1 ELSE 1 END, at = CASE WHEN ?2 - at < ?3 THEN at ELSE ?2 END').bind(ipk, now, TRY_WIN).run();
+    await missed(db, ipk, now);
     return fail(401, 'token');
   }
   let b; try { b = JSON.parse(await req.text()); } catch { return fail(400, 'json'); }
@@ -424,6 +453,28 @@ async function admin(req, env) {
       await db.prepare(W).bind(id, 'adm', now + ':' + crypto.randomUUID().slice(0, 8) + ':' + why, amt, dayOf(now), now).run();
       await note('credit', amt, why);
       return json({ ok: true, amount: amt, ...await purse(db, id) });
+    }
+    case 'testers': return json(await testers(db, now));
+    case 'tester-set': {
+      const old = await db.prepare('SELECT code, open, pay, cap FROM tester_set WHERE id = 1').first(), flag = (v, d) => v === undefined ? d : v ? 1 : 0;
+      if (!old && b.code !== true) return fail(409, 'no code yet');
+      const cap = b.cap === undefined ? old?.cap ?? TEST_CAP : b.cap; if (!Number.isInteger(cap) || cap < 1 || cap > TEST_CAP_MAX) return fail(400, 'cap');
+      const code = b.code === true ? [...crypto.getRandomValues(new Uint8Array(8))].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('') : old.code;
+      const open = flag(b.open, old?.open ?? 1), pay = flag(b.pay, old?.pay ?? 1);
+      await db.prepare('INSERT INTO tester_set (id, code, open, pay, cap, at) VALUES (1, ?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET code = ?1, open = ?2, pay = ?3, cap = ?4, at = ?5').bind(code, open, pay, cap, now).run();
+      // 코드 자체는 기록에 남기지 않는다
+      await note('tester', 0, [b.code === true ? '새 코드' : '', `받기 ${open ? '켬' : '끔'}`, `크레딧 ${pay ? '켬' : '끔'}`, `${cap}명`].filter(Boolean).join(', ')); return json(await testers(db, now));
+    }
+    case 'tester-add': {
+      const e = needId(); if (e) return e;
+      const [a, p] = (await db.batch([db.prepare('SELECT 1 AS y FROM saves WHERE player_id = ?').bind(id), db.prepare('SELECT 1 AS y FROM players WHERE id = ?').bind(id)])).map(r => r.results[0]);
+      if (!a && !p) return fail(404, 'no such player');
+      const r = await db.prepare("INSERT OR IGNORE INTO testers (player_id, via, at) VALUES (?, 'admin', ?)").bind(id, now).run();
+      if (r.meta.changes) await note('tester', 0, '넣기'); return json(await testers(db, now));
+    }
+    case 'tester-del': {
+      const e = needId(); if (e) return e; const r = await db.prepare('DELETE FROM testers WHERE player_id = ?').bind(id).run();
+      if (r.meta.changes) await note('tester', 0, '빼기'); return json(await testers(db, now));
     }
     case 'log': return json({ log: (await db.prepare('SELECT l.at, l.op, l.player_id AS id, p.nick, l.amount, l.why, l.ip FROM admin_log l LEFT JOIN players p ON p.id = l.player_id ORDER BY l.at DESC LIMIT 100').all()).results });
   }

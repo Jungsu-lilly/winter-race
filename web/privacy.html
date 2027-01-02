@@ -23,6 +23,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid 
 <tr><td>게임 진행 상황 (차, 파츠, 크레딧, 미션)</td><td>기기를 바꿔도 이어서 하기</td></tr>
 <tr><td>복구 코드로 잠근 암호문 (서버는 풀 수 없음)</td><td>복구 코드로 차고 되찾기</td></tr>
 <tr><td>친구 초대 기록 (초대한 사람과 받은 사람의 계정 번호, 접속 주소를 섞은 해시)</td><td>초대 보상을 한 번만 주기</td></tr>
+<tr><td>Play 비공개 테스트 참가자의 계정 번호, 등록한 때, 감사 크레딧을 받은 날 (테스터 코드를 넣은 사람만)</td><td>테스터 감사 크레딧을 하루 한 번, 14일까지만 주기</td></tr>
 <tr><td>대결 방 채팅</td><td>같은 방 사람에게 바로 전달만 하고 저장하지 않음</td></tr>
 <tr><td>접속 주소(IP)</td><td>너무 잦은 요청과 부정행위 막기. 원래 주소는 저장하지 않고 해시만 남김</td></tr>
 </table>
@@ -32,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid 
 <p>게임 서버와 데이터베이스는 Cloudflare(Cloudflare, Inc.)에서 돌아갑니다. Cloudflare는 서비스 운영을 위해 접속 기록을 잠시 처리할 수 있습니다. 그 밖의 누구에게도 정보를 팔거나 넘기지 않습니다.</p>
 
 <h2>3. 보관 기간과 지우기</h2>
-<p>정보는 계정을 지울 때까지 보관합니다. 게임 메뉴의 사람 모양 버튼(내 차고) → <b>계정과 기록 지우기</b>를 두 번 누르면 차고, 랭킹 기록, 크레딧, 복구 코드, 초대 기록이 서버와 기기에서 바로 지워집니다.</p>
+<p>정보는 계정을 지울 때까지 보관합니다. 게임 메뉴의 사람 모양 버튼(내 차고) → <b>계정과 기록 지우기</b>를 두 번 누르면 차고, 랭킹 기록, 크레딧, 복구 코드, 초대 기록, 테스터 등록이 서버와 기기에서 바로 지워집니다.</p>
 <p>게임을 열 수 없다면 아래 연락처로 내 차고의 계정 번호를 알려 주세요. 확인 후 지워 드립니다. 규칙 위반으로 차단된 계정의 차단 기록과 운영자 작업 기록은 부정행위를 막기 위해 남을 수 있습니다.</p>
 
 <h2>4. 어린이</h2>
@@ -46,6 +47,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid 
 <p>방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
 
 <h2>English summary</h2>
-<p>Pocket Rush needs no sign-up and collects no email, phone number, real name, location or photos, and uses no ads or analytics. It stores an automatically created account number (only a hash of its key), your nickname and best times (shown on the leaderboard), your game progress, an encrypted recovery blob, and hashed invite data, on Cloudflare servers. Chat is relayed and not stored. You can delete everything from the garage screen (person button → Delete account and data), or contact us with your account number. The game is not directed at children under 14.</p>
+<p>Pocket Rush needs no sign-up and collects no email, phone number, real name, location or photos, and uses no ads or analytics. It stores an automatically created account number (only a hash of its key), your nickname and best times (shown on the leaderboard), your game progress, an encrypted recovery blob, hashed invite data and, for closed-test participants who enter a tester code, their tester registration, on Cloudflare servers. Chat is relayed and not stored. You can delete everything from the garage screen (person button → Delete account and data), or contact us with your account number. The game is not directed at children under 14.</p>
 </main></body>
 </html>

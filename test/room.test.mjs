@@ -85,6 +85,20 @@ test('계정을 확인한 사람만 완주 크레딧이 서버 지갑에 들어�
   d.say({ t: 'leave' }); await c.room(r => r.pl.length === 1); c.say({ t: 'fin', ms: 1 }); const f = await c.until(m => m.t === 'end');
   assert.deepEqual([f.rows[0].got, f.rows[0].wel], [25, 0]); assert.equal((await wal(P(71))).cr, 350);
 });
+test('테스터 감사 크레딧: 대결 완주로도 하루 한 번 받고, 본인에게만 알린다', async () => {
+  const P = n => ({ id: 'p-' + String(n).padStart(16, '0'), key: String(n).padStart(48, 'a') }), db = await mf.getD1Database('DB');
+  const wal = b => mf.dispatchFetch(O + '/api/wallet', { method: 'POST', headers: { 'content-type': 'application/json', origin: O }, body: JSON.stringify(b) }).then(r => r.json());
+  await wal(P(81)); await wal(P(82)); await db.prepare("INSERT INTO tester_set VALUES (1, 'TESTCODE', 1, 1, 30, 0)").run(); await db.prepare("INSERT INTO testers VALUES (?, 'code', 0)").bind(P(81).id).run();
+  for (const [code, first] of [['AAAC2', true], ['AAAC3', false]]) {
+    const a = await join(code, 81, { make: 1 }), b = await join(code, 82); for (const [x, n] of [[a, 81], [b, 82]]) { x.say({ t: 'me', ...P(n) }); await x.until(m => m.t === 'me'); }
+    a.say({ t: 'solo', on: true }); await a.room(r => r.solo); b.say({ t: 'ready', on: true }); await a.room(r => me(r, 1)?.ready); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
+    a.say({ t: 'fin', ms: 1 }); await b.until(m => m.t === 'fin'); b.say({ t: 'fin', ms: 1 });
+    if (first) assert.deepEqual(await a.until(m => m.t === 'tst'), { t: 'tst', cr: 200, all: 0 });
+    const e = await a.until(m => m.t === 'end'), z = await b.until(m => m.t === 'end'); assert.ok(!/tst|tester/.test(JSON.stringify([e, z])));
+    for (const x of [a, b]) { assert.ok(!x.q.some(m => m.t === 'tst')); x.say({ t: 'leave' }); }
+  }
+  assert.deepEqual((await wal(P(81))).tester, { n: 1, max: 14, today: true, on: true }); assert.equal((await wal(P(82))).tester, undefined);
+});
 test('잠깐 끊기면 자리를 지키고, 오래 끊기면 방장을 넘긴다', async () => {
   let a = await join('AAAA7', 1, { make: 1 }); const b = await join('AAAA7', 2); await b.until(m => m.t === 'room');
   a.ws.close(); await b.room(r => me(r, 0)?.on === false); a = await join('AAAA7', 1); const r = await b.room(r => me(r, 0)?.on); assert.equal(r.host, 0); assert.equal(r.pl.length, 2);

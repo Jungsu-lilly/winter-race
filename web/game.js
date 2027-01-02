@@ -2128,6 +2128,7 @@ const net=(()=>{
   function on_(m){
     if(m.t==='hi'){me_=m.i;make=false;tries=0;note='';off0=m.now-Date.now();sync();url0(code);if(acct.wal&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)say_({t:'me',id:save.pid,key:save.key})}
     else if(m.t==='me')N.me=!!m.ok;
+    else if(m.t==='tst')N.ts=m; // 테스터 감사 선물 (본인에게만 온다). 바로 뒤에 오는 결과 화면에 같이 보여 준다
     else if(m.t==='no'&&m.why==='me')N.me=false;
     else if(m.t==='c'){const d=Date.now()-m.a;if(d<rtt){rtt=d;off0=m.now-(m.a+d/2)}}
     else if(m.t==='room'){const was=R&&R.pl.length;R=m;if(!N.live)solo=!!m.solo;if(view==='wait')view='lobby';if(was&&m.pl.length>was&&mode==='room')beep(880,.1);if(m.phase==='lobby'&&COURSES[m.course]&&mode==='room'&&course!==COURSES[m.course]&&view==='lobby'){clearTimeout(N.bt);N.bt=setTimeout(()=>{if(mode==='room'&&R&&!N.live)reset(R.course,1)},350)}draw()}
@@ -2137,12 +2138,12 @@ const net=(()=>{
     else if(m.t==='no'&&m.why==='word')bubble({x:'욕설이나 광고가 들어 있어 보내지 않았어요.'});
     else if(m.t==='no'&&m.why==='nick'){note='이 이름은 쓸 수 없어서 손님으로 보여요. 다른 이름을 정해주세요.';draw();setTimeout(()=>{note='';draw()},5000)}
     else if(m.t==='no'){note=NO[m.why]||'';draw();setTimeout(()=>{note='';draw()},3500)}
-    else if(m.t==='go'){if(N.live&&N.at===m.at)return;go(m)}
+    else if(m.t==='go'){if(N.live&&N.at===m.at)return;N.ts=null;go(m)}
     else if(m.t==='p')take(m.i,m.d)
     else if(m.t==='fin'){end=m.end;fins.push(m);const q=grid.find(p=>p.i===m.i);if(q&&m.i!==me_&&mode==='race')say((fins.length===1?q.nick+' 1등 통과!':q.nick+' '+fins.length+'등 통과'));draw()}
     else if(m.t==='end'){res=m;N.live=false;const x=m.rows.find(r=>r.i===me_);
       // 서버가 있으면 크레딧은 서버 지갑에 들어간 만큼(got)만 더해 보여 주고, 지갑을 다시 받아 맞춘다
-      if(acct.wal){if(x&&(x.got||x.wel)){const b=save.cr|0;save.cr=b+(x.got|0)+(x.wel|0);store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}acct.wget()}
+      if(acct.wal){const ts=N.ts?(N.ts.cr|0)+(N.ts.all|0):0;if(x&&(x.got||x.wel||ts)){const b=save.cr|0;save.cr=b+(x.got|0)+(x.wel|0)+ts;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}acct.wget()}
       else if(x&&x.cr){const b=save.cr|0;save.cr=b+x.cr;save.ce=(save.ce|0)+x.cr;store();if(!save.kp&&b<PRICE&&save.cr>=PRICE)N.can=1}if(x&&x.ms!=null)runDone({fin:1,team:1,turbo:me.turbos|0,near:me.near|0});
       if(mode==='race'){$('msg').style.opacity=0;$('turn').style.opacity=0;me.tx=me.x}pausedF=false;view='result';goto('room');garBtn();if(x&&S.ac)((m.solo?m.rows[0]===x:m.win===x.team)?[523,659,784,1047]:[440,392,330]).forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130));draw()}}
   // 상대 차로 바꿔 끼우기 (null이면 인공지능 라이벌로 되돌린다)
@@ -2200,7 +2201,7 @@ const net=(()=>{
       if(res.solo){$('rmT').textContent=x?(x.ms===null?'미완주':(xk+1)+'등!'):res.rows[0].nick+' 1등!';B.append(E('p','tip2','개인전은 순위대로 크레딧을 받아요'))}
       else{$('rmT').textContent=res.win<0?'무승부':x?(res.win===x.team?'우리 팀 승리!':'아쉽게 졌어요'):TEAM[res.win]+' 팀 승리!';
       const s=E('div','sc');[0,1].forEach(t=>{const d=E('div','t'+t+(res.win===t?' w':''));d.append(E('span','',TEAM[t]+' 팀'),E('b','num',String(+res.avg[t].toFixed(1))));s.append(d)});B.append(s,E('p','tip2','팀원 점수의 평균으로 겨뤄요'))}
-      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const W=acct.wal,g=W?x.got|0:x.cr,c=E('div','cr');c.append(E('b','num','+'+g),E('span','',!x.cr?'완주하면 크레딧을 받아요':W&&g<x.cr?(N.me?'크레딧 (오늘 대결로 받을 수 있는 크레딧을 다 받았어요)':'크레딧 (서버에 연결되지 않아 받지 못했어요)'):'크레딧'));sd.append(c);if(W&&x.wel){const w=E('div','cr');w.append(E('b','num','+'+x.wel),E('span','','환영 선물'));sd.append(w)}if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
+      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const W=acct.wal,g=W?x.got|0:x.cr,c=E('div','cr');c.append(E('b','num','+'+g),E('span','',!x.cr?'완주하면 크레딧을 받아요':W&&g<x.cr?(N.me?'크레딧 (오늘 대결로 받을 수 있는 크레딧을 다 받았어요)':'크레딧 (서버에 연결되지 않아 받지 못했어요)'):'크레딧'));sd.append(c);if(W&&x.wel){const w=E('div','cr');w.append(E('b','num','+'+x.wel),E('span','','환영 선물'));sd.append(w)}if(W&&N.ts)for(const [v,t] of[[N.ts.cr,'테스터 감사 선물'],[N.ts.all,TS_ALL]])if(v){const w=E('div','cr');w.append(E('b','num','+'+v.toLocaleString()),E('span','',t));sd.append(w)}if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
       sd.append(bt('go','대기실로',()=>{view='lobby';res=null;if(!R){view='door'}draw()}));el.append(B,l,sd)}}
   // 결과 한 줄. 팀전은 팀 색과 순위 점수, 개인전은 받은 크레딧을 붙인다
   const line=(r,i,p)=>{const d=E('div','rr'+(solo?i===0&&r.ms!==null?' top':'':' t'+r.team)+(r.i===me_?' mine':''));d.append(E('b','num',r.ms===null?'-':i+1),E('span','',r.nick),E('small','',(KARTS.find(k=>k.id===r.kart)||KARTS[0]).name),E('em','num',r.ms===null?'미완주':fmt(r.ms/1000)));if(p)d.append(E('u','num','+'+(solo?r.cr:r.pts)));return d};
@@ -2330,15 +2331,16 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   const post=async(p,b)=>{const r=await fetch(api+'/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j=null;try{j=await r.json()}catch(e){}if(j&&p==='wallet'&&typeof j.cr==='number')own(j);if(!r.ok)throw{status:r.status,error:j&&j.error};return j};
   // 크레딧 지갑: 서버가 있으면 크레딧과 크레딧으로 산 것(차, 유니크 파츠, 캥푸)은 서버가 정한다. 기기는 받은 값을 보여 주기만 한다.
   // 처음 한 번은 이 기기에 있던 값(dev)을 보내서 옮긴다. 서버가 믿기 어려운 값은 상한을 두고 받는다
-  let wst=ok?'load':'off',lost='';
+  let wst=ok?'load':'off',lost='',tester=null; // tester: 테스트에 참가한 계정일 때만 서버가 보내 주는 {n 받은 날, max, today, on}
   const dev=()=>{const pt={};for(const p of PTS)if(p.buy&&save.pt[p.id])pt[p.id]=save.pt[p.id];return{ce:save.ce|0,cs:save.cs|0,kb:save.kb,pt,kp:save.kp?1:0,ci:save.ci||{},rfd:save.rfd?1:0}};
   function own(j){const o=new Set(Array.isArray(j.own)?j.own:[]);save.cr=Math.max(0,j.cr|0);
     for(const k of KARTS)if(k.buy){if(o.has(k.id))save.kb[k.id]=1;else delete save.kb[k.id]}
     for(const p of PTS)if(p.buy){if(o.has(p.id))save.pt[p.id]=3;else if(save.pt[p.id]){delete save.pt[p.id];if(save.eq[p.slot]===p.id)save.eq[p.slot]=''}}
     if(o.has('kangpu'))save.kp=1;if(j.gift>0)save.gw=(save.gw|0)+j.gift;if(j.moved&&Array.isArray(j.moved.drop)&&j.moved.drop.length)msg=lost='예전 기록 중 믿기 어려운 크레딧과 파츠 일부는 옮기지 않았어요.';
-    wst='on';store();show();if(garage)garDraw();if($('parts').classList.contains('on'))ptDraw();msDraw();garBtn();draw()}
+    tester=j.tester||null;wst='on';store();show();if(garage)garDraw();if($('parts').classList.contains('on'))ptDraw();msDraw();garBtn();draw()}
   async function wget(){if(!ok||!/^p-[0-9a-f]{16}$/.test(save.pid||'')||!save.key)return;try{await post('wallet',{id:save.pid,key:save.key,dev:dev()})}catch(e){if(wst!=='on')wst='off';draw()}}
-  const solo=(course,ms)=>post('wallet',{id:save.pid,key:save.key,op:'solo',course,ms}),buy=item=>post('wallet',{id:save.pid,key:save.key,op:'buy',item}),mission=i=>post('wallet',{id:save.pid,key:save.key,op:'mission',day:dm().d,i});
+  const solo=(course,ms)=>post('wallet',{id:save.pid,key:save.key,op:'solo',course,ms}),buy=item=>post('wallet',{id:save.pid,key:save.key,op:'buy',item}),mission=i=>post('wallet',{id:save.pid,key:save.key,op:'mission',day:dm().d,i}),
+    join_=code=>post('wallet',{id:save.pid,key:save.key,op:'tester',code});
   // 새 복구 코드를 아직 안 본 사람에게는 메뉴의 사람 버튼에 빨간 점을 띄운다
   const acDot=()=>$('acB').classList.toggle('dot',!!save.acn);
   // 두 기기의 기록을 합친다: 좋은 쪽만 남기므로 어느 쪽도 잃지 않는다
@@ -2373,7 +2375,12 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
     dArm=0;dB.disabled=true;say_('지우는 중이에요.');
     try{if(ok&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)await post('forget',{id:save.pid,key:save.key});try{localStorage.removeItem('winter-race')}catch(e){}location.replace(location.pathname)}
     catch(e){dB.disabled=false;dB.textContent=dTx;say_('지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')}};
-  $('acF').onsubmit=async e=>{e.preventDefault();const i=$('acV'),v=i.value;if(!v.trim())return;i.blur();say_('차고를 불러오는 중이에요.');try{await useCode(v);i.value='';say_('불러왔어요! 이 기기에 있던 기록도 합쳤어요.')}catch(e){say_(e&&e.error==='too many tries'?'여러 번 틀려서 잠시 막혔어요. 한 시간쯤 뒤에 다시 해 주세요.':e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 12자리를 다시 확인해 주세요.':'불러오지 못했어요. 잠시 뒤 다시 해주세요.')}};
+  $('acF').onsubmit=async e=>{e.preventDefault();const i=$('acV'),v=i.value;if(!v.trim())return;i.blur();
+    // 테스터 코드는 8자리라 복구 코드(12자리)와 길이로 가린다. 같은 칸에 넣는다
+    if(norm(v).length===8){const say=t=>{say_(t);setTimeout(()=>$('acM').scrollIntoView({block:'end'}),30)};say('코드를 확인하는 중이에요.'); // 가로 폰에서는 안내 줄이 창 아래쪽에 있어서 보이게 내린다
+      try{await join_(norm(v));i.value='';say('테스터로 등록했어요! 하루에 한 판 완주하면 감사 선물이 들어와요. 메뉴의 선물 버튼에서 확인하세요.')}catch(e){const er=e&&e.error;
+      say(er==='closed'?'지금은 테스터를 더 받지 않아요.':er==='full'?'테스터 자리가 다 찼어요.':er==='too many tries'?'여러 번 틀려서 잠시 막혔어요. 한 시간쯤 뒤에 다시 해 주세요.':er==='banned'?'이 기기는 운영 정책에 따라 크레딧을 받을 수 없어요.':e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 코드를 다시 확인해 주세요.':'확인하지 못했어요. 잠시 뒤 다시 해주세요.')}return}
+    say_('차고를 불러오는 중이에요.');try{await useCode(v);i.value='';say_('불러왔어요! 이 기기에 있던 기록도 합쳤어요.')}catch(e){say_(e&&e.error==='too many tries'?'여러 번 틀려서 잠시 막혔어요. 한 시간쯤 뒤에 다시 해 주세요.':e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 12자리를 다시 확인해 주세요.':'불러오지 못했어요. 잠시 뒤 다시 해주세요.')}};
   $('acV').addEventListener('focus',()=>{typing=true;size()});$('acV').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
   onStore=()=>soon();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
@@ -2395,7 +2402,7 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
     const go=tk?takeIn(tk).catch(e=>{moveFail('',e&&e.status===403?'가져온 기록을 불러올 수 없었어요. 예전 주소의 복구 코드를 아래에 넣어 주세요.':'서버에 연결하지 못해 예전 기록을 아직 못 불러왔어요. 인터넷을 확인하고 게임을 다시 열어 주세요.');return pull()})
       :mv&&norm(mv)!==save.ac?useCode(mv).then(moved,e=>{moveFail(mv,e&&e.status===404?'예전 주소의 복구 코드를 찾지 못했어요. 코드를 확인하고 불러오기를 눌러 주세요.':'예전 기록을 불러오지 못했어요. 인터넷을 확인하고 아래 불러오기를 다시 눌러 주세요.');return pull()}):pull();
     go.catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
-    push,pull,makeCode,useCode,wget,buy,mission,solo,wal:ok,get state(){return state},get wst(){return wst}}})();
+    push,pull,makeCode,useCode,wget,buy,mission,solo,wal:ok,get tester(){return tester},get state(){return state},get wst(){return wst}}})();
 /* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
 // 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.
 // 세 개를 다 받으면 연속 기록이 하루씩 늘고, 보너스는 MS_ALL + MS_DAY × 연속 일수(최대 7일)다.
@@ -2412,15 +2419,17 @@ const MS_CR=30,MS_ALL=40,MS_DAY=10,INV_GET=150,INV_NEW=100;
 const SOLO_CR=10,SOLO_DAY=200,WELCOME=300,WEEK_CR=100;
 const isSat=(t=Date.now())=>new Date(t+9*3600e3).getUTCDay()===6; // 한국 시간 토요일
 // 끝 화면에 받은 크레딧을 보여 준다: [[액수, 설명], ...]
-function eCr(l){const e=$('eC');if(!e)return;e.hidden=!l.length;e.innerHTML='';for(const [n,t] of l){const d=document.createElement('div');if(n!==null){const b=document.createElement('b');b.className='num';b.textContent='+'+n;d.append(b)}const sp=document.createElement('span');sp.textContent=t;d.append(sp);e.append(d)}}
+function eCr(l){const e=$('eC');if(!e)return;e.hidden=!l.length;e.innerHTML='';for(const [n,t] of l){const d=document.createElement('div');if(n!==null){const b=document.createElement('b');b.className='num';b.textContent='+'+n.toLocaleString();d.append(b)}const sp=document.createElement('span');sp.textContent=t;d.append(sp);e.append(d)}}
 const soloTxt=(n,m)=>n>=m?'오늘 혼자 달리기 크레딧은 다 받았어요':'혼자 달리기 오늘 '+n+'/'+m;
+// 테스터 감사 선물 문구 (테스터에게만 보인다). 금액은 서버가 보내 준 값을 쓴다
+const tsDay=t=>'테스터 감사 선물'+(t?' '+t.n+'/'+t.max+'일':''),TS_ALL='14일 완주 선물';
 // 혼자 달리기를 끝내면 부른다. 서버가 있으면 서버에 부탁하고, 없으면 이 기기에서 같은 규칙으로 센다
 async function soloPay(course,sec){eCr([]);const ms=Math.round(sec*1000);
   if(acct.wal){if(!/^p-[0-9a-f]{16}$/.test(save.pid||'')||!save.key)return;let j;try{j=await acct.solo(course,ms)}catch(e){j=e||{}}if(mode!=='end')return;
     if(j.error){eCr(j.error==='banned'?[]:[[null,'서버에 연결되지 않아 혼자 달리기 크레딧을 받지 못했어요']]);return}
     if(j.why==='ban'||j.why==='fast'){eCr([]);return}
     const l=[],got=(j.add|0)-(j.wel|0);if(j.wel)l.push([j.wel,'환영 선물: 첫 완주를 축하해요!']);
-    if(got>0)l.push([got,soloTxt(j.solo|0,j.soloMax|0||SOLO_DAY)]);else if(j.why==='cap')l.push([null,soloTxt(SOLO_DAY,SOLO_DAY)]);eCr(l);return}
+    if(got>0)l.push([got,soloTxt(j.solo|0,j.soloMax|0||SOLO_DAY)]);else if(j.why==='cap')l.push([null,soloTxt(SOLO_DAY,SOLO_DAY)]);if(j.tst)l.push([j.tst,tsDay(j.tester)]);if(j.tsa)l.push([j.tsa,TS_ALL]);eCr(l);return}
   // 서버가 없을 때: 불가능하게 빠른 판은 빼고, 하루 SOLO_DAY까지
   const c=COURSES.find(q=>q.id===course);if(!c||ms<c.len/112*1000*(['giant2','glitch2'].includes(c.id)?1:1.12))return;const d=dayStr(),k=save.sd&&save.sd.d===d?save.sd:{d,n:0},l=[];
   if(!save.wl){save.wl=1;gain(WELCOME);l.push([WELCOME,'환영 선물: 첫 완주를 축하해요!'])}
@@ -2476,6 +2485,10 @@ function msDraw(){if(!$('msn').classList.contains('on'))return;const m=dm(),done
   $('ivS').textContent=!invOn()?'':inv.n===null?'초대한 친구를 불러오는 중이에요.':'초대로 온 친구 '+inv.n+'명 · 오늘 '+inv.today+'/'+inv.max;
   $('wkP').textContent=isSat()?'오늘은 토요일! 오늘 들어온 분께 크레딧 100을 드렸어요.':'매주 토요일(한국 시간)에 들어오면 크레딧 100을 선물로 드려요.';
   $('soP').textContent='혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요. 첫 완주에는 환영 선물 300도 한 번 드려요.';
+  // 테스터에게만 보이는 줄: 며칠째인지, 오늘 받았는지
+  {const t=acct.tester,b=$('tsB');b.hidden=!t;if(t){$('tsN').textContent=t.n+'/'+t.max+'일';$('tsI').style.width=t.n/t.max*100+'%';
+    $('tsP').textContent=t.n>=t.max?'14일을 모두 채웠어요. 함께해 주셔서 고마워요!':!t.on?'테스트 기간이 끝났어요. 함께해 주셔서 고마워요!':t.today?'오늘 선물은 받았어요. 내일(한국 시간 자정부터) 또 한 판 달려 주세요.':'오늘 한 판 완주하면 크레딧 200을 드려요. 혼자 달려도, 친구와 달려도 돼요.';
+    $('tsQ').textContent=t.n>=t.max||!t.on?'':'14일을 모두 채우면 크레딧 1,000을 더 드려요. 하루 빠져도 이어서 세요.'}}
   $('msM').textContent=inv.msg;$('msC').textContent='크레딧 '+(save.cr|0).toLocaleString()}
 $('msB').onclick=()=>{const m=dm();inv.msg=[(save.ig|0)?invMsg(save.ig):'',(save.gw|0)?wkMsg(save.gw):''].filter(Boolean).join(' ');$('msn').classList.add('on');msDraw();m.seen=1;save.ig=0;save.gw=0;store();msDot();invPoll(true)};
 $('msX').onclick=()=>{$('msn').classList.remove('on');inv.msg=''};$('eM').onclick=()=>$('msB').onclick();$('share').onclick=invShare;

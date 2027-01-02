@@ -40,10 +40,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
     <form id="cf"><input id="ca" type="number" step="1" inputmode="numeric" placeholder="크레딧 (빼려면 -)" aria-label="크레딧" required style="flex:0 1 160px"><input id="cw" maxlength="60" placeholder="이유 (기록에 남아요)" aria-label="이유" required><button>충전하기</button></form>
     <p class="m" id="cm">한 번에 20,000까지 더하거나 뺄 수 있어요. 빼도 0 아래로는 내려가지 않아요.</p>
     <form id="bf"><input id="bw" maxlength="100" placeholder="차단 이유" aria-label="차단 이유"><select id="bd" aria-label="차단 기간"><option value="1">1일</option><option value="7" selected>7일</option><option value="30">30일</option><option value="0">풀 때까지</option></select><button class="no">차단</button><button type="button" class="ok" id="ub">차단 풀기</button></form>
+    <div class="row"><button type="button" class="alt" id="ta">테스터로 넣기</button><span class="m" id="tt"></span></div>
     <p id="pm" aria-live="polite"></p>
     <div id="pH"></div>
     <h2>지갑 기록 (최근 50줄)</h2><div id="pW"></div>
     <h2>이 계정의 운영자 기록</h2><div id="pL"></div>
+  </section>
+  <section id="ts" hidden>
+    <div class="row"><h2>Play 테스터</h2><span class="m" id="tS"></span></div>
+    <p class="m">테스터가 게임의 '내 차고' 코드 칸에 이 코드를 넣으면 등록돼요. 그날 한 판 완주하면 200, 받은 날이 14일이 되면 1,000을 더 받아요. 계정마다 14일까지만이에요. 다른 사람에게는 보이지 않아요.</p>
+    <div id="tC" hidden><span class="big" id="tK"></span></div>
+    <div class="row" id="tB"></div>
+    <form id="tf" hidden><label class="m" for="tn">코드로 들어올 수 있는 인원</label><input id="tn" type="number" min="1" max="200" step="1" inputmode="numeric" required style="flex:0 1 100px"><button class="alt">인원 바꾸기</button></form>
+    <p id="tm" aria-live="polite"></p>
+    <div id="tL"></div>
   </section>
   <section id="all" hidden>
     <div class="row"><h2>최근 운영자 기록</h2><button class="alt" id="rf">새로 고침</button></div><div id="aL"></div>

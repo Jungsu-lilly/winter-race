@@ -1,7 +1,7 @@
 // 팀전·개인전 방. 방 하나가 Durable Object 하나이고, 폰들은 WebSocket으로 붙는다.
 // 서버가 정하는 것: 방장, 경기 방식(팀전/개인전), 준비, 추방, 출발 시각, 순위, 팀 점수, 크레딧. 달리는 위치는 확인만 하고 그대로 나눠 준다.
 import { DurableObject } from 'cloudflare:workers';
-import { COURSES, KARTS, RACE_DAY, SHORTCUT, WELCOME, SUS, badNick, badText, banned, clean, cleanNick, dayOf, extraWords, minMs } from './rules.js';
+import { COURSES, KARTS, RACE_DAY, SHORTCUT, WELCOME, SUS, badNick, badText, banned, clean, cleanNick, dayOf, extraWords, minMs, testerPay, TEST_ALL, TEST_CR } from './rules.js';
 
 export const MAX = 8, IDS = Object.keys(COURSES);
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -197,6 +197,13 @@ export class Room extends DurableObject {
         WHERE NOT EXISTS (SELECT 1 FROM bans WHERE player_id = ?1 AND (until = 0 OR until > ?4))`).bind(pid.get(x.i), WELCOME, day, now)));
       one.forEach((x, k) => { if (w[k].meta.changes) x.wel = WELCOME; });
     } catch (e) { console.error('pay', e); }
+    // 테스터 감사 크레딧: 완주한 테스터에게 하루 한 번. 모두에게 가는 결과(rows)에는 적지 않고 본인에게만 따로 알린다
+    try {
+      const ids = new Map(); for (const x of due) if (!ids.has(pid.get(x.i))) ids.set(pid.get(x.i), x.i);
+      const { results } = await db.prepare(`SELECT player_id AS id FROM testers WHERE player_id IN (${[...ids].map(() => '?').join(',')})`).bind(...ids.keys()).all(); if (!results.length) return;
+      const w = await db.batch(results.flatMap(r => testerPay(db, r.id, now)));
+      results.forEach((r, k) => { const s = w[k * 2].meta.changes && this.sock(ids.get(r.id)); if (s) this.to(s, { t: 'tst', cr: TEST_CR, all: w[k * 2 + 1].meta.changes ? TEST_ALL : 0 }); });
+    } catch (e) { console.error('tester', e); }
   }
   async finish() {
     const r = this.r, pl = r.pl.filter(p => p.race), j = judge(pl.map(p => ({ i: p.i, nick: p.nick, team: p.team, kart: p.kart, ms: p.ms, s: this.last[p.i] || 0 })), !!r.solo);

@@ -147,7 +147,7 @@ test('계정 지우기: 내 키로만, 차고·랭킹·복구 코드·크레딧�
   assert.deepEqual(await (await to('save', me)).json(), { data: null, at: 0 });
   assert.notEqual((await to('open', { code: C })).status, 200);
   const db = await mf.getD1Database('DB');
-  for (const t of ['scores', 'saves', 'links', 'wallet']) assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE player_id = ?`).bind(me.id).first()).n, 0, t);
+  for (const t of ['scores', 'saves', 'links', 'wallet', 'testers']) assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE player_id = ?`).bind(me.id).first()).n, 0, t);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM players WHERE id = ?').bind(me.id).first()).n, 0);
   // 없는 계정도 그냥 성공 (이미 지웠거나 서버에 올린 적 없음)
   assert.equal((await to('forget', P(78))).status, 200);

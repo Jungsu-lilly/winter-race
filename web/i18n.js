@@ -213,6 +213,12 @@
     '계정과 기록 지우기': 'Delete account and data', '정말 지울까요? 한 번 더 누르면 지워져요': 'Are you sure? Tap again to delete', '지우는 중이에요.': 'Deleting…',
     '지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.': 'Could not delete. Check your connection and try again.', '개인정보처리방침': 'Privacy policy',
     '환영 선물': 'Welcome gift', '환영 선물: 첫 완주를 축하해요!': 'Welcome gift: congrats on your first finish!', '서버에 연결되지 않아 혼자 달리기 크레딧을 받지 못했어요': "Couldn't reach the server, so no solo credits this time",
+    // 테스터 감사 선물
+    '테스터 감사 선물': 'Tester thank-you gift', '14일 완주 선물': '14-day bonus', '14일을 모두 채웠어요. 함께해 주셔서 고마워요!': "All 14 days done. Thank you for testing with us!", '테스트 기간이 끝났어요. 함께해 주셔서 고마워요!': 'The test has ended. Thank you for testing with us!',
+    '오늘 선물은 받았어요. 내일(한국 시간 자정부터) 또 한 판 달려 주세요.': "You've got today's gift. Come back for another race tomorrow (from midnight, Korea time).", '오늘 한 판 완주하면 크레딧 200을 드려요. 혼자 달려도, 친구와 달려도 돼요.': 'Finish one race today for 200 credits. Solo or with friends, both count.',
+    '14일을 모두 채우면 크레딧 1,000을 더 드려요. 하루 빠져도 이어서 세요.': 'Complete all 14 days for 1,000 more credits. Miss a day and you still pick up where you left off.',
+    '코드를 확인하는 중이에요.': 'Checking your code.', '테스터로 등록했어요! 하루에 한 판 완주하면 감사 선물이 들어와요. 메뉴의 선물 버튼에서 확인하세요.': "You're in as a tester! Finish one race a day for your gift. See the gift button in the menu.",
+    '지금은 테스터를 더 받지 않아요.': "We aren't taking more testers right now.", '테스터 자리가 다 찼어요.': 'All tester spots are taken.', '그런 코드가 없어요. 코드를 다시 확인해 주세요.': 'No such code. Please check it again.', '확인하지 못했어요. 잠시 뒤 다시 해주세요.': "Couldn't check the code. Please try again shortly.",
     '오늘 혼자 달리기 크레딧은 다 받았어요': "You've earned all of today's solo credits", '혼자 달리기 오늘 ': 'Solo today ', ' 크레딧: 토요일 선물을 받았어요!': ' credits: your Saturday gift is here!',
     '선물': 'Gifts', '오늘은 토요일! 오늘 들어온 분께 크레딧 100을 드렸어요.': "It's Saturday! Everyone who visits today gets 100 credits.", '매주 토요일(한국 시간)에 들어오면 크레딧 100을 선물로 드려요.': 'Visit any Saturday (Korea time) and get 100 credits as a gift.',
     '혼자 달리기도 완주할 때마다 크레딧 10을 받아요. 하루 200까지예요. 첫 완주에는 환영 선물 300도 한 번 드려요.': 'Every solo finish earns 10 credits, up to 200 a day. Your first finish also brings a one-time 300 credit welcome gift.',
@@ -312,6 +318,7 @@
     [new RegExp(`${N} 링!`), (m, a) => `${a} rings!`],
     [new RegExp(`난이도 (보라 )?별 ${N}개`), (m, p, a) => `Difficulty ${p ? 'purple ' : ''}${a} stars`],
     [new RegExp(`${N}/${N} 모음, 별 ${N}/${N}`), (m, a, b, c, d) => `${a}/${b} collected, ${c}/${d} stars`],
+    [new RegExp(`${N}/${N}일`), (m, a, b) => `${a}/${b} days`],
     [/^(.+) 달리러 가기$/, (m, a) => `Race ${a}`]
   ];
   // 단위가 붙은 숫자: 조각을 바꾼 뒤에 남은 것만 바꾼다 (원문 문장 안의 '8번' 같은 글자를 먼저 건드리지 않게)

@@ -24,7 +24,7 @@ export const BAD = ['씨발', '시발', '씨빨', '씨팔', '시팔', '씨벌', 
   'fuck', 'fuk', 'fck', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'faggot', 'retard', 'whore', 'slut', 'rapist', 'nazi', 'hitler', 'porn', 'penis', 'vagina',
   'pussy', 'asshole', 'bastard', 'dickhead', 'motherf', 'chink', 'wetback', 'tranny', 'kkk'];
 // 운영자나 게임을 사칭하는 이름
-export const FAKE = ['운영자', '운영진', '관리자', '개발자', '공식', '어드민', '지엠', '스노우드리프트', '스노드리프트', '겨울질주', 'admin', 'moderator', 'official', 'snowdrift', 'staff', 'developer'];
+export const FAKE = ['운영자', '운영진', '관리자', '개발자', '공식', '어드민', '지엠', '스노우드리프트', '스노드리프트', '겨울질주', '포켓러시', '포켓러쉬', 'admin', 'moderator', 'official', 'snowdrift', 'pocketrush', 'staff', 'developer'];
 const FAKE_RE = /^(gm|mod|dev|cs)(?![a-z])|(?<![a-z])(gm|mod)$/;
 // 광고와 연락처: 주소, 메신저, 전화번호
 const LINK_RE = /https?:|www\.|\.(com|net|kr|io|gg|me|ly)\b|discord|t\.me|kakao|카톡|카카오|텔레|오픈채팅|오픈톡|텔레그램|\d{7,}|01[016789][-. ]?\d{3,4}[-. ]?\d{4}/i;

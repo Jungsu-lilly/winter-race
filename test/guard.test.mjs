@@ -5,7 +5,7 @@ import { badNick, badText } from '../worker/rules.js';
 
 test('숨긴 욕설, 사칭, 광고를 잡는다', () => {
   for (const [v, w] of [['씨1발왕', 'word'], ['ㅅ ㅂ', 'word'], ['f.u.c.k', 'word'], ['Sh1t', 'word'], ['nazi123', 'word'], ['병 신', 'word'],
-    ['운영자', 'fake'], ['4dmin', 'fake'], ['GM_kim', 'fake'], ['Snow Drift', 'fake'], ['공식계정', 'fake'],
+    ['운영자', 'fake'], ['4dmin', 'fake'], ['GM_kim', 'fake'], ['Snow Drift', 'fake'], ['Pocket Rush', 'fake'], ['포켓 러쉬', 'fake'], ['공식계정', 'fake'],
     ['www.x.com', 'link'], ['카톡 abc', 'link'], ['010-1234-5678', 'link'], ['discord', 'link']]) assert.equal(badNick(v), w, v);
   assert.equal(badNick('제설왕', ['제설']), 'word');
 });

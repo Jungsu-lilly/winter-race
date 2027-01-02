@@ -4,6 +4,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { COURSES, SOLO_CR, SOLO_DAY, TEST_CR, WELCOME } from '../worker/rules.js';
+import { falls } from './fall.mjs';
 import { clipped, garage, resize } from './garage.mjs';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 // itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
@@ -65,6 +66,8 @@ try {
   // 새 맵의 장치(피아노, 도미노, 발사, 가짜 벽, 맵 밖 추락)를 한 바퀴 지나도 값이 깨지지 않는다. 빠르기가 아니라 값을 보는 검사라 80초까지 준다
   { const lap1 = await p.evaluate(() => ['giant2', 'glitch2'].map(id => { game.save.course = game.COURSES.findIndex(c => c.id === id); game.startRace(); let ok = true, i = 0, fl = 0, mx = 0; for (; i < 4800 && game.me.s < game.lap + 50; i++) { game.me.v = Math.max(game.me.v, 60); game.step(1 / 60); if (i % 60 === 0) game.render(1 / 60); ok = ok && Number.isFinite(game.me.s + game.me.x + game.me.h); if (game.me.fall > 0) fl++; mx = Math.max(mx, game.me.s); } const r = { id, ok, done: game.me.s > game.lap, s: Math.round(game.me.s), mx: Math.round(mx), lap: Math.round(game.lap), i, fl }; document.getElementById('quit').click(); return r; }));
     assert.ok(lap1.every(r => r.ok && r.done), JSON.stringify(lap1)); }
+  // 추락: 연달아 떨어져도 늘 길로 돌아온다
+  await falls(p);
   // 지름길: 바깥쪽으로 붙으면 들어가고, 나오면 본선으로 돌아온다. 본선보다 짧다
   assert.deepEqual(await p.evaluate(() => ['giant2', 'glitch2'].flatMap(id => { game.save.course = game.COURSES.findIndex(c => c.id === id); game.startRace(); for (let i = 0; i < 260; i++) game.step(1 / 60); return game.feat.brs.map(q => { const m = game.me, run = cut => { Object.assign(m, { s: q.a + 1, x: cut ? q.side * 9 : -q.side * 3, v: 60, vx: 0, h: 0, vy: 0, air: false, fall: 0, br: null }); let t = 0, inn = false; while (game.lapS(m.s) < q.b + 5 && t++ < 1500) { m.inv = 9; m.v = 60; game.key.a = !cut ? Math.max(-1, Math.min(1, game.sample(m.s).k * 60 - m.x * .2)) : m.br ? Math.max(-1, Math.min(1, -m.x * .3 - m.vx * .04)) : m.s < q.sA ? q.side : 0; game.step(1 / 60); inn = inn || m.br === q; } return [t, inn, !m.br]; }; const a = run(true), b = run(false); game.key.a = 0; return a[1] && a[2] && !b[1] && a[0] < b[0] - 60; }).concat(document.getElementById('quit').click() || []); })), [true, true, true, true]);
   await p.evaluate(() => { game.save.course = 0; });
@@ -230,6 +233,9 @@ try {
   await h.evaluate(() => { for (let i = 0; i < 3; i++) game.net.say({ t: 'course', n: 6 }); }); await tap(g, '준비!'); await tap(h, '시작!');
   for (const q of [h, g]) await q.waitForFunction(() => game.mode === 'race' && game.raceT() > 36, null, { timeout: 90000 });
   assert.ok(await h.evaluate(() => { const [q] = Object.values(game.net.by); return q.sm && q.s > 5; }), '상대 차 위치가 와야 한다');
+  // 팀전에서도 두 번 연달아 떨어져도 길로 돌아온다 (눈사태 고개 420~503m는 난간이 없다)
+  for (let t = 0; t < 2; t++) { await h.evaluate(() => { const o = game.feat.opens[0], s = (o.a + o.b) / 2, sd = o.sd || 1; Object.assign(game.me, { s, x: sd * (game.sample(s).w + 1), v: 40, vx: sd * 4, h: 0, vy: 0, air: false, inv: 0 }); });
+    await h.waitForFunction(() => game.me.fall > 0, null, { timeout: 20000 }); await h.waitForFunction(() => game.me.fall === 0 && Math.abs(game.me.x) <= game.sample(game.me.s).w, null, { timeout: 20000 }); }
   for (const q of [g, h]) { await q.evaluate(() => { game.me.s = game.COURSES[6].len - 6; game.me.v = 50; }); await q.waitForFunction(() => game.mode === 'room', null, { timeout: 30000 }); }
   await h.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(() => game.net.dbg.res); await g.waitForFunction(w => game.save.cr === 25 + w, WELCOME, { timeout: 10000 }); await h.waitForFunction(w => game.save.cr === 8 + w, WELCOME + TEST_CR, { timeout: 10000 });
   const said = q => q.evaluate(() => /테스터/.test(document.getElementById('roomC').textContent)); assert.deepEqual([await said(h), await said(g), await gift(h), await gift(g)], [true, false, [true, '1/14일'], [false, '']]);

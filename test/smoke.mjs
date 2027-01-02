@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { COURSES, SOLO_CR, SOLO_DAY, WELCOME } from '../worker/rules.js';
+import { clipped, garage } from './garage.mjs';
 const PORT = 8790, U = `http://localhost:${PORT}`, W = 'node_modules/.bin/wrangler', env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' };
 // itch.io처럼 다른 주소의 iframe 안에서 도는지 보려고 게임 파일을 FRAME 주소에서도 내보낸다 (서버는 그 주소를 허용한다)
 const FRAME = 'http://localhost:8791', TOP = 'http://127.0.0.1:8792', ADMIN = 'smoke-admin-token-0123456789';
@@ -180,6 +181,15 @@ try {
     await x.setOffline(true); await q.reload({ timeout: 90000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' });
     assert.ok(await q.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 300; i++) game.step(1 / 60); const ok = game.mode === 'race' && game.me.s > 5; document.getElementById('quit').click(); return ok; }), '오프라인 혼자 달리기');
     await x.setOffline(false); await x.close(); }
+  // 차고: 폰 크기마다 모든 차를 넘겨 보고, 다른 창도 가로 폰에서 위아래로 안 잘리는지 본다
+  { const x = await b.newContext({ viewport: { width: 799, height: 384 }, hasTouch: true, isMobile: true }), q = await x.newPage(); q.on('pageerror', e => errs.push('garage ' + e));
+    await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', view: 'port' })); });
+    await q.goto(U); await q.waitForSelector('#start:not([disabled])', { timeout: 90000, state: 'attached' }); await q.evaluate(() => { document.getElementById('tap').hidden = true; });
+    await garage(q);
+    for (const [w, h] of [[799, 384], [568, 320], [384, 799]]) { await q.setViewportSize({ width: w, height: h }); await q.waitForTimeout(200);
+      for (const [o, c] of [['garageB', 'kC'], ['ptB', 'ptX'], ['nwB', 'nwX'], ['acB', 'acX'], ['msB', 'msX'], ['fqB', 'fqX'], ['rankB', 'rClose'], ['inB', 'inX'], ['duo', 'rmX']]) { await q.evaluate(o => document.getElementById(o).click(), o); await q.waitForTimeout(150);
+        assert.deepEqual(await clipped(q), [], `${o} 창 ${w}x${h}`); await q.evaluate(c => { document.getElementById(c).click(); if (game.garage) document.getElementById('kC').click(); }, c); } }
+    await x.close(); }
   // 카카오톡·인스타그램 안의 브라우저: 앱 설치 버튼을 누르면 크롬(아이폰은 사파리)에서 여는 안내와 버튼이 나온다
   for (const [ua, want] of [['Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36;KAKAOTALK 2610420', ['크롬에서 열어야 설치할 수 있어요', 'kakaotalk://web/openExternal?url=http', '브라우저에서 열기']],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0', ['사파리에서 열어야 설치할 수 있어요', '#', '주소 복사']]]) {
@@ -213,6 +223,10 @@ try {
   // 개인전: 방장이 대기실에서 고르면 친구 화면에도 바뀌고, 방장 화면에서 팀 바꾸기 버튼이 사라진다
   await tap(h, '대기실로'); await tap(h, '개인전'); await g.waitForFunction(() => game.net.dbg.R.solo);
   await h.waitForFunction(() => game.net.dbg.R.solo && document.querySelector('#roomC .teams.solo') && ![...document.querySelectorAll('#roomC button')].some(e => e.textContent === '팀 바꾸기'));
+  // 대기실도 가로 폰에서 안 잘리고, 대기실에서 연 차고도 차가 전시대에 서며 닫으면 대기실로 돌아온다
+  await h.setViewportSize({ width: 799, height: 384 }); await h.waitForTimeout(300); assert.deepEqual(await clipped(h), [], '대기실 799x384');
+  await tap(h, '차 바꾸기'); await h.waitForFunction(() => game.garage && game.showroom.look().solo); assert.deepEqual(await clipped(h), [], '대기실에서 연 차고 799x384');
+  await h.evaluate(() => document.getElementById('kC').click()); await h.waitForFunction(() => document.getElementById('room').classList.contains('on') && !game.garage && !game.showroom.look().solo); await h.setViewportSize({ width: 480, height: 270 }); await h.waitForTimeout(300);
   await h.evaluate(() => { const r = game.net.dbg.R; game.net.say({ t: 'kick', i: r.pl.find(x => x.i !== r.host).i }); }); await g.waitForFunction(() => !game.net.dbg.R && game.net.dbg.view === 'door');
   // 열린 방 목록: 방장 화면에 공개 방 표시가 있고, 첫 화면으로 돌아온 친구의 목록에 그 방이 보인다
   assert.equal(await h.evaluate(() => document.getElementById('rmP').textContent), '공개 방');

@@ -2233,7 +2233,7 @@ for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.cl
 // 화면을 돌려 그릴 때는 브라우저 스크롤 방향이 어긋나므로 목록을 직접 민다. 나중에 만들어지는 목록까지 한곳에서 맡는다
 {const SC='#courses,#rows,#chL,#ptL,#pdS,#nwL,#acct>div,#ptW,.ls,.tm,#gate>div';let p=null,mv=0,v=0;
   const find=t=>{for(let e=t.closest&&t.closest(SC);e;e=e.parentElement&&e.parentElement.closest(SC)){if(e.id==='courses')return[e,0];if(e.scrollHeight>e.clientHeight+2)return[e,1]}return null};
-  addEventListener('pointerdown',ev=>{mv=0;if(!rot&&ev.pointerType!=='mouse')return;const f=find(ev.target);if(!f)return;const [e,ax]=f,pr=ax?'scrollTop':'scrollLeft';p={e,ax,pr,x:local(ev)[ax],s:e[pr],id:ev.pointerId};v=0});
+  addEventListener('pointerdown',ev=>{mv=0;if(!rot&&ev.pointerType!=='mouse'||ev.pointerType==='mouse'&&ev.target.closest&&ev.target.closest('#acP,#acC'))return;const f=find(ev.target);if(!f)return;const [e,ax]=f,pr=ax?'scrollTop':'scrollLeft';p={e,ax,pr,x:local(ev)[ax],s:e[pr],id:ev.pointerId};v=0});
   addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.id)return;const d=p.x-local(ev)[p.ax];if(Math.abs(d)>7||mv){mv=1;p.e.style.scrollSnapType='none';const t=p.s+d;v=t-p.e[p.pr];p.e[p.pr]=t}});
   const end=ev=>{if(!p||ev.pointerId!==p.id)return;const {e,pr}=p;p=null;const go=()=>{if(p&&p.e===e||Math.abs(v)<.6){if(!p)e.style.scrollSnapType='';return}e[pr]+=v;v*=.92;requestAnimationFrame(go)};go();setTimeout(()=>mv=0,40)};addEventListener('pointerup',end);addEventListener('pointercancel',end);
   addEventListener('click',ev=>{if(mv){ev.stopPropagation();ev.preventDefault()}},true);
@@ -2242,11 +2242,15 @@ for(const [id,k] of[['bD','d'],['bN','n']]){const b=$(id),off=()=>{key[k]=0;b.cl
 {let d=null,tm=0,syn=null,st=0;addEventListener('pointerdown',e=>{d=e.pointerType==='touch'&&e.isPrimary?{t:e.target,x:e.clientX,y:e.clientY,at:performance.now()}:null},true);addEventListener('pointercancel',()=>d=null,true);
   addEventListener('pointerup',e=>{const q=d;d=null;if(!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>10||performance.now()-q.at>600)return;const b=q.t.closest&&q.t.closest('button,summary,a');if(!b||b.disabled||b.id==='bD'||b.id==='bN')return;clearTimeout(tm);tm=setTimeout(()=>{if(!b.isConnected)return;syn=b;st=performance.now();b.click()},80)},true);
   addEventListener('click',e=>{if(!e.isTrusted)return;clearTimeout(tm);if(syn&&performance.now()-st<450&&syn.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}syn=null},true)}
-addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('#acP,#acC')))e.preventDefault()}); // 복구 코드와 계정 번호는 오른쪽 클릭으로도 복사할 수 있다
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'d',ArrowDown:'d',KeyS:'d',ShiftLeft:'n',ShiftRight:'n',ArrowUp:'n',KeyW:'n'};
 addEventListener('keydown',e=>{if(mode==='race'){if(e.code==='KeyP'||e.code==='Escape')return e.repeat||pause(!pausedF);if(!pausedF&&KM[e.code]){key[KM[e.code]]=1;e.preventDefault()}}});
 addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0});addEventListener('blur',()=>{stick.off();key.l=key.r=key.d=key.n=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='race')pause(true);else if(S.ac)S.ac.suspend()}else if(S.ac&&!pausedF)S.ac.resume()});
+// 브라우저는 사람이 누르기 전에는 소리를 막는다. 출발을 기다리지 않고 처음 누르거나 키를 친 순간 소리를 켜서 메뉴 음악부터 들리게 한다.
+// 마우스는 누를 때, 터치는 뗄 때 허락된다. 소리를 꺼 두었거나, 멈춤 중이거나, 다른 탭에 있을 때는 켜지 않는다
+const wake=()=>{if(save.mute||pausedF||document.hidden||S.ac&&S.ac.state==='running')return;const u=navigator.userActivation;if(u&&!u.isActive)return;audio()};
+for(const n of['pointerdown','pointerup','touchend','keydown','click'])addEventListener(n,wake,true);
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 /* ---------- 파츠 화면 ---------- */
 let ptSel=null;const mapName=p=>{const c=COURSES.find(c=>c.id===p.map);return c?full(c):''};
@@ -2373,12 +2377,18 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
     await post('link',{id:save.pid,key:save.key,code:await hashC(c),blob:H(iv)+H(ct)});save.ac=c;store();return c}
   async function useCode(v){const c=norm(v);if(!/^[A-HJ-NP-Z2-9]{12}$/.test(c))throw{status:404};const {blob}=await post('open',{code:await hashC(c)}),b=UH(blob),j=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await keyC(c),b.slice(12))));
     if(!/^p-[0-9a-f]{16}$/.test(j.i)||!/^[0-9a-f]{48}$/.test(j.k))throw{status:404};save.pid=j.i;save.key=j.k;save.ac=c;save.acn=0;store();acDot();state='on';await pull(true);await wget();await board.connect()}
+  // 계정 번호 16자리. 서버에 연결되기 전에는 빈 값. draw는 저장할 때마다 불리므로, 글자가 같으면 다시 쓰지 않아야 드래그한 선택이 풀리지 않는다
+  const acNo=()=>/^p-[0-9a-f]{16}$/.test(save.pid||'')&&state==='on'?pretty(save.pid.slice(2).toUpperCase()):'';
   function draw(){if(!$('acct').classList.contains('on'))return;$('acN').textContent=save.nick||'이름 없는 레이서';const n=PTV.filter(ptLv).length;$('acI').textContent=`파츠 ${n}개, 크레딧 ${(save.cr|0).toLocaleString()}, 1등 해 본 코스 ${new Set(Object.keys(save.win).map(base)).size}곳`;
-    $('acS').textContent=state==='on'?'서버에 자동으로 저장되고 있어요.':state==='load'?'서버에 연결하는 중이에요.':'지금은 이 기기에만 저장돼요.';$('acP').textContent=/^p-[0-9a-f]{16}$/.test(save.pid||'')&&state==='on'?save.pid.slice(2).toUpperCase().replace(/(.{4})(?=.)/g,'$1-'):'서버에 연결되면 보여요';$('acC').textContent=save.ac?pretty(save.ac):state==='on'?'만드는 중이에요':'아직 만들지 않았어요';$('acK').textContent=save.ac?'코드 복사':'복구 코드 만들기';$('acR').hidden=!save.ac;$('acK').disabled=$('acR').disabled=$('acG').disabled=state!=='on';$('acM').textContent=msg}
+    $('acS').textContent=state==='on'?'서버에 자동으로 저장되고 있어요.':state==='load'?'서버에 연결하는 중이에요.':'지금은 이 기기에만 저장돼요.';const no=acNo(),pt=no||'서버에 연결되면 보여요';if($('acP').textContent!==pt)$('acP').textContent=pt;$('acO').disabled=!no;$('acC').textContent=save.ac?pretty(save.ac):state==='on'?'만드는 중이에요':'아직 만들지 않았어요';$('acK').textContent=save.ac?'코드 복사':'복구 코드 만들기';$('acR').hidden=!save.ac;$('acK').disabled=$('acR').disabled=$('acG').disabled=state!=='on';$('acM').textContent=msg}
   const say_=t=>{msg=t;draw()};
   const mk=async()=>{say_('만드는 중이에요.');try{await makeCode();say_('코드를 만들었어요. 캡처하거나 적어두세요.')}catch(e){say_('만들지 못했어요. 잠시 뒤 다시 해주세요.')}};
   $('acB').onclick=()=>{msg=lost;if(save.acn){save.acn=0;store();acDot()}$('acct').classList.add('on');draw()};$('acX').onclick=()=>$('acct').classList.remove('on');
   $('acK').onclick=async()=>{if(!save.ac)return mk();try{await navigator.clipboard.writeText(pretty(save.ac));say_('복사했어요. 다른 기기에서 이 창을 열고 붙여넣으세요.')}catch(e){say_('복사가 안 되면 화면을 캡처해 두세요.')}};
+  // 계정 번호 복사. 클립보드가 막힌 곳(다른 사이트의 iframe 등)에서는 번호를 선택해 예전 방식으로 복사하고, 그것도 안 되면 선택해 둔 채 알려 준다
+  let cpT=0;$('acO').onclick=async()=>{const n=acNo(),b=$('acO');if(!n)return;let ok=false;try{await navigator.clipboard.writeText(n);ok=true}catch(e){getSelection().selectAllChildren($('acP'));try{ok=document.execCommand('copy')}catch(e){}if(ok)getSelection().removeAllRanges()}
+    if(!ok){say_('복사가 안 되면 계정 번호를 드래그하거나 길게 눌러 복사하세요.');$('acM').scrollIntoView({block:'end'});return}
+    b.textContent='복사했어요';clearTimeout(cpT);cpT=setTimeout(()=>{b.textContent='번호 복사'},2000)};
   $('acR').onclick=mk;
   // 계정 지우기: 한 번 누르면 묻고, 5초 안에 한 번 더 누르면 서버와 이 기기의 기록을 지운 뒤 처음 화면으로 돌아간다
   let dArm=0;const dB=$('acD'),dTx=dB.textContent;

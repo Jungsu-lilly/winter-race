@@ -49,6 +49,11 @@ try {
   await p.waitForFunction(() => game.acct.wst === 'on' && !!game.save.ac, null, { timeout: 60000 }).catch(async e => { console.error('지갑·복구 코드 상태', await p.evaluate(() => [game.acct.state, game.acct.wst, game.save.ac, game.save.pid])); throw e; });
   assert.deepEqual(await p.evaluate(() => [game.save.cr, document.getElementById('acB').classList.contains('dot')]), [0, true]);
   assert.deepEqual(await p.evaluate(() => { document.getElementById('acB').click(); const r = [document.getElementById('acC').textContent.replace(/-/g, ''), document.getElementById('acB').classList.contains('dot')]; document.getElementById('acX').click(); return r; }), [await p.evaluate(() => game.save.ac), false]);
+  // 계정 번호: 글자를 선택할 수 있고, 버튼을 누르면 번호 16자리가 클립보드에 들어간다. 클립보드가 막히면 예전 방식으로 복사하고, 그것도 막히면 번호를 선택해 둔 채 안내한다. 서버에 연결되기 전에는 눌리지 않는다
+  assert.deepEqual(await p.evaluate(async () => { const $ = k => document.getElementById(k), got = [], want = game.save.pid.slice(2).toUpperCase().match(/.{4}/g).join('-'), wait = () => new Promise(r => setTimeout(r, 50)); let deny = false; const ex = document.execCommand;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { if (deny) throw new Error('denied'); got.push(t); } } }); document.execCommand = () => false;
+    $('acB').click(); const r = [$('acP').textContent === want, getComputedStyle($('acP')).userSelect, $('acO').disabled]; $('acO').click(); await wait(); r.push(got.join() === want, $('acO').textContent);
+    deny = true; $('acO').click(); await wait(); r.push(String(getSelection()) === want, $('acM').textContent.includes('길게 눌러')); getSelection().removeAllRanges(); delete navigator.clipboard; document.execCommand = ex; $('acX').click(); return r; }), [true, 'text', false, true, '복사했어요', true, true]);
   // 기기에서 크레딧을 고쳐 써도 서버 값으로 돌아온다
   await p.evaluate(() => { game.save.cr = 99999; game.save.ce = 99999; }); await p.evaluate(() => game.acct.wget()); assert.equal(await p.evaluate(() => game.save.cr), 0);
   // 복구 코드: 새 기기에서 코드를 넣으면 파츠가 따라온다

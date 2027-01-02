@@ -23,10 +23,23 @@ jobs:
       - name: 브라우저에서 실제로 달려보기
         run: npm run smoke
 
+  # 처음 접속했을 때의 소리. 위의 시험이 길어서 따로 나란히 돌린다
+  test-sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node test/sound.mjs
+
   # 예전 GitHub Pages 주소(…github.io/winter-race/)에 남은 기록을 새 주소로 옮겨 주는 페이지. 게임은 올리지 않는다.
   # 그 주소의 브라우저 저장소는 그 주소에서만 읽을 수 있어서 잠깐 연다. 다 옮기면 이 잡을 지우고 Settings → Pages에서 사이트를 내린다
   move-page:
-    needs: test
+    needs: [test, test-sound]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.MOVE_PAGE != 'off'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -59,7 +72,7 @@ jobs:
         with: { name: winter-race-itch, path: itch-dist, retention-days: 30 }
 
   deploy:
-    needs: test
+    needs: [test, test-sound]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20

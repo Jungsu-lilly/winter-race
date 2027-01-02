@@ -117,6 +117,15 @@ function layout(P,w0){
   return{seg,L,s0,F,open,kAt,loc,yAt:(g,q)=>g.y+(g.o.dy||0)*S(q/g.L),w:g=>g.o.w||w0}}
 
 const $=i=>document.getElementById(i),T=window.THREE;
+// 막대와 차 색은 배경색 대신 캔버스로 칠한다. 강제 다크 모드는 배경색을 어둡게 바꾸지만 캔버스는 그대로 둔다 (삼성 인터넷은 어두운 화면이라는 선언도 무시한다).
+// inkH(색)는 넣을 HTML이고, 화면에 넣은 뒤 inkOn(상자)이 칠한다. 색이 둘이면 왼쪽에서 오른쪽으로 이어지고, x가 dg면 빗금
+const BAR='#3f8cff|#8fe9ff',TRK='rgba(255,255,255,.18)',inkH=(c,x='')=>`<canvas class="ink ${x}" data-c="${c}"></canvas>`;
+const inkOn=e=>{for(const k of e.querySelectorAll('.ink')){const [a,b]=k.dataset.c.split('|'),dg=k.classList.contains('dg'),w=k.width=dg?640:b?256:1,h=k.height=dg?24:1,x=k.getContext('2d');x.fillStyle=a;
+  if(b&&!dg){const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g}x.fillRect(0,0,w,h);
+  if(dg){x.fillStyle=b;for(let q=8;q<50*16;q+=16){const l=q*Math.SQRT2,r=(q+8)*Math.SQRT2;x.beginPath();x.moveTo(l,0);x.lineTo(r,0);x.lineTo(r-h,h);x.lineTo(l-h,h);x.fill()}}}};
+inkOn(document);
+// 밝은 칸과 버튼도 같은 까닭으로 ink.js의 그림으로 칠한다. 어두운 모드가 아니거나 그림을 못 쓰는 브라우저는 원래 배경색 그대로다
+if(window.CSS&&CSS.paintWorklet&&(matchMedia('(prefers-color-scheme:dark)').matches||/SamsungBrowser/.test(navigator.userAgent)))CSS.paintWorklet.addModule('ink.js').then(()=>document.documentElement.classList.add('pw'),()=>{});
 const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -2367,7 +2376,7 @@ const net=(()=>{
       if(res.solo){$('rmT').textContent=x?(x.ms===null?'미완주':(xk+1)+'등!'):res.rows[0].nick+' 1등!';B.append(E('p','tip2','개인전은 순위대로 크레딧을 받아요'))}
       else{$('rmT').textContent=res.win<0?'무승부':x?(res.win===x.team?'우리 팀 승리!':'아쉽게 졌어요'):TEAM[res.win]+' 팀 승리!';
       const s=E('div','sc');[0,1].forEach(t=>{const d=E('div','t'+t+(res.win===t?' w':''));d.append(E('span','',TEAM[t]+' 팀'),E('b','num',String(+res.avg[t].toFixed(1))));s.append(d)});B.append(s,E('p','tip2','팀원 점수의 평균으로 겨뤄요'))}
-      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const W=acct.wal,g=W?x.got|0:x.cr,c=E('div','cr');c.append(E('b','num','+'+g),E('span','',!x.cr?'완주하면 크레딧을 받아요':W&&g<x.cr?(N.me?'크레딧 (오늘 대결로 받을 수 있는 크레딧을 다 받았어요)':'크레딧 (서버에 연결되지 않아 받지 못했어요)'):'크레딧'));sd.append(c);if(W&&x.wel){const w=E('div','cr');w.append(E('b','num','+'+x.wel),E('span','','환영 선물'));sd.append(w)}if(W&&N.ts)for(const [v,t] of[[N.ts.cr,'테스터 감사 선물'],[N.ts.all,TS_ALL]])if(v){const w=E('div','cr');w.append(E('b','num','+'+v.toLocaleString()),E('span','',t));sd.append(w)}if(!save.kp){const g=E('div','gz'),i=E('i');i.style.width=cl((save.cr|0)/PRICE*100,0,100)+'%';g.append(i);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
+      const l=E('div','ls');res.rows.forEach((r,i)=>l.append(line(r,i,1)));const sd=E('div','sd');if(x){const W=acct.wal,g=W?x.got|0:x.cr,c=E('div','cr');c.append(E('b','num','+'+g),E('span','',!x.cr?'완주하면 크레딧을 받아요':W&&g<x.cr?(N.me?'크레딧 (오늘 대결로 받을 수 있는 크레딧을 다 받았어요)':'크레딧 (서버에 연결되지 않아 받지 못했어요)'):'크레딧'));sd.append(c);if(W&&x.wel){const w=E('div','cr');w.append(E('b','num','+'+x.wel),E('span','','환영 선물'));sd.append(w)}if(W&&N.ts)for(const [v,t] of[[N.ts.cr,'테스터 감사 선물'],[N.ts.all,TS_ALL]])if(v){const w=E('div','cr');w.append(E('b','num','+'+v.toLocaleString()),E('span','',t));sd.append(w)}if(!save.kp){const g=E('div','gz');g.innerHTML=inkH('rgba(255,255,255,.2)','bg')+`<i style="width:${cl((save.cr|0)/PRICE*100,0,100)}%">${inkH('#ffd23c')}</i>`;inkOn(g);sd.append(g,E('small','',save.cr>=PRICE?'차고에서 캥푸를 열 수 있어요!':'캥푸까지 '+(PRICE-(save.cr|0)).toLocaleString()))}}
       sd.append(bt('go','대기실로',()=>{view='lobby';res=null;if(!R){view='door'}draw()}));el.append(B,l,sd)}}
   // 결과 한 줄. 팀전은 팀 색과 순위 점수, 개인전은 받은 크레딧을 붙인다
   const line=(r,i,p)=>{const d=E('div','rr'+(solo?i===0&&r.ms!==null?' top':'':' t'+r.team)+(r.i===me_?' mine':''));d.append(E('b','num',r.ms===null?'-':i+1),E('span','',r.nick),E('small','',(KARTS.find(k=>k.id===r.kart)||KARTS[0]).name),E('em','num',r.ms===null?'미완주':fmt(r.ms/1000)));if(p)d.append(E('u','num','+'+(solo?r.cr:r.pts)));return d};
@@ -2432,7 +2441,7 @@ function ptDraw(){const eq=eqNow(),L=$('ptL');if(!ptSel)ptSel=eq.find(Boolean)||
   const y=L.scrollTop;L.innerHTML=SLOT.filter(([s])=>s===ptSel.slot).map(([s])=>`<div class="pg">`+PTV.filter(p=>p.slot===s).map(p=>`<button id="part-${p.id}" class="${ptLv(p)?'':'lk'}${eq.includes(p)?' eq':''}${p.buy?' uq':''}" aria-pressed="${p===ptSel}"><i style="--c:rgb(${p.c.map(v=>Math.min(255,v*105|0)).join(',')})"></i><b>${p.name}</b><small>${ptLv(p)?'★'.repeat(ptLv(p))+'☆'.repeat(3-ptLv(p)):p.buy?p.buy.toLocaleString()+' 크레딧':'미획득'}</small></button>`).join('')+'</div>').join('');L.scrollTop=y;
   PTS.forEach(p=>{const b=$('part-'+p.id);if(b)b.onclick=()=>{ptSel=p;ptDraw()}});
   const p=ptSel,l=ptLv(p),g=save.gp[p.id];if(l)save.gp['_'+p.id]=l;$('pdN').innerHTML=p.name+(g!==undefined?`<em>최고 ${gNum(p,g)}${gU(p)}</em>`:'');$('pdU').textContent='+ '+p.say[0];$('pdD').textContent='− '+p.say[1];
-  if(p.buy){const c=save.cr|0;$('pdG').innerHTML=`<p><b>유니크 파츠</b> 크레딧으로만 얻어요. 처음부터 ★★★이고 단점이 없어요.</p><div class="gz"><i style="width:${l?100:cl(c/p.buy*100,0,100)}%"></i></div><p class="num">${l?'':'크레딧 '+c.toLocaleString()+' / '+p.buy.toLocaleString()}</p>`;
+  if(p.buy){const c=save.cr|0;$('pdG').innerHTML=`<p><b>유니크 파츠</b> 크레딧으로만 얻어요. 처음부터 ★★★이고 단점이 없어요.</p><div class="gz">${inkH(TRK,'bg')}<i style="width:${l?100:cl(c/p.buy*100,0,100)}%">${inkH('#ffb400|#ffe27a')}</i></div><p class="num">${l?'':'크레딧 '+c.toLocaleString()+' / '+p.buy.toLocaleString()}</p>`;inkOn($('pdG'));
     $('pdE').hidden=!l;$('pdE').textContent=eq.includes(p)?'빼기':'끼우기';$('pdM').hidden=!!l;$('pdM').disabled=!l&&c<p.buy;$('pdM').textContent=c<p.buy?'크레딧이 모자라요':'크레딧 '+p.buy.toLocaleString()+'으로 열기'}
   else{$('pdM').disabled=false;
   $('pdG').innerHTML=`<p><b>${mapName(p)}</b> 혼자 완주: ${p.goal[2]}</p><div>`+[1,2,3].map(n=>`<span class="${l>=n?'ok':''}">${'★'.repeat(n)}<b>${p.goal[1][n-1]}${gU(p)}${gNeg(p)?p.goal[1][n-1]?' 이하':'':' 이상'}</b></span>`).join('')+'</div>';
@@ -2674,9 +2683,9 @@ function runDone(o){const fresh=dmAdd(o);invClaim();const e=$('eM');if(e&&!o.tea
 async function invShare(){const b=$('share'),d={title:'Pocket Rush',text:T_('Pocket Rush에서 한 판 붙자!'),url:invUrl()};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);b.classList.add('done');inv.msg='초대 링크를 복사했어요. 친구에게 보내 주세요.';msDraw();setTimeout(()=>b.classList.remove('done'),1500)}}catch(e){if(e&&e.name!=='AbortError'){inv.msg=d.url;msDraw()}}}
 function msDraw(){if(!$('msn').classList.contains('on'))return;const m=dm(),done=m.got.filter(Boolean).length,n=streak();
   $('msT').textContent=n?'연속 '+n+'일째':'';
-  $('msL').innerHTML=m.ids.map((id,i)=>{const q=MS.find(x=>x.id===id),v=Math.min(q.n,m.c[id]|0),ok=v>=q.n;return `<div class="mi${m.got[i]?' got':''}"><b>${q.t}</b><span class="num">${v}/${q.n}</span><u><i style="width:${v/q.n*100}%"></i></u><button class="alt" id="ms-${i}"${ok&&!m.got[i]?'':' disabled'}>${m.got[i]?'받음':ok?'받기':'+'+MS_CR}</button></div>`}).join('')
-    +`<div class="mi all${m.all?' got':''}"><b>세 개 모두 받기</b><span class="num">${done}/3</span><u><i style="width:${done/3*100}%"></i></u><button class="alt" id="ms-a"${done===3&&!m.all?'':' disabled'}>${m.all?'받음':done===3?'받기':'+'+allBonus()}</button></div><p>세 개를 모두 받으면 연속 기록이 하루씩 늘고, 보너스도 7일째까지 커져요. 미션은 매일 자정에 바뀌어요.</p>`;
-  for(const i of[0,1,2,'a'])$('ms-'+i).onclick=()=>msGet(i);
+  $('msL').innerHTML=m.ids.map((id,i)=>{const q=MS.find(x=>x.id===id),v=Math.min(q.n,m.c[id]|0),ok=v>=q.n;return `<div class="mi${m.got[i]?' got':''}"><b>${q.t}</b><span class="num">${v}/${q.n}</span><u>${inkH(TRK,'bg')}<i style="width:${v/q.n*100}%">${inkH(BAR)}</i></u><button class="alt" id="ms-${i}"${ok&&!m.got[i]?'':' disabled'}>${m.got[i]?'받음':ok?'받기':'+'+MS_CR}</button></div>`}).join('')
+    +`<div class="mi all${m.all?' got':''}"><b>세 개 모두 받기</b><span class="num">${done}/3</span><u>${inkH(TRK,'bg')}<i style="width:${done/3*100}%">${inkH(BAR)}</i></u><button class="alt" id="ms-a"${done===3&&!m.all?'':' disabled'}>${m.all?'받음':done===3?'받기':'+'+allBonus()}</button></div><p>세 개를 모두 받으면 연속 기록이 하루씩 늘고, 보너스도 7일째까지 커져요. 미션은 매일 자정에 바뀌어요.</p>`;
+  inkOn($('msL'));for(const i of[0,1,2,'a'])$('ms-'+i).onclick=()=>msGet(i);
   $('ivP').textContent=invOn()?'친구가 내 초대 링크로 처음 들어와 한 판을 끝내면 나는 +150, 친구는 +100 크레딧을 받아요. 하루 5명까지예요.':'여기서는 초대 보상이 꺼져 있어요. 링크 공유만 돼요.';
   $('ivS').textContent=!invOn()?'':inv.n===null?'초대한 친구를 불러오는 중이에요.':'초대로 온 친구 '+inv.n+'명 · 오늘 '+inv.today+'/'+inv.max;
   $('wkP').textContent=isSat()?'오늘은 토요일! 오늘 들어온 분께 크레딧 100을 드렸어요.':'매주 토요일(한국 시간)에 들어오면 크레딧 100을 선물로 드려요.';
@@ -2798,15 +2807,15 @@ function statUp(k){const w=withParts(k);if(w===k)return null;const c=k.st[2],q=(
 // 막대는 캥푸(13칸)가 꽉 차는 길이. 파츠로 오른 만큼은 금색 ▲, 내려간 만큼은 빨간색 ▼. 파츠가 꺼진 방에서 열면 기본 능력치만 보여 준다
 const ST_MAX=13,stN=v=>+v.toFixed(Math.abs(v)<.95?1:0);
 function barDraw(k){const off=garR&&net.ptOff(),d=off?null:statUp(k),W=v=>(cl(v/ST_MAX,0,1)*100).toFixed(1);$('kB').classList.toggle('pt',!!d);
-  $('kB').innerHTML=STAT.map((t,i)=>{const b=k.st[i],x=d?stN(d[i]):0,lo=W(Math.min(b,b+x)),hi=W(Math.max(b,b+x));return`<div><span>${t}</span><u><i style="width:${lo}%"></i>${x?`<i class="${x>0?'up':'dn'}" style="width:${(hi-lo).toFixed(1)}%"></i>`:''}</u>${d?`<b class="num">${+(b+x).toFixed(1)}${x?`<em class="${x>0?'up':'dn'}">${x>0?'▲':'▼'}${Math.abs(x)}</em>`:''}</b>`:''}</div>`}).join('');
+  $('kB').innerHTML=STAT.map((t,i)=>{const b=k.st[i],x=d?stN(d[i]):0,lo=W(Math.min(b,b+x)),hi=W(Math.max(b,b+x));return`<div><span>${t}</span><u>${inkH(TRK,'bg')}<i style="width:${lo}%">${inkH(BAR)}</i>${x?`<i class="${x>0?'up':'dn'}" style="width:${(hi-lo).toFixed(1)}%">${x>0?inkH('#ffc933'):inkH('#ff5364|#a3182c','dg')}</i>`:''}</u>${d?`<b class="num">${+(b+x).toFixed(1)}${x?`<em class="${x>0?'up':'dn'}">${x>0?'▲':'▼'}${Math.abs(x)}</em>`:''}</b>`:''}</div>`}).join('');inkOn($('kB'));
   const n=$('kE'),e=eqNow().some(Boolean);n.hidden=!e;n.classList.toggle('off',off);n.textContent=!e?'':off?'이 방은 파츠가 꺼져 있어서 기본 능력치로 달려요.':garR?'▲▼는 끼운 파츠 효과예요.':'▲▼는 끼운 파츠 효과예요. 친구와 대결에서는 방장이 파츠를 켜야 붙어요.'}
 let gi=ki,garR=false;
-const garBtn=()=>{const pn=PTV.filter(ptLv).length;$('ptB').textContent=$('kPt').textContent=`파츠 ${pn}/${PTV.length}`;const n=KARTS.filter(open).length;$('gN').textContent=KARTS[ki].name;$('gT').textContent=`차 바꾸기 (${n}/${KARTS.length})`;$('gC').style.background=PAINT[save.color][1]};
+const garBtn=()=>{const pn=PTV.filter(ptLv).length;$('ptB').textContent=$('kPt').textContent=`파츠 ${pn}/${PTV.length}`;const n=KARTS.filter(open).length;$('gN').textContent=KARTS[ki].name;$('gT').textContent=`차 바꾸기 (${n}/${KARTS.length})`;$('gC').innerHTML=inkH(PAINT[save.color][1]);inkOn($('gC'))};
 function garDraw(){const k=KARTS[gi],[a,b]=prog(k),ok=open(k);if(gi!==ki)showroom.spin();setKart(gi);$('kN').textContent=k.name;$('kT').textContent=k.type+(k.who?' · 운전사 '+k.who:'');$('kS').textContent=k.say;$('kW').hidden=!k.pk;$('kW').textContent=k.pk?'특기: '+k.pk:'';
   barDraw(k);
   $('kL').hidden=ok;$('kL').textContent=ok||!k.lock?'':`잠김: ${k.lock[2]}`+(b>1?` (${a}/${b})`:'');$('kGo').disabled=!ok;$('kGo').textContent=ok?'이 차로 결정':'아직 잠겨 있어요';kpDraw(k,ok);
   $('kD').innerHTML=KARTS.map((q,i)=>`<button id="kart-${i}" aria-label="${q.name}${open(q)?'':' (잠김)'}" aria-pressed="${i===gi}" class="${open(q)?'':'lk'}"></button>`).join('');KARTS.forEach((q,i)=>$('kart-'+i).onclick=()=>{gi=i;garDraw()});
-  $('colors').innerHTML=PAINT.map((p,i)=>`<button id="color-${i}" aria-label="${p[0]}" aria-pressed="${i===save.color}"><i style="background:${p[1]}"></i></button>`).join('');
+  $('colors').innerHTML=PAINT.map((p,i)=>`<button id="color-${i}" aria-label="${p[0]}" aria-pressed="${i===save.color}"><i>${inkH(p[1])}</i></button>`).join('');inkOn($('colors'));
   PAINT.forEach((p,i)=>$('color-'+i).onclick=()=>{save.color=i;store();me.car.userData.p.color.set(p[1]);PAINT.forEach((q,j)=>$('color-'+j).setAttribute('aria-pressed',j===i))})}
 function garOpen(i){const rm=mode==='room'&&net.inRoom();if(mode!=='menu'&&!rm)toMenu();garR=rm;if(rm)$('room').classList.remove('on');gi=i>=0?i:ki;garage=true;showroom.enter();$('menu').classList.remove('on');$('garage').classList.add('on');garDraw()}
 function garClose(okay){if(okay&&open(KARTS[gi])){save.kart=KARTS[gi].id;store()}setKart(Math.max(0,KARTS.findIndex(k=>k.id===save.kart&&open(k))));garage=false;$('garage').classList.remove('on');cut=0;first=camI=true;garBtn();if(garR){garR=false;net.look()}else $('menu').classList.add('on')}

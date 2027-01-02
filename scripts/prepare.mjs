@@ -49,7 +49,11 @@ db.database_id = found.uuid;
 const ITCH = ['https://html-classic.itch.zone', 'https://v6p9d9t4.ssl.hwcdn.net'];
 const extra = (process.env.EXTRA_ORIGINS || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(s => /^https:\/\/[a-z0-9.-]+$/i.test(s));
 const origins = [...ITCH, ...extra].filter(Boolean);
-cfg.vars = { VERSION: (GITHUB_SHA || 'manual').slice(0, 7), ALLOW_ORIGIN: [...new Set(origins)].join(',') };
+// Play 스토어 앱(TWA): /.well-known/assetlinks.json 에 넣을 앱 이름과 서명 키 지문(SHA-256). 지문은 저장소 변수 ANDROID_SHA256(Play 앱 서명 키)과
+// 배포 단계가 업로드 키 시크릿에서 읽은 값(ANDROID_UPLOAD_SHA256)을 합친다
+const fps = [process.env.ANDROID_SHA256, process.env.ANDROID_UPLOAD_SHA256].join(',').split(',').map(s => s.trim().toUpperCase()).filter(s => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+cfg.vars = { VERSION: (GITHUB_SHA || 'manual').slice(0, 7), ALLOW_ORIGIN: [...new Set(origins)].join(','), ANDROID_APP_ID: (process.env.ANDROID_APP_ID || 'com.jungsulilly.pocketrush').trim(), ANDROID_SHA256: [...new Set(fps)].join(',') };
+if (fps.length) console.log(`안드로이드 앱 연결 지문 ${new Set(fps).size}개`);
 delete cfg.$schema;
 writeFileSync('wrangler.deploy.json', JSON.stringify(cfg, null, 2));
 if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `host=${host}\norigin=https://${host}\nold=${old}\n`);

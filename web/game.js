@@ -169,7 +169,9 @@ const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').
 // 예전 주소에서 넘어올 때 주소 뒤(#move=)에 붙여 온 복구 코드. 읽자마자 주소에서 지운다
 const MOVE=(()=>{const m=/^#move=([A-Za-z0-9-]{12,20})$/.exec(location.hash);if(m)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return m?m[1]:''})();
 // 홈 화면에 설치한 앱으로 열렸는지 (안드로이드: fullscreen/standalone, 아이폰: navigator.standalone). iframe(itch.io) 안인지
-const APP=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
+// Play 스토어 앱(TWA)은 처음 열 때 referrer가 android-app:// 이다. 새로 고침해도 알 수 있게 세션에 적어 둔다
+const TWA=(()=>{try{if(/^android-app:\/\//.test(document.referrer))sessionStorage.setItem('twa','1');return sessionStorage.getItem('twa')==='1'}catch(e){return /^android-app:\/\//.test(document.referrer)}})();
+const APP=TWA||matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
 const TOPW=(()=>{try{return window.top===window}catch(e){return false}})();
 try{Object.assign(save,JSON.parse(localStorage.getItem('winter-race')||'{}'))}catch(e){}
 for(const [k,id] of[['0','dusk'],['1','rain'],['2','dawn']])if(save.best[k]){save.best[id]=save.best[id]||save.best[k];delete save.best[k]}
@@ -2311,6 +2313,12 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   $('acB').onclick=()=>{msg=lost;if(save.acn){save.acn=0;store();acDot()}$('acct').classList.add('on');draw()};$('acX').onclick=()=>$('acct').classList.remove('on');
   $('acK').onclick=async()=>{if(!save.ac)return mk();try{await navigator.clipboard.writeText(pretty(save.ac));say_('복사했어요. 다른 기기에서 이 창을 열고 붙여넣으세요.')}catch(e){say_('복사가 안 되면 화면을 캡처해 두세요.')}};
   $('acR').onclick=mk;
+  // 계정 지우기: 한 번 누르면 묻고, 5초 안에 한 번 더 누르면 서버와 이 기기의 기록을 지운 뒤 처음 화면으로 돌아간다
+  let dArm=0;const dB=$('acD'),dTx=dB.textContent;
+  dB.onclick=async()=>{if(Date.now()>dArm){dArm=Date.now()+5000;dB.textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(()=>{if(Date.now()>dArm)dB.textContent=dTx},5100);return}
+    dArm=0;dB.disabled=true;say_('지우는 중이에요.');
+    try{if(ok&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)await post('forget',{id:save.pid,key:save.key});try{localStorage.removeItem('winter-race')}catch(e){}location.replace(location.pathname)}
+    catch(e){dB.disabled=false;dB.textContent=dTx;say_('지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')}};
   $('acF').onsubmit=async e=>{e.preventDefault();const i=$('acV'),v=i.value;if(!v.trim())return;i.blur();say_('차고를 불러오는 중이에요.');try{await useCode(v);i.value='';say_('불러왔어요! 이 기기에 있던 기록도 합쳤어요.')}catch(e){say_(e&&e.error==='too many tries'?'여러 번 틀려서 잠시 막혔어요. 한 시간쯤 뒤에 다시 해 주세요.':e&&e.status===429?'너무 자주 눌렀어요. 1분 뒤에 다시 해주세요.':e&&e.status===404?'그런 코드가 없어요. 12자리를 다시 확인해 주세요.':'불러오지 못했어요. 잠시 뒤 다시 해주세요.')}};
   $('acV').addEventListener('focus',()=>{typing=true;size()});$('acV').addEventListener('blur',()=>{typing=false;setTimeout(size,60)});
   onStore=()=>soon();

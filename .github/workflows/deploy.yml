@@ -55,6 +55,8 @@ jobs:
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || 'pocketrush.app' }}
       WORKERS_SUBDOMAIN: ${{ vars.WORKERS_SUBDOMAIN }}
       ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+      ANDROID_SHA256: ${{ vars.ANDROID_SHA256 }}
+      ANDROID_APP_ID: ${{ vars.APP_ID }}
     steps:
       - name: Cloudflare 연결 확인
         id: gate
@@ -72,6 +74,19 @@ jobs:
         with: { node-version: 22, cache: npm }
       - if: steps.gate.outputs.ready == 'true'
         run: npm ci
+      # Play 스토어 앱: 업로드 키 지문을 assetlinks.json에 넣는다 (Play 앱 서명 키 지문은 저장소 변수 ANDROID_SHA256)
+      - name: 안드로이드 업로드 키 지문
+        if: steps.gate.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          [ -n "$KS" ] && [ -n "$KSP" ] && [ -n "$KA" ] || exit 0
+          f="$RUNNER_TEMP/upload.jks"; printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$f"
+          fp=$(keytool -list -v -keystore "$f" -storepass "$KSP" -alias "$KA" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1); rm -f "$f"
+          [ -n "$fp" ] && echo "ANDROID_UPLOAD_SHA256=$fp" >> "$GITHUB_ENV"
       - name: 주소와 DB 준비
         if: steps.gate.outputs.ready == 'true'
         id: prepare

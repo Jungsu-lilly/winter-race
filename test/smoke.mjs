@@ -13,6 +13,9 @@ let b; const errs = [];
 try {
   for (let i = 0; ; i++) { try { if ((await fetch(U + '/api/health')).ok) break; } catch { } if (i > 60) throw new Error('서버가 안 떴습니다\n' + log); await new Promise(r => setTimeout(r, 500)); }
   const home = await fetch(U + '/'); assert.ok(home.headers.get('content-security-policy')); assert.equal((await fetch(U + '/nope')).status, 404);
+  // Play 스토어용: 개인정보처리방침이 열리고, 앱 연결 파일은 지문이 없으면 404 (Worker가 먼저 받는다)
+  { const pv = await fetch(U + '/privacy.html'); assert.equal(pv.status, 200); assert.match(await pv.text(), /계정과 기록 지우기/);
+    const al = await fetch(U + '/.well-known/assetlinks.json'); assert.equal(al.status, 404); assert.match(al.headers.get('content-type') || '', /json/); }
   // 운영자 페이지: 검색 엔진에 안 잡히고, 비밀 값 없이는 API가 아무것도 주지 않는다
   { const a = await fetch(U + '/admin.html'); assert.equal(a.status, 200); assert.match(a.headers.get('x-robots-tag') || '', /noindex/); assert.match(await a.text(), /noindex/);
     assert.equal((await fetch(U + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"op":"list"}' })).status, 401); }

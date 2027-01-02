@@ -209,6 +209,9 @@
     '받는 중이에요.': 'Claiming.', '이 기기는 운영 정책에 따라 크레딧을 받을 수 없어요.': "This device can't earn credits under our rules.", '서버에 연결되지 않아 받지 못했어요. 잠시 뒤 다시 눌러 주세요.': "Couldn't reach the server. Tap again in a moment.",
     '오늘 받을 수 있는 미션 크레딧은 이미 다 받았어요.': "You've already claimed today's mission credits.", '오늘 보너스는 받을 수 없어요. 내일 다시 모아 주세요.': "Today's bonus isn't available. Try again tomorrow.",
     // 혼자 달리기 보상, 환영 선물, 토요일 선물, 계정 번호
+    '계정 지우기': 'Delete account', '내 차고, 랭킹 기록, 크레딧, 복구 코드를 서버와 이 기기에서 모두 지워요. 지우면 되돌릴 수 없어요.': 'Deletes your garage, leaderboard records, credits and recovery code from the server and this device. This cannot be undone.',
+    '계정과 기록 지우기': 'Delete account and data', '정말 지울까요? 한 번 더 누르면 지워져요': 'Are you sure? Tap again to delete', '지우는 중이에요.': 'Deleting…',
+    '지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.': 'Could not delete. Check your connection and try again.', '개인정보처리방침': 'Privacy policy',
     '환영 선물': 'Welcome gift', '환영 선물: 첫 완주를 축하해요!': 'Welcome gift: congrats on your first finish!', '서버에 연결되지 않아 혼자 달리기 크레딧을 받지 못했어요': "Couldn't reach the server, so no solo credits this time",
     '오늘 혼자 달리기 크레딧은 다 받았어요': "You've earned all of today's solo credits", '혼자 달리기 오늘 ': 'Solo today ', ' 크레딧: 토요일 선물을 받았어요!': ' credits: your Saturday gift is here!',
     '선물': 'Gifts', '오늘은 토요일! 오늘 들어온 분께 크레딧 100을 드렸어요.': "It's Saturday! Everyone who visits today gets 100 credits.", '매주 토요일(한국 시간)에 들어오면 크레딧 100을 선물로 드려요.': 'Visit any Saturday (Korea time) and get 100 credits as a gift.',

@@ -1,0 +1,77 @@
+name: Android 앱 (Play 스토어)
+# 게임 사이트를 감싼 안드로이드 앱(TWA)을 만든다. 결과: Actions 실행 화면의 pocket-rush-android 아티팩트
+#   app-release.aab : Play 콘솔에 올리는 파일
+#   app-release.apk : 내 폰에 바로 깔아 보는 파일 (Play에 올리지 않는다)
+# 필요한 값 (Settings → Secrets and variables → Actions)
+#   변수 APP_HOST(선택)           앱이 열 게임 사이트 호스트. 기본 pocketrush.app
+#   변수 APP_ID(선택)             패키지 이름. 기본 com.jungsulilly.pocketrush. 한 번 Play에 올리면 못 바꾼다
+#   시크릿 ANDROID_KEYSTORE        업로드 키 파일(.jks)을 base64로 바꾼 글자
+#   시크릿 ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD(키 비밀번호가 따로 있을 때만)
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      host: { description: '게임 사이트 호스트 (비우면 변수 APP_HOST)', required: false, default: '' }
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_HOST: ${{ inputs.host || vars.APP_HOST || 'pocketrush.app' }}
+      APP_ID: ${{ vars.APP_ID }}
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - name: 게임 주소 확인
+        id: gate
+        run: |
+          if [ -z "$APP_HOST" ]; then echo "::warning::저장소 변수 APP_HOST(게임 사이트 호스트)가 없어 앱을 만들지 않습니다."; echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/checkout@v6
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - if: steps.gate.outputs.go == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - name: 업로드 키 꺼내기
+        if: steps.gate.outputs.go == 'true'
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KSP" ] || [ -z "$KA" ]; then
+            echo "::warning::서명 시크릿(ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS)이 없어 서명 없이 시험 빌드만 합니다. 이 파일은 Play에 올릴 수 없습니다."
+            echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          f="$RUNNER_TEMP/upload.jks"; printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$f"
+          fp=$(keytool -list -v -keystore "$f" -storepass "$KSP" -alias "$KA" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
+          [ -n "$fp" ] || { echo "::error::업로드 키를 열지 못했습니다. 비밀번호와 별칭(alias)을 확인하세요."; exit 1; }
+          echo "ANDROID_KEYSTORE_PATH=$f" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          echo "### 업로드 키 SHA-256: \`$fp\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: 앱 만들기
+        if: steps.gate.outputs.go == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle -p android --no-daemon bundleRelease assembleRelease
+      - if: steps.key.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-rush-android
+          retention-days: 30
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
+      - if: steps.key.outputs.signed == 'true'
+        run: echo "버전 코드 $VERSION_CODE, 게임 주소 https://$APP_HOST/ 로 만들었습니다." >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && steps.key.outputs.signed == 'true'
+        run: rm -f "$RUNNER_TEMP/upload.jks"

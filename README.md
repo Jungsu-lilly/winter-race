@@ -39,6 +39,16 @@ DB는 파이프라인이 만든다. 게임 주소는 `https://pocketrush.app`이
 - itch.io 파일의 공유·초대 버튼은 기본으로 게임 사이트(`https://pocketrush.app`)를 알려 준다. 저장소 변수 `ITCH_URL`에 itch.io 게임 페이지 주소를 적으면 그 페이지를 알려 주고, 초대받은 사람은 팀전에서 방 코드 5자리를 입력해 들어온다.
 - 기록은 기기의 브라우저 저장소에도 있어서, itch.io에서 연 게임과 기존 사이트는 서로 다른 게스트 계정이 된다. 크레딧과 산 물건은 서버 계정에 있고, 복구 코드로 같은 계정을 이어 쓸 수 있다.
 
+## Play 스토어 앱 (안드로이드)
+
+`android/`는 게임 사이트를 주소창 없이 여는 TWA(Trusted Web Activity) 앱이다. 게임 내용은 사이트 배포만으로 앱에도 바로 반영되고, 앱 파일은 껍데기를 바꿀 때만 다시 만든다.
+
+- 빌드: Actions → "Android 앱 (Play 스토어)" → Run workflow. 결과 아티팩트 `pocket-rush-android`에 `app-release.aab`(Play 업로드용)와 `app-release.apk`(내 폰 시험용).
+- 시크릿: `ANDROID_KEYSTORE`(업로드 키 .jks를 base64로), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, 키 비밀번호가 따로면 `ANDROID_KEY_PASSWORD`. 없으면 서명 없이 시험 빌드만 한다.
+- 변수: `APP_HOST`(기본 `pocketrush.app`), `APP_ID`(기본 `com.jungsulilly.pocketrush`, Play에 올린 뒤에는 못 바꾼다), `ANDROID_SHA256`(Play 콘솔 → 앱 서명의 "앱 서명 키 인증서" SHA-256, 쉼표로 여러 개).
+- `/.well-known/assetlinks.json`: Worker가 내보낸다. 배포 때 `ANDROID_SHA256`과 업로드 키 지문(시크릿에서 읽음)을 넣는다. 지문이 하나도 없으면 404이고, 그동안 앱 위에 주소 줄이 보인다.
+- 계정 지우기: 내 차고 → 계정과 기록 지우기 (`POST /api/forget`). 개인정보처리방침: `/privacy.html` (연락처는 변수 `CONTACT_URL`).
+
 ## 로컬 실행
 
 ```sh

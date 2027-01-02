@@ -4,7 +4,7 @@ import { after, before, test } from 'node:test';
 import { Miniflare } from 'miniflare';
 let mf; const O = 'https://race.test', TOKEN = 'test-admin-token-0123456789';
 before(async () => {
-  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'abc1234', ADMIN_TOKEN: TOKEN } });
+  mf = new Miniflare({ modules: ['index', 'room', 'rules'].map(n => ({ type: 'ESModule', path: `worker/${n}.js`, contents: readFileSync(`worker/${n}.js`, 'utf8') })), modulesRoot: '.', durableObjects: { ROOM: { className: 'Room', useSQLite: true } }, compatibilityDate: '2026-08-01', d1Databases: { DB: 'test' }, bindings: { VERSION: 'abc1234', ADMIN_TOKEN: TOKEN, ANDROID_APP_ID: 'com.example.race', ANDROID_SHA256: 'ab:'.repeat(31) + 'ab, nope, ' + 'AB:'.repeat(31) + 'AB' } });
   const db = await mf.getD1Database('DB');
   for (const q of readdirSync('migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(`migrations/${f}`, 'utf8')).join(';').replace(/--.*$/gm, '').split(';')) if (q.trim()) await db.prepare(q).run();
 });
@@ -133,4 +133,28 @@ test('운영자 도구: 토큰, 차단과 해제, 이름 찾기, 금지어', asy
   assert.deepEqual((await (await op({ op: 'words' })).json()).words.map(w => w.word), ['제설']);
   await op({ op: 'unword', word: '제설' }); assert.equal((await get()).rows.find(r => r.id === P(2).id).nick, '제설차');
   assert.deepEqual(await (await op({ op: 'drop', id: P(41).id })).json(), { ok: true, held: 3, scores: 2 });
+});
+test('계정 지우기: 내 키로만, 차고·랭킹·복구 코드·크레딧이 다 사라진다', async () => {
+  const me = P(77), C = 'c'.repeat(64);
+  await post({ ...me, nick: '지울사람', best: { rain2: 95 } });
+  assert.equal((await to('save', { ...me, data: { pt: { whale: 1 } } })).status, 200);
+  assert.equal((await to('link', { ...me, code: C, blob: 'ab'.repeat(60) })).status, 200);
+  assert.equal((await to('wallet', me)).status, 200);
+  assert.equal((await to('forget', { ...me, key: 'c'.repeat(48) })).status, 403);
+  assert.equal((await mf.dispatchFetch(O + '/api/forget', { method: 'GET' })).status, 405);
+  assert.deepEqual(await (await to('forget', me)).json(), { ok: true });
+  assert.equal((await get()).rows.some(r => r.id === me.id), false);
+  assert.deepEqual(await (await to('save', me)).json(), { data: null, at: 0 });
+  assert.notEqual((await to('open', { code: C })).status, 200);
+  const db = await mf.getD1Database('DB');
+  for (const t of ['scores', 'saves', 'links', 'wallet']) assert.equal((await db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE player_id = ?`).bind(me.id).first()).n, 0, t);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM players WHERE id = ?').bind(me.id).first()).n, 0);
+  // 없는 계정도 그냥 성공 (이미 지웠거나 서버에 올린 적 없음)
+  assert.equal((await to('forget', P(78))).status, 200);
+});
+test('안드로이드 앱 연결 파일은 지문이 있을 때만 내보낸다', async () => {
+  const r = await mf.dispatchFetch(O + '/.well-known/assetlinks.json');
+  assert.equal(r.status, 200); const j = await r.json();
+  assert.equal(j[0].target.package_name, 'com.example.race'); assert.deepEqual(j[0].target.sha256_cert_fingerprints, ['AB:'.repeat(31) + 'AB']);
+  assert.deepEqual(j[0].relation, ['delegate_permission/common.handle_all_urls']);
 });

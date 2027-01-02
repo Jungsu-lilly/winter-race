@@ -10,6 +10,8 @@
 //   POST /api/wallet                 {id, key, op?, dev?, item?, day?, i?, course?, ms?}  내 크레딧과 산 물건. op: get(기본, 토요일이면 선물) | buy | mission | solo(혼자 달리기 완주)
 //   POST /api/invite                 {id, key, by}  초대 링크로 온 사람이 첫 판을 끝냈다고 알린다 (by는 초대한 사람)
 //   POST /api/invites                {id, key}  내가 초대해서 보상을 받는 친구 수
+//   POST /api/forget                 {id, key}  내 계정 지우기: 차고, 랭킹 기록, 크레딧, 복구 코드, 초대 기록. 차단 기록과 운영자 기록은 남긴다
+//   GET  /.well-known/assetlinks.json  Play 스토어 앱(TWA)이 이 사이트 주인임을 확인하는 파일 (ANDROID_SHA256이 있을 때만)
 //   POST /api/admin                  운영자 전용 (Authorization: Bearer <ADMIN_TOKEN>). 차단, 보류된 기록 확인, 금지어. scripts/admin.mjs 참고
 
 import { ADM_MAX, GIFT_DOW, INV_GET, INV_NEW, JUMP, KARTS, MS_ALL, MS_CR, MS_DAY, SHOP, SHORTCUT, SOLO_CR, SOLO_DAY, SUS, UNIQUE, WEEK_CR, WELCOME, badNick, banned, cleanNick, courseOf, dayOf, dowOf, extraWords, forgetWords, minMs, startCredit } from './rules.js';
@@ -235,6 +237,29 @@ async function invited(req, env, url) {
 
 // 기록 올리기. 이름에 금지어가 있으면 거절하고, 너무 빠른 기록은 운영자가 볼 때까지 보류한다.
 const AUTO_BAN = 3; // 서로 다른 코스에서 불가능한 기록이 이만큼 쌓이면 자동으로 막는다
+// 계정 지우기 (Play 스토어 정책: 사용자가 계정과 데이터를 지울 수 있어야 한다). 키가 맞는 사람만 지운다
+async function forget(req, env, url) {
+  const { b, res } = await read(req, env, url, 400); if (res) return res;
+  if (!validMe(b)) return fail(400, 'player');
+  const hash = await sha256(b.key), db = env.DB;
+  const [s, p] = (await db.batch(['saves WHERE player_id', 'players WHERE id'].map(t => db.prepare(`SELECT key_hash FROM ${t} = ?`).bind(b.id)))).map(r => r.results[0]);
+  if (s && s.key_hash !== hash || p && p.key_hash !== hash) return fail(403, 'not yours');
+  await db.batch([
+    ...['scores', 'held', 'trusted', 'wallet', 'links', 'saves'].map(t => db.prepare(`DELETE FROM ${t} WHERE player_id = ?`).bind(b.id)),
+    db.prepare('DELETE FROM invites WHERE invitee = ?1 OR inviter = ?1').bind(b.id),
+    db.prepare('DELETE FROM players WHERE id = ?').bind(b.id),
+  ]);
+  return json({ ok: true });
+}
+
+// 안드로이드 앱 연결 파일. 지문은 저장소 변수 ANDROID_SHA256(쉼표로 여러 개)과 업로드 키에서 배포 때 채운다
+function assetlinks(env) {
+  const fp = String(env.ANDROID_SHA256 || '').split(',').map(x => x.trim().toUpperCase()).filter(x => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));
+  const pkg = String(env.ANDROID_APP_ID || '');
+  if (!fp.length || !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i.test(pkg)) return fail(404, 'not found');
+  return new Response(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: [...new Set(fp)] } }], null, 2), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } });
+}
+
 async function submit(req, env, url) {
   const { b, res } = await read(req, env, url, 4096); if (res) return res;
   if (!validMe(b)) return fail(400, 'player');
@@ -416,11 +441,12 @@ export default {
 async function route(req, env, url) {
     try {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '86400' } });
+      if (url.pathname === '/.well-known/assetlinks.json') return req.method === 'GET' || req.method === 'HEAD' ? assetlinks(env) : fail(405, 'method', { allow: 'GET' });
       if (url.pathname === '/api/health') {
         await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first();
         return json({ ok: true, version: env.VERSION || 'dev' });
       }
-      if (['/api/scores', '/api/room', '/api/rooms', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/wallet', '/api/admin'].includes(url.pathname)) {
+      if (['/api/scores', '/api/room', '/api/rooms', '/api/save', '/api/link', '/api/open', '/api/invite', '/api/invites', '/api/wallet', '/api/forget', '/api/admin'].includes(url.pathname)) {
         if (env.LIMIT) {
           const { success } = await env.LIMIT.limit({ key: (url.pathname === '/api/scores' ? req.method : url.pathname) + ':' + (req.headers.get('cf-connecting-ip') || 'local') });
           if (!success) return fail(429, 'slow down', { 'retry-after': '60' });
@@ -428,7 +454,7 @@ async function route(req, env, url) {
         if (url.pathname === '/api/admin') return await admin(req, env);
         if (url.pathname === '/api/room') return await room(req, env, url);
         if (url.pathname === '/api/rooms') return req.method === 'GET' ? await rooms(env) : fail(405, 'method', { allow: 'GET' });
-        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited, '/api/wallet': wallet }[url.pathname];
+        const own = { '/api/save': garage, '/api/link': link, '/api/open': openLink, '/api/invite': invite, '/api/invites': invited, '/api/wallet': wallet, '/api/forget': forget }[url.pathname];
         if (own) return req.method === 'POST' ? await own(req, env, url) : fail(405, 'method', { allow: 'POST' });
         if (req.method === 'GET') { const id = url.searchParams.get('id'); return json(await board(env.DB, validId(id) ? id : null)); }
         if (req.method === 'POST') return await submit(req, env, url);

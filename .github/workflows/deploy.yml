@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -47,7 +47,7 @@ jobs:
     concurrency: { group: pages, cancel-in-progress: false }
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: node scripts/movepage.mjs
         env: { TARGET: "https://${{ vars.CUSTOM_DOMAIN || 'pocketrush.app' }}" }
       - uses: actions/upload-pages-artifact@v4
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: node scripts/itch.mjs
@@ -100,7 +100,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.gate.outputs.ready == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - if: steps.gate.outputs.ready == 'true'
         uses: actions/setup-node@v6
         with: { node-version: 22, cache: npm }

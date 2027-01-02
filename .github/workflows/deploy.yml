@@ -102,10 +102,9 @@ jobs:
           KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          [ -n "$KS" ] && [ -n "$KSP" ] && [ -n "$KA" ] || exit 0
-          f="$RUNNER_TEMP/upload.jks"; printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$f"
-          fp=$(keytool -list -v -keystore "$f" -storepass "$KSP" -alias "$KA" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1); rm -f "$f"
-          [ -n "$fp" ] && echo "ANDROID_UPLOAD_SHA256=$fp" >> "$GITHUB_ENV"
+          [ -n "$KS" ] && [ -n "$KSP" ] || exit 0
+          f="$RUNNER_TEMP/upload.keystore"; r=$(OUT="$f" bash scripts/android-key.sh); rm -f "$f"
+          fp=$(sed -n 's/^sha256=//p' <<<"$r"); [ -n "$fp" ] && echo "ANDROID_UPLOAD_SHA256=$fp" >> "$GITHUB_ENV"
       - name: 주소와 DB 준비
         if: steps.gate.outputs.ready == 'true'
         id: prepare

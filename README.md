@@ -44,7 +44,8 @@ DB는 파이프라인이 만든다. 게임 주소는 `https://pocketrush.app`이
 `android/`는 게임 사이트를 주소창 없이 여는 TWA(Trusted Web Activity) 앱이다. 게임 내용은 사이트 배포만으로 앱에도 바로 반영되고, 앱 파일은 껍데기를 바꿀 때만 다시 만든다.
 
 - 빌드: Actions → "Android 앱 (Play 스토어)" → Run workflow. 결과 아티팩트 `pocket-rush-android`에 `app-release.aab`(Play 업로드용)와 `app-release.apk`(내 폰 시험용).
-- 시크릿: `ANDROID_KEYSTORE`(업로드 키 .jks를 base64로), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, 키 비밀번호가 따로면 `ANDROID_KEY_PASSWORD`. 없으면 서명 없이 시험 빌드만 한다.
+- 시크릿: `ANDROID_KEYSTORE`(업로드 키 파일 .p12/.jks를 base64로), `ANDROID_KEYSTORE_PASSWORD`. 별칭은 키 파일에서 찾는다(`ANDROID_KEY_ALIAS`로 정할 수도 있다), 키 비밀번호가 따로면 `ANDROID_KEY_PASSWORD`. 없으면 서명 없이 시험 빌드만 한다.
+- 키 만들기: Windows PowerShell에 `scripts/android-key.ps1` 내용을 붙여 넣으면 Java 없이 키(내 폴더의 PocketRush-upload-key)를 만들고 gh로 시크릿 2개를 넣은 뒤 빌드를 돌린다. 이미 키가 있으면 그 키를 쓴다.
 - 변수: `APP_HOST`(기본 `pocketrush.app`), `APP_ID`(기본 `app.pocketrush.game`, Play에 올린 뒤에는 못 바꾼다), `ANDROID_SHA256`(Play 콘솔 → 앱 서명의 "앱 서명 키 인증서" SHA-256, 쉼표로 여러 개).
 - `/.well-known/assetlinks.json`: Worker가 내보낸다. 배포 때 `ANDROID_SHA256`과 업로드 키 지문(시크릿에서 읽음)을 넣는다. 지문이 하나도 없으면 404이고, 그동안 앱 위에 주소 줄이 보인다.
 - 계정 지우기: 내 차고 → 계정과 기록 지우기 (`POST /api/forget`). 개인정보처리방침: `/privacy.html` (연락처는 변수 `CONTACT_URL`).

@@ -9,10 +9,6 @@
 push main → 검사 → API 테스트 → 브라우저 완주 테스트 → 마이그레이션 → 배포 → 인증서·서비스 점검 → 실패 시 롤백
 ```
 
-## 가장 빠른 배포: GitHub Pages
-
-공개 저장소에서 Settings → Pages → Source를 **GitHub Actions**로 바꾸고 main에 푸시하면 `https://<아이디>.github.io/winter-race/`에 열린다. HTTPS 인증서는 GitHub가 관리한다. 이것만으로는 혼자 달리기만 된다. 전체 랭킹과 팀전을 쓰려면 아래 Cloudflare 배포를 한다. 연결한 뒤에는 이 GitHub Pages 주소에서도 랭킹과 팀전이 켜진다.
-
 ## Cloudflare 배포 (랭킹과 팀전), 처음 한 번
 
 1. [Cloudflare](https://dash.cloudflare.com/sign-up)에 무료로 가입한다.
@@ -26,13 +22,13 @@ push main → 검사 → API 테스트 → 브라우저 완주 테스트 → 마
 
 4. Actions → CI/CD → Run workflow. 끝나면 실행 요약에 주소가 나온다.
 
-DB는 파이프라인이 만든다. 계정에 workers.dev 주소가 아직 없으면 GitHub 아이디로 등록한다.
+DB는 파이프라인이 만든다. 게임 주소는 `https://pocketrush.app`이다(저장소 변수 `CUSTOM_DOMAIN`으로 바꿀 수 있다).
 다른 이름을 원하면 첫 배포 전에 저장소 **변수** `WORKERS_SUBDOMAIN`에 적어둔다.
 
 ## 인증서
 
-- 기본 주소(`winter-race.<계정>.workers.dev`)는 Cloudflare가 인증서를 발급하고 갱신한다.
-- 내 도메인을 쓰려면 도메인을 Cloudflare에 등록하고 저장소 변수 `CUSTOM_DOMAIN`에 `race.example.com`처럼 적은 뒤 다시 배포한다. DNS 레코드와 인증서는 자동으로 만들어진다. 이때 그 도메인의 SSL/TLS 설정에서 **Always Use HTTPS**를 켠다.
+- 게임 주소 `pocketrush.app`은 Worker의 Custom Domain으로 연결한다. DNS 레코드와 인증서는 배포할 때 Cloudflare가 만든다. 다른 도메인을 쓰려면 Cloudflare에 등록하고 저장소 변수 `CUSTOM_DOMAIN`에 적은 뒤 다시 배포한다.
+- 예전 주소(`winter-race.<계정>.workers.dev`)도 켜 둔다. 그 주소로 들어온 사람은 게임이 복구 코드를 주소 뒤(`#move=`)에 붙여 새 주소로 보내고, 새 주소에서 같은 계정을 불러온다. 예전 itch.io 파일이 쓰는 API도 계속 받는다.
 - 배포할 때마다 `scripts/verify.mjs`가 인증서 신뢰 여부와 만료일(10일 미만이면 실패)을 확인한다.
 
 ## itch.io에 올리기
@@ -40,7 +36,7 @@ DB는 파이프라인이 만든다. 계정에 workers.dev 주소가 아직 없�
 - 게임은 itch.io 페이지 안의 iframe에서 itch 전용 주소(`https://html-classic.itch.zone`)로 열린다. 서버는 그 주소를 `ALLOW_ORIGIN`에 넣어 랭킹과 팀전을 허용한다. 주소가 다르면 저장소 변수 `EXTRA_ORIGINS`에 쉼표로 적고 다시 배포한다.
 - main에 푸시해 배포가 끝나면 Actions 실행 화면 아래 **winter-race-itch** 아티팩트를 받는다. 받은 zip이 그대로 업로드 파일이다(맨 위에 `index.html`).
 - 직접 만들 때: `RACE_API=https://<서버 주소>/api npm run itch` → `itch/winter-race-itch.zip`.
-- 저장소 변수 `ITCH_URL`에 itch.io 게임 페이지 주소를 적으면 공유·초대 버튼이 그 페이지를 알려준다. 초대받은 사람은 팀전에서 방 코드 5자리를 입력해 들어온다.
+- itch.io 파일의 공유·초대 버튼은 기본으로 게임 사이트(`https://pocketrush.app`)를 알려 준다. 저장소 변수 `ITCH_URL`에 itch.io 게임 페이지 주소를 적으면 그 페이지를 알려 주고, 초대받은 사람은 팀전에서 방 코드 5자리를 입력해 들어온다.
 - 기록은 기기의 브라우저 저장소에도 있어서, itch.io에서 연 게임과 기존 사이트는 서로 다른 게스트 계정이 된다. 크레딧과 산 물건은 서버 계정에 있고, 복구 코드로 같은 계정을 이어 쓸 수 있다.
 
 ## 로컬 실행
@@ -100,7 +96,7 @@ npx wrangler d1 execute winter-race-db --remote --command "DELETE FROM scores WH
 운영자 도구 켜기 (한 번): 16자 넘는 아무 비밀 값을 정해 GitHub 저장소 Settings → Secrets and variables → Actions에 `ADMIN_TOKEN`으로 넣고 main에 푸시한다. 배포가 서버에도 같은 값을 넣는다. 그다음 내 컴퓨터에서:
 
 ```
-export RACE_API=https://winter-race.<계정>.workers.dev/api ADMIN_TOKEN=<정한 값>
+export RACE_API=https://pocketrush.app/api ADMIN_TOKEN=<정한 값>
 node scripts/admin.mjs list                  # 최근 차단과 보류된 기록
 node scripts/admin.mjs find 눈사람            # 랭킹에 보이는 이름으로 아이디 찾기
 node scripts/admin.mjs ban p-0123456789abcdef "버그 악용" 7   # 7일 차단 (일수를 빼면 풀 때까지)
@@ -129,7 +125,7 @@ node scripts/admin.mjs word 새욕설            # 금지어 더하기 (unword�
   - 사기: 차, 캥푸, 유니크 파츠 값은 `worker/rules.js`의 `SHOP`. `web/game.js`의 가격과 다르면 `npm test`가 실패한다. 크레딧으로 사는 차의 랭킹 기록은 그 차를 산 사람만 올라간다.
 - 이 기능이 생기기 전에 기기에 있던 크레딧은 처음 한 번만 옮긴다. 번 크레딧은 6,000까지만 믿고, 산 차·유니크 파츠는 싼 것부터 그 안에 드는 것만 남긴다(나머지는 지운다). 캥푸는 코드로도 열 수 있어 그대로 둔다. 기기가 못 받은 예전 초대 보상은 이때 더해 준다.
 - 운영자: `node scripts/admin.mjs wallet <아이디>`로 지갑을 보고, `credit <아이디> <크레딧> [이유]`로 고친다. 아이디 자리에는 게임 '내 차고'의 **계정 번호**(16자리, 하이픈 있어도 됨)를 넣어도 된다.
-- **운영자 페이지**: `https://<서버 주소>/admin.html`. 운영자 비밀 값(`ADMIN_TOKEN`)을 넣고 들어가서 계정 번호나 랭킹 이름으로 찾고, 크레딧 충전·차감(한 번에 20,000까지, 0 아래로는 안 내려감, 이유 필수), 차단·해제, 보류된 기록 올리기·지우기를 한다. 비밀 값은 그 탭에만 기억된다. 검색 엔진에는 `noindex`로 안 잡히고, GitHub Pages·itch.io 빌드에는 들어가지 않는다. 비밀 값을 한 곳에서 한 시간에 10번 틀리면 한 시간 막힌다. 바꾼 것은 모두 `admin_log` 표에 남고(언제, 무엇, 얼마, 이유, 접속 주소 해시), 페이지의 '최근 운영자 기록'과 `node scripts/admin.mjs log`로 본다. `ADMIN_TOKEN` 시크릿이 없으면 페이지는 열려도 아무것도 안 된다.
+- **운영자 페이지**: `https://<서버 주소>/admin.html`. 운영자 비밀 값(`ADMIN_TOKEN`)을 넣고 들어가서 계정 번호나 랭킹 이름으로 찾고, 크레딧 충전·차감(한 번에 20,000까지, 0 아래로는 안 내려감, 이유 필수), 차단·해제, 보류된 기록 올리기·지우기를 한다. 비밀 값은 그 탭에만 기억된다. 검색 엔진에는 `noindex`로 안 잡히고, itch.io 빌드에는 들어가지 않는다. 비밀 값을 한 곳에서 한 시간에 10번 틀리면 한 시간 막힌다. 바꾼 것은 모두 `admin_log` 표에 남고(언제, 무엇, 얼마, 이유, 접속 주소 해시), 페이지의 '최근 운영자 기록'과 `node scripts/admin.mjs log`로 본다. `ADMIN_TOKEN` 시크릿이 없으면 페이지는 열려도 아무것도 안 된다.
 - 서버가 없는 빌드(`RACE_API=off`)는 예전처럼 크레딧을 기기에만 둔다.
 
 ## EXTREME

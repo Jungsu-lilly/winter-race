@@ -1,5 +1,5 @@
 // 운영자 도구. 서버에 ADMIN_TOKEN 비밀 값을 넣어 둔 뒤 같은 값으로 실행한다 (README '운영: 닉네임 필터와 차단' 절).
-//   RACE_API=https://winter-race.<계정>.workers.dev/api ADMIN_TOKEN=... node scripts/admin.mjs <명령>
+//   RACE_API=https://pocketrush.app/api ADMIN_TOKEN=... node scripts/admin.mjs <명령>
 //   list                      최근 차단과 보류된 기록
 //   find <이름>               이름으로 아이디 찾기
 //   ban <아이디> <이유> [일수]  차단 (일수가 없으면 풀 때까지)

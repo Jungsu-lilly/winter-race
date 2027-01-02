@@ -216,6 +216,21 @@ try {
   await g.waitForFunction(c => (game.net.dbg.rooms || []).some(o => o.code === c && o.n === 1) && [...document.querySelectorAll('#roomC .ro b')].some(e => e.textContent.startsWith('방장')), code, { timeout: 30000 });
   // 팀전 두 화면은 여기서 닫는다. 계속 그리면 느린 CI에서 다음 페이지가 화면을 못 그려 기다림이 끝나지 않는다
   for (const q of [g, h]) await q.context().close();
+  // 주소 옮기기: 예전 주소(workers.dev)로 들어온 사람은 복구 코드를 들고 새 주소로 넘어가고, 새 주소에서 같은 계정을 불러온다
+  { const OLD = 'https://winter-race.smoke.workers.dev', NEW = 'https://pocketrush.test', pid = 'p-' + '5a'.repeat(8), key = '7c'.repeat(24);
+    const x = await b.newContext({ serviceWorkers: 'block', viewport: { width: 640, height: 360 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('move ' + e));
+    await x.route(/^https:\/\/(winter-race\.smoke\.workers\.dev|pocketrush\.test)\//, async r => {
+      const u = new URL(r.request().url()), h = { ...r.request().headers() }; delete h.origin; // 테스트 서버는 localhost라서 주소를 바꿔 보낸다
+      const res = await r.fetch({ url: U + u.pathname + u.search, headers: h });
+      if (u.pathname !== '/' && u.pathname !== '/index.html') return r.fulfill({ response: res });
+      r.fulfill({ response: res, body: (await res.text()).replace(/<meta name="race-home" content="[^"]*">/, `<meta name="race-home" content="${NEW}/">`) }); });
+    await q.addInitScript(([pid, key]) => { if (location.host === 'winter-race.smoke.workers.dev' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', nick: '이사왔음', pid, key, best: { dusk: 61000 } })); if (location.host === 'pocketrush.test' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); }, [pid, key]);
+    await q.goto(OLD + '/?from=old'); await q.waitForURL(u => u.host === 'pocketrush.test', { timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    await q.waitForFunction(p => game.save.pid === p && game.save.nick === '이사왔음' && game.save.best.dusk === 61000 && document.getElementById('acct').classList.contains('on'), pid, { timeout: 30000 });
+    const w = await q.evaluate(() => [location.search, location.hash, /^[A-HJ-NP-Z2-9]{12}$/.test(game.save.ac || '')]); assert.deepEqual(w, ['?from=old', '', true], '주소 옮기기: ' + JSON.stringify(w));
+    // 기록이 없는 사람은 코드 없이 바로 넘어간다
+    const y = await x.newPage(); await y.addInitScript(() => { if (location.host === 'winter-race.smoke.workers.dev') localStorage.clear(); });
+    await y.goto(OLD + '/'); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.close(); }
   // 영어 화면: 브라우저 언어가 영어면 영어로 열리고, 메뉴에 한국어가 남지 않으며, 언어 버튼으로 한국어로 바뀐다
   { const x = await b.newContext({ locale: 'en-US', viewport: { width: 360, height: 640 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('en ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });

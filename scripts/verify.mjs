@@ -8,10 +8,10 @@ const cert = () => new Promise((ok, no) => {
   const s = tls.connect({ host, port: 443, servername: host, timeout: 10000 }, () => { const c = s.getPeerCertificate(), p = s.getProtocol(); s.end(); ok({ c, p }); }); // 신뢰할 수 없는 인증서면 여기서 실패한다
   s.on('error', no); s.on('timeout', () => s.destroy(new Error('TLS timeout')));
 });
-// 팀전: GitHub Pages에서 온 두 사람이 실제 서버에서 방을 만들고, 준비하고, 출발해서, 위치를 주고받는지 본다
+// 팀전: 다른 사이트(CROSS_ORIGIN, itch.io)에서 온 두 사람이 실제 서버에서 방을 만들고, 준비하고, 출발해서, 위치를 주고받는지 본다
 async function room() {
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const site = process.env.PAGES_ORIGIN || `https://${host}`, code = [...crypto.getRandomValues(new Uint8Array(5))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+  const site = process.env.CROSS_ORIGIN || `https://${host}`, code = [...crypto.getRandomValues(new Uint8Array(5))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   const join = (nick, make) => new Promise((ok, no) => {
     const late = setTimeout(() => no(new Error('팀전 연결 시간 초과')), 10000);
     const ws = new WebSocket(`wss://${host}/api/room?code=${code}&key=${hex(16)}&nick=${nick}&kart=bunny&color=0${make}`, { headers: { origin: site } }), q = [], w = new Set();
@@ -23,7 +23,7 @@ async function room() {
   b.say({ t: 'ready', on: true }); await a.until(m => m.t === 'room' && m.pl.some(p => p.ready)); a.say({ t: 'start' }); await b.until(m => m.t === 'go');
   a.say({ t: 'p', d: [1, 42, 0, 9, 9, 0, 0, 0] }); if ((await b.until(m => m.t === 'p')).d[1] !== 42) throw new Error('위치가 다릅니다');
   a.say({ t: 'leave' }); b.say({ t: 'leave' }); await new Promise(r => setTimeout(r, 300));
-  const cors = (await fetch(`https://${host}/api/scores`, { headers: { origin: site } })).headers.get('access-control-allow-origin'); if (process.env.PAGES_ORIGIN && cors !== site) throw new Error('GitHub Pages에서 랭킹을 읽을 수 없습니다');
+  const cors = (await fetch(`https://${host}/api/scores`, { headers: { origin: site } })).headers.get('access-control-allow-origin'); if (process.env.CROSS_ORIGIN && cors !== site) throw new Error(`${site}에서 랭킹을 읽을 수 없습니다`);
   return `팀전 정상 (${site}에서 접속, 왕복 ${Math.round(lag.sort((x, y) => x - y)[2])}ms)`;
 }
 async function check() {

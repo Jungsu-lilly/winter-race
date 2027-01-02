@@ -166,6 +166,8 @@ let save={course:0,color:0,mute:false,best:{},nick:'',gfx:'auto',pid:'',kart:'ru
 const T_=s=>window.L?window.L(s):s;
 // itch.io처럼 iframe 안에서 돌 때 공유할 주소. 비어 있으면 지금 주소를 쓴다 (방 링크 대신 게임 페이지 + 방 코드)
 const SHARE=((document.querySelector('meta[name=race-share]')||{}).content||'').replace(/^%.*%$/,'');
+// 예전 주소에서 넘어올 때 주소 뒤(#move=)에 붙여 온 복구 코드. 읽자마자 주소에서 지운다
+const MOVE=(()=>{const m=/^#move=([A-Za-z0-9-]{12,20})$/.exec(location.hash);if(m)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return m?m[1]:''})();
 // 홈 화면에 설치한 앱으로 열렸는지 (안드로이드: fullscreen/standalone, 아이폰: navigator.standalone). iframe(itch.io) 안인지
 const APP=matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
 const TOPW=(()=>{try{return window.top===window}catch(e){return false}})();
@@ -2028,7 +2030,7 @@ const net=(()=>{
   const N={live:false,on:ready,at:0,by:{},get off(){return off0}},E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   const col=p=>solo?PC[p.i%8]:TC[p.team],clock=()=>Date.now()+off0,say_=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))},mine=()=>R&&R.pl.find(p=>p.i===me_),host=()=>R&&R.host===me_;
   const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const link=()=>SHARE||location.href.split(/[?#]/)[0]+'?room='+code;
+  const link=()=>SHARE&&SHARE!==HOME?SHARE:(SHARE||location.href.split(/[?#]/)[0])+'?room='+code;
   const url0=c=>{try{history.replaceState(history.state,'',c?'?room='+c:location.pathname)}catch(e){}const k=$('kakao');if(k&&!k.hidden)k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
   const BYE={none:'그런 방이 없어요. 코드를 다시 확인해 주세요.',full:'방이 꽉 찼어요. 최대 8명까지 들어갈 수 있어요.',kick:'방장이 내보내서 이 방에는 다시 들어갈 수 없어요.',dup:'다른 창에서 같은 방에 들어가서 여기는 나왔어요.',ban:'이 기기는 운영 정책에 따라 팀전에 들어갈 수 없어요.'},NO={team:'두 팀에 한 명씩은 있어야 시작할 수 있어요.',two:'두 명 이상 있어야 시작할 수 있어요.',ready:'아직 준비하지 않은 사람이 있어요.',off:'연결이 끊긴 사람이 있어요. 기다리거나 내보내 주세요.'};let unread=0,tt=0;
   function dial(){
@@ -2210,6 +2212,9 @@ $('pdM').onclick=async()=>{const p=ptSel;if(p.buy){if(ptLv(p)||(save.cr|0)<p.buy
 /* ---------- 업데이트 소식 ---------- */
 // 최신 소식이 맨 위. 새 소식을 올릴 때는 id를 새로 짓는다 (id가 바뀌면 메뉴에 빨간 점이 뜬다)
 const NEWS=[
+ {id:'0102home',d:'2027.01.02',t:'새 주소 pocketrush.app',p:[
+  ['주소',['게임 주소가 pocketrush.app으로 바뀌었어요.','예전 주소로 들어와도 새 주소로 넘어가고, 크레딧과 차, 파츠, 기록도 함께 옮겨져요.']],
+  ['앱',['전에 홈 화면에 설치한 앱은 새 주소에서 다시 설치해 주세요. 예전 아이콘은 지워도 돼요.']]]},
  {id:'0102name',d:'2027.01.02',t:'새 이름 Pocket Rush',p:[
   ['이름',['게임 이름이 Pocket Rush로 바뀌었어요. 이제 눈길 말고도 여러 곳을 달리거든요.','크레딧, 차, 파츠, 기록, 복구 코드는 모두 그대로예요.','이미 설치한 앱은 아이콘 이름이 조금 늦게 바뀔 수 있어요.']]]},
  {id:'0101app',d:'2027.01.01',t:'폰에 앱으로 설치하기',p:[
@@ -2314,7 +2319,9 @@ const acct=(()=>{const api=board.api,ok=api&&api!=='off',A='ABCDEFGHJKLMNPQRSTUV
   async function auto(k){if(save.ac||state!=='on'||k>4)return;try{await makeCode();save.acn=1;store();acDot();draw()}catch(e){setTimeout(()=>auto(k+1),5000*(k+1))}}
   // 시작: 차고 불러오기 → 지갑(처음이면 기기 값 옮기기) → 복구 코드가 없으면 자동으로 만들기 → 초대 보상 확인
   acDot();
-  return{start(){if(!ok)return;pull().catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
+  // 예전 주소에서 복구 코드를 들고 왔으면 그 계정을 불러온다. 안 되면 평소처럼 시작한다
+  const moved=()=>{msg='예전 주소에 있던 크레딧과 차, 기록을 옮겨 왔어요. 전에 홈 화면에 설치한 앱은 지우고, 여기서 다시 설치해 주세요.';$('acct').classList.add('on');draw()};
+  return{start(mv){if(!ok)return;(mv&&norm(mv)!==save.ac?useCode(mv).then(moved,()=>pull()):pull()).catch(()=>{state='off';draw()}).then(wget).then(()=>{auto(0);invPoll(true)})},
     push,pull,makeCode,useCode,wget,buy,mission,solo,wal:ok,get state(){return state},get wst(){return wst}}})();
 /* ---------- 오늘의 미션, 친구 초대, 자주 묻는 질문: 매일 들를 이유와 친구를 데려올 이유 ---------- */
 // 미션은 이 기기 날짜로 하루 세 개다. 첫 번째는 늘 '완주 3번', 나머지 둘은 날짜로 고른다. 깬 미션은 미션 창에서 받기를 눌러 크레딧을 받는다.
@@ -2423,6 +2430,7 @@ const FAQ=[
  ['폰에 앱으로 설치할 수 있나요?','네, 앱스토어 없이 설치할 수 있어요. 메뉴의 앱 설치 버튼을 누르세요. 안드로이드 크롬은 설치 창이 뜨고, 아이폰은 공유 버튼에서 홈 화면에 추가를 고르면 돼요. 설치한 아이콘으로 열면 주소창 없이 전체 화면으로 열리고, 한 번 연 뒤에는 인터넷이 없어도 혼자 달리기를 할 수 있어요.'],
  ['아이폰 앱에 크레딧이 없어요','아이폰은 홈 화면 앱이 사파리와 저장 공간을 따로 써요. 사파리에서 내 차고(사람 모양 버튼)의 복구 코드를 확인하고, 앱의 내 차고에 그 코드를 넣으면 크레딧과 차, 파츠가 그대로 와요.'],
  ['itch.io에서도 앱으로 설치할 수 있나요?','itch.io 페이지 안에서는 설치할 수 없어요. 앱 설치 버튼을 누르면 게임 사이트로 가는 버튼이 나와요. 거기서 설치하고, 복구 코드를 넣으면 기록을 이어서 할 수 있어요.'],
+ ['게임 주소가 바뀌었나요?','네, 이제 pocketrush.app이에요. 예전 주소로 들어와도 새 주소로 넘어가고 크레딧과 차, 기록도 함께 옮겨져요. 전에 설치한 앱이 있으면 지우고 새 주소에서 다시 설치해 주세요.'],
  ['영어로 바꿀 수 있나요?','메뉴 오른쪽 위의 EN 버튼을 누르면 영어로 바뀌어요. KO를 누르면 한국어로 돌아와요.']];
 $('fqL').innerHTML=FAQ.map(([q,a])=>`<details><summary><b>${q}</b></summary><p>${a}</p></details>`).join('')+(/^(https:\/\/|mailto:)/.test(CONTACT)?'':`<p class="fn">더 궁금한 게 있으면 게임 페이지의 댓글로 알려 주세요.</p>`);
 {const c=$('fqC');if(/^(https:\/\/|mailto:)/.test(CONTACT)){c.hidden=false;c.href=CONTACT}}
@@ -2542,7 +2550,14 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-pt)/1000;pt=t;if(pause
   const slowT=hs>0?.07:1;hs-=dt;const n=dt>.026?2:1;for(let i=0;i<n;i++)step(dt*slowT/n);render(dt);
   // 느리면 해상도, 그다음 반사와 그림자 순서로 낮춘다
   if(raw<1){acc+=raw;fc++}if(fc>=45||acc>1.6&&fc>3){const ms=acc/fc*1000;acc=fc=0;slow=ms>21?slow+1:0;if(save.gfx==='auto'&&slow>1){slow=1;if(PR>1.3)PR=Math.max(1.25,PR*.82);else if(lvl>1)lvl=1;else if(PR>1)PR=1;else if(lvl>0)lvl=0;else if(PR>.75)PR=.75;else return;size()}}}
-function boot(d){if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start();wkLocal();
+/* ---------- 예전 주소(workers.dev, github.io)로 들어오면 새 주소로 보낸다 ---------- */
+// 기기 저장소는 주소마다 따로라서, 복구 코드를 주소 뒤(#, 서버로 가지 않는다)에 붙여 새 주소에서 같은 계정을 불러오게 한다
+const OLDHOST=TOPW&&/^https:\/\//.test(HOME)&&/\.(workers\.dev|github\.io)$/.test(location.hostname)&&(()=>{try{return new URL(HOME).host!==location.host}catch(e){return false}})();
+async function moveOut(){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;text-align:center;background:#24124f;color:#fff;font-weight:700';o.textContent=T_('게임 주소가 바뀌었어요. 기록을 가지고 새 주소로 옮기는 중이에요.');document.body.append(o);
+  let c=save.ac||'';const used=c||Object.keys(save.best).length||(save.ce|0)>0||Object.keys(save.kb).length||save.nick;
+  if(used&&acct.wal&&/^p-[0-9a-f]{16}$/.test(save.pid||'')&&save.key)try{await Promise.race([(async()=>{await acct.pull();await acct.wget();if(c)await acct.push();else c=await acct.makeCode()})(),new Promise(r=>setTimeout(r,8000))])}catch(e){}
+  c=save.ac||c;location.replace(HOME.replace(/\/$/,'')+'/'+location.search+(c?'#move='+c:''))}
+function boot(d){if(OLDHOST)return moveOut();if(d&&COURSES[d.course]){save.course=d.course;save.color=d.color}sndIcon();gfx();menu();me.car.userData.p.color.set(PAINT[save.color][1]);board.connect();acct.start(MOVE);wkLocal();
   setTimeout(()=>{reset(save.course,1);$('course-'+save.course).scrollIntoView({inline:'center',block:'nearest'});$('start').disabled=false;startTxt();if(tap)tap.classList.add('rd');if(net.boot)net.boot();requestAnimationFrame(t=>{pt=t;loop(t)})},30)}
 window.game={back,instOpen,inShow,get APP(){return APP},get bip(){return bip},kbBuy,kbGone,msGet,rigTick,boostFx,PTS,dm,invUrl,invPoll,eqNow,eqStr,dress,withParts,acct,goalOf,gVal,gLv,get run(){return run},skidSnd,podSee,lieAt,exOpen,gapM,get tl(){return tl},set tl(v){tl=v},get caught(){return caught},get exs(){return exs},KARTS,S,hopAt,hopX,mazeAt,chain,lapOf,lapS,newSeed,net,hazAt,canAt,setKart,garOpen,open,get q(){return[lvl,+PR.toFixed(2)]},me,riv,key,get mode(){return mode},get zones(){return zones},get feat(){return feat},get lap(){return LAP},get hazT(){return hazT},gapAt,rampAt,forkAt,slickAt,get bits(){return bits.length},get rings(){return rings.length},get hs(){return hs},size,step,render,sample,get traf(){return traf},startRace,reset,save,board,COURSES,raceT:()=>raceT,set lvl(v){lvl=v;size()},R};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({course:save.course,color:save.color}));

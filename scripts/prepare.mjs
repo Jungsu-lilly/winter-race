@@ -21,11 +21,14 @@ if (hint !== acc) console.log('CLOUDFLARE_ACCOUNT_ID가 없거나 맞지 않아,
 
 // 1. HTTPS 주소. 기본은 <Worker 이름>.<계정>.workers.dev, 도메인이 있으면 CUSTOM_DOMAIN
 const domain = (CUSTOM_DOMAIN || '').trim().toLowerCase();
-let host;
+let host, old = '';
 if (domain) {
   if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(domain)) throw new Error('CUSTOM_DOMAIN 형식이 올바르지 않습니다: ' + domain);
   cfg.routes = [{ pattern: domain, custom_domain: true }]; // DNS 레코드와 인증서를 Cloudflare가 만든다
-  cfg.workers_dev = false; host = domain;
+  host = domain;
+  // workers.dev 주소는 켜 둔다: 예전 주소로 온 사람을 게임이 새 주소로 보내고, 예전 itch.io 파일이 쓰는 API도 계속 받는다
+  const cur = await cf('GET', '/workers/subdomain').catch(() => null);
+  if (cur?.subdomain) old = `${cfg.name}.${cur.subdomain}.workers.dev`; else cfg.workers_dev = false;
 } else {
   const cur = await cf('GET', '/workers/subdomain').catch(e => { if (e.status === 404) return null; throw e; });
   let sub = cur?.subdomain;
@@ -41,13 +44,13 @@ if (domain) {
 const db = cfg.d1_databases[0];
 const found = (await cf('GET', `/d1/database?name=${db.database_name}`)).find(d => d.name === db.database_name) || await cf('POST', '/d1/database', { name: db.database_name });
 db.database_id = found.uuid;
-// GitHub Pages와 itch.io(게임 파일을 itch 전용 주소의 iframe에서 연다)에서 연 게임도 이 서버의 랭킹과 팀전을 쓴다.
+// itch.io(게임 파일을 itch 전용 주소의 iframe에서 연다)에서 연 게임도 이 서버의 랭킹과 팀전을 쓴다.
 // itch.io 주소가 바뀌면 저장소 변수 EXTRA_ORIGINS에 쉼표로 적는다.
 const ITCH = ['https://html-classic.itch.zone', 'https://v6p9d9t4.ssl.hwcdn.net'];
 const extra = (process.env.EXTRA_ORIGINS || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(s => /^https:\/\/[a-z0-9.-]+$/i.test(s));
-const origins = [GITHUB_REPOSITORY_OWNER && `https://${GITHUB_REPOSITORY_OWNER.toLowerCase()}.github.io`, ...ITCH, ...extra].filter(Boolean);
+const origins = [...ITCH, ...extra].filter(Boolean);
 cfg.vars = { VERSION: (GITHUB_SHA || 'manual').slice(0, 7), ALLOW_ORIGIN: [...new Set(origins)].join(',') };
 delete cfg.$schema;
 writeFileSync('wrangler.deploy.json', JSON.stringify(cfg, null, 2));
-if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `host=${host}\norigin=https://${host}\n`);
+if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `host=${host}\norigin=https://${host}\nold=${old}\n`);
 console.log(`준비 완료: https://${host}`);

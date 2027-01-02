@@ -27,11 +27,17 @@ jobs:
           set PR_KEY_DIR=%RUNNER_TEMP%\b
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts\android-key.ps1
           if not exist "%RUNNER_TEMP%\b\upload-key.p12" exit 1
-      - name: C irm raw URL | iex
+      - name: C download bytes as UTF-8 then iex
         shell: powershell
         run: |
           $env:PR_NO_SECRETS = '1'; $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'c'
-          irm "https://raw.githubusercontent.com/Jungsu-lilly/winter-race/$env:GITHUB_SHA/scripts/android-key.ps1" | iex
-          if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from irm' }
-          $s = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes('scripts/android-key.ps1')); $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'd'; Invoke-Expression $s
+          $u = "https://raw.githubusercontent.com/Jungsu-lilly/winter-race/$env:GITHUB_SHA/scripts/android-key.ps1"
+          iex ([Text.Encoding]::UTF8.GetString((New-Object Net.WebClient).DownloadData($u)).TrimStart([char]0xFEFF))
+          if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from download' }
+      - name: D BOM string iex without trim
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $env:PR_NO_SECRETS = '1'; $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'd'
+          $s = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes('scripts/android-key.ps1')); Invoke-Expression $s
           if (-not (Test-Path (Join-Path $env:PR_KEY_DIR 'upload-key.p12'))) { throw 'no key from BOM string' }

@@ -16,10 +16,10 @@ jobs:
         run: |
           $env:PR_KEY_DIR = Join-Path $env:RUNNER_TEMP 'k'
           $PSVersionTable.PSVersion
-          Get-Content -Raw scripts/android-key.ps1 | Invoke-Expression
-          Get-Content -Raw scripts/android-key.ps1 | Invoke-Expression
+          Get-Content -Raw -Encoding UTF8 scripts/android-key.ps1 | Invoke-Expression
+          Get-Content -Raw -Encoding UTF8 scripts/android-key.ps1 | Invoke-Expression
           Get-ChildItem $env:PR_KEY_DIR
-          if ((Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Pocket Rush Upload')) { throw '인증서가 저장소에 남음' }
+          if ((Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Pocket Rush Upload')) { throw 'cert left in store' }
       - uses: actions/upload-artifact@v4
         with: { name: throwaway-test-key, path: '${{ runner.temp }}/k', retention-days: 1 }
   build:

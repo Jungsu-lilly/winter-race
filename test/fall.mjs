@@ -3,7 +3,7 @@
 // smoke.mjs가 부른다. page는 게임이 열린 메뉴 상태여야 한다.
 import assert from 'node:assert/strict';
 // EXTREME 맵은 한 번 들어가면 열린 것으로 저장되므로(save.ext) 기본 목록에서 뺐다. 추락 처리는 모든 맵이 같은 코드다
-export const MAPS = ['aurora2', 'port2', 'blizz2', 'ice2', 'volcano', 'whale', 'carnival2'];
+export const MAPS = ['aurora2', 'port2', 'blizz2', 'ice2', 'volcano', 'whale', 'carnival2', 'tree'];
 export async function falls(page, ids = MAPS) {
   const r = await page.evaluate(ids => {
     const g = game, m = g.me, bad = [], was = g.save.course; let n = 0;

@@ -10,11 +10,11 @@
   // 한국어 원문 조각 → 영어. 원문 문자열과 글자 하나까지 같아야 한다 (앞뒤 공백 포함)
   const D = {
     // 코스와 구간 안내
-    '무너진다!': 'Collapsing!', '벽을 타라!': 'Ride the wall!', '운석이 떨어진다!': 'Meteors incoming!', '번개 조심!': 'Watch the lightning!',
-    '고래다!!': 'Whale!!', '캥펀치 골목!': 'Kang-punch Alley!', '쿵쿵이 조심!': 'Watch the stompers!', '천장에 구멍!': 'Hole in the ceiling!',
-    '외줄 다리!': 'Tightrope bridge!', '살아서 나가라': 'Get out alive', '납작해질 시간': 'Time to get flattened', '정전': 'Blackout',
-    '마지막 줄': 'Last stretch', '번개밭': 'Lightning field', '돌풍 다리': 'Gust bridge', '삼켜졌다!!': 'Swallowed!!', '벼락 소나기': 'Thunder shower',
-    '피아노 위를 달려!': 'Drive over the piano!', '고양이가 깼다!!': 'The cat woke up!!', '도미노보다 빨리!': 'Beat the dominoes!',
+    '무너진다!': 'Collapsing!', '운석이 떨어진다!': 'Meteors incoming!', '번개 조심!': 'Watch the lightning!',
+    '캥펀치 골목!': 'Kang-punch Alley!', '쿵쿵이 조심!': 'Watch the stompers!', '천장에 구멍!': 'Hole in the ceiling!',
+    '살아서 나가라': 'Get out alive', '납작해질 시간': 'Time to get flattened',
+    '번개밭': 'Lightning field', '돌풍 다리': 'Gust bridge', '삼켜졌다!!': 'Swallowed!!', '벼락 소나기': 'Thunder shower',
+    '고양이가 깼다!!': 'The cat woke up!!', '도미노보다 빨리!': 'Beat the dominoes!',
     '로딩 중...': 'Loading...', '빨리 감기 ▶▶': 'Fast forward ▶▶',
     '중력 버그': 'Gravity bug', '가짜 창을 뚫어라!': 'Smash the fake windows!',
     '노을 눈길': 'Sunset Snow Road', '추월': 'Overtaking', '새벽 첫눈': 'Dawn First Snow', '갈림길': 'Forks', '한밤 빗길': 'Midnight Rain',
@@ -23,7 +23,7 @@
     '낙하 주의': 'Mind the drop', '불타는 협곡': 'Burning Canyon', '용암 분출': 'Lava bursts', '하늘고래': 'Sky Whale', '숨구멍 발사': 'Blowhole launch',
     '폭주 놀이공원': 'Runaway Theme Park', '발판 찾기': 'Find the platforms', '거인의 방': "Giant's Room", '지름길': 'Shortcut',
     '고장 난 게임 세상': 'Broken Game World', '빙하 나선': 'Glacier Spiral',
-    '아름드리 숲': 'Greatwood Forest', '나무 타기': 'Tree climb', '나무 위로 올라가요!': 'Up the tree!', '나무 속으로!': 'Into the trunk!', '꼭대기다!': 'The treetop!', '잎사귀 점프!!!': 'Leaf launch!!!', '콩!!': 'Bonk!!', '내리막이다!': 'Downhill!', '회오리를 타라!': 'Ride the whirlwind!', '회오리!!!': 'Whirlwind!!!', '가지를 휘감아라!': 'Coil around the branch!', '마지막 줄기!': 'The last trunk!',
+    '아름드리 숲': 'Greatwood Forest', '나무 타기': 'Tree climb', '잎사귀 점프!!!': 'Leaf launch!!!', '콩!!': 'Bonk!!', '회오리!!!': 'Whirlwind!!!',
     // EXTREME
     '들어가지 마세요': 'Do not enter', '이 놀이공원은 이미 문을 닫았어요. 안에 불은 켜져 있는데, 켠 사람은 없어요.': "This park closed long ago. The lights are on inside, but nobody turned them on.",
     '시간 안에 못 나오면 캥푸가 데리러 가요.': "If you don't get out in time, Kangpu comes for you.",
@@ -85,7 +85,7 @@
     '벽이 없네?': 'No wall?', '위에서 다시 시작합니다': 'Restarting from above', '부스터!': 'Boost!', '슈퍼 부스터!': 'Super boost!', '울트라 부스터!': 'Ultra boost!',
     '버그 발생!': 'Bug triggered!', '완벽한 출발!': 'Perfect start!', '출발!': 'Go!', '발사!!!': 'Launch!!!', '화산 폭발!!!': 'Eruption!!!', '띵!!!': 'Ding!!!',
     '푸슈우우우!!!': 'Whooosh!!!', '외운 대로!': 'Just as memorized!', '더 빨라졌다!': 'Even faster!', '고래 등을 밟아라!': "Run on the whale's back!",
-    '번개 칠 때 봐라!': 'Look when the lightning strikes!', '아무것도 믿지 마': 'Trust nothing', '초록도 믿지 마': "Don't trust green either", '하늘 계단!': 'Sky stairs!',
+    '번개 칠 때 봐라!': 'Look when the lightning strikes!', '아무것도 믿지 마': 'Trust nothing', '초록도 믿지 마': "Don't trust green either",
     '진짜 발판을 찾아라!': 'Find the real platforms!', '배신!': 'Betrayal!', '가짜였다!': 'It was fake!', '앗!': 'Oops!', '퍼펙트!': 'Perfect!',
     '완벽하게 건넜다!': 'Crossed perfectly!', '건넜다!': 'Crossed!', '퍼펙트 착륙!': 'Perfect landing!', '착륙!': 'Landed!', '착지 부스터!': 'Landing boost!',
     '추락!': 'Fell!', '쾅!': 'Bam!', '보호막!': 'Shield!', '퍽!': 'Thwack!', '쿵!': 'Thud!', '와장창!': 'Crash!', '콰앙!': 'Kaboom!', '찌릿!': 'Zap!',

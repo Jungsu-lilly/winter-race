@@ -139,6 +139,8 @@ kbd{font:700 12px/1 "IBM Plex Sans KR",sans-serif;min-width:24px;height:24px;pad
 #kB{gap:4px}#kB div{font-size:14px}#garage .go{height:46px;font-size:21px}#kS,#kW{font-size:14px;line-height:1.35}#kL{padding:6px 12px;font-size:15px;line-height:1.35}#kL .lg{display:none}#kL .sm{display:inline;font-size:13px;opacity:.9;margin-left:8px}}
 /* 폰: 특수 효과가 있으면 ▲▼ 설명 대신 그 글을 작게 보여 준다 */
 @container app ((max-height:560px) or (max-width:560px)){#kF{gap:1px 10px;font-size:12px}#kF span{padding:0;background:none}#kF:not([hidden])~#kE{display:none}}
+/* 낮은 PC 화면: 차가 설 자리를 남기려고 특수 효과 글을 한 줄로 붙이고 차 소개 글 자리에 놓는다 (.msg: 산 뒤의 인사나 오류는 보여 준다) */
+@container app (min-width:561px) and (min-height:561px) and (max-height:820px){#kInfo:has(#kF:not([hidden])){gap:7px}#kInfo:has(#kF:not([hidden])) #kB{gap:5px}#kF{gap:1px 12px}#kF span{padding:0;background:none}#kS:not(.msg):has(~#kF:not([hidden])){display:none}}
 /* 낮은 화면: 파츠 안내가 나오면 차 소개 글 자리에 놓는다 */
 @container app (max-height:560px){#kS:has(~#kE:not([hidden])){display:none}}
 @container app (max-height:375px) and (max-width:700px){#kS{display:none}}

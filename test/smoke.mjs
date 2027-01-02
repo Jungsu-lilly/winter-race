@@ -271,12 +271,12 @@ try {
       if (u.pathname !== '/' && u.pathname !== '/index.html') return r.fulfill({ response: res });
       r.fulfill({ response: res, body: (await res.text()).replace(/<meta name="race-home" content="[^"]*">/, `<meta name="race-home" content="${NEW}/">`) }); });
     await q.addInitScript(([pid, key]) => { if (location.host === 'winter-race.smoke.workers.dev' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', nick: '이사왔음', pid, key, best: { dusk: 61000 } })); if (location.host === 'pocketrush.test' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); }, [pid, key]);
-    await q.goto(OLD + '/?from=old', { waitUntil: 'commit' }); await q.waitForURL(u => u.host === 'pocketrush.test', { timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    await q.goto(OLD + '/?from=old', { waitUntil: 'commit' }); await q.waitForURL(u => u.host === 'pocketrush.test', { waitUntil: 'commit', timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     await q.waitForFunction(p => game.save.pid === p && game.save.nick === '이사왔음' && game.save.best.dusk === 61000 && document.getElementById('acct').classList.contains('on'), pid, { timeout: 30000 });
     const w = await q.evaluate(() => [location.search, location.hash, /^[A-HJ-NP-Z2-9]{12}$/.test(game.save.ac || '')]); assert.deepEqual(w, ['?from=old', '', true], '주소 옮기기: ' + JSON.stringify(w));
     // 기록이 없는 사람은 코드 없이 바로 넘어간다
     const y = await x.newPage(); await y.addInitScript(() => { if (location.host === 'winter-race.smoke.workers.dev') localStorage.clear(); });
-    await y.goto(OLD + '/', { waitUntil: 'commit' }); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.unrouteAll({ behavior: 'ignoreErrors' }); await x.close(); }
+    await y.goto(OLD + '/', { waitUntil: 'commit' }); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { waitUntil: 'commit', timeout: 60000 }); await y.waitForSelector('#start:not([disabled])', { timeout: 90000 }); await x.unrouteAll({ behavior: 'ignoreErrors' }); await x.close(); }
   // 예전 GitHub Pages 주소의 기록 옮기기 페이지: 그 브라우저에 남은 기록을 #take=로 들고 새 주소로 가고, 새 주소가 그 계정을 불러온다
   { const NEW = 'https://pocketrush.test', GH = 'https://old.github.io/winter-race/', pid = 'p-' + '6b'.repeat(8), key = '8d'.repeat(24);
     execFileSync(process.execPath, ['scripts/movepage.mjs'], { env: { ...process.env, TARGET: NEW } }); const mp = readFileSync('dist-move/index.html', 'utf8');
@@ -293,7 +293,7 @@ try {
     await q.evaluate(([pid, key]) => localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', nick: '깃허브에서', pid, key, best: { dusk: 62000 }, win: { dusk: 1 }, ce: 700, cs: 0 })), [pid, key]);
     await q.addInitScript(() => { if (location.host === 'pocketrush.test' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
     await q.goto(GH); assert.deepEqual(await q.evaluate(() => [document.getElementById('has').hidden, document.getElementById('ac').hidden, document.getElementById('nc').hidden, /#take=/.test(document.getElementById('go').href)]), [false, true, false, true]);
-    await q.click('#go'); await q.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
+    await q.click('#go'); await q.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { waitUntil: 'commit', timeout: 60000 }); await q.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     await q.waitForFunction(p => game.save.pid === p && game.save.nick === '깃허브에서' && game.save.best.dusk === 62000 && game.save.cr >= 700 && document.getElementById('acct').classList.contains('on'), pid, { timeout: 30000 });
     await q.waitForFunction(() => /^[A-HJ-NP-Z2-9]{12}$/.test(game.save.ac || ''), null, { timeout: 30000 }); // 새 주소에서 복구 코드를 만든다
     // 복구 코드가 있는 기록이면 페이지가 코드를 크게 보여 준다

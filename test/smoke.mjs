@@ -42,6 +42,10 @@ try {
   for (let i = 0; i < Object.keys(COURSES).length; i++) assert.ok(await p.evaluate(i => { game.reset(i); game.me.s = 400; game.render(1 / 60); return Number.isFinite(game.me.car.position.y); }, i));
   // 추월할 차들이 실제로 길 위에 있다
   assert.deepEqual(await p.evaluate(() => { game.save.course = 0; game.startRace(); for (let i = 0; i < 400; i++) game.step(1 / 60); const r = [game.traf.length > 5, game.traf.every(q => Number.isFinite(q.s + q.x))]; document.getElementById('quit').click(); return r; }), [true, true]);
+  // 급커브 안내는 노을 눈길에서만 나온다. 한밤 빗길은 한산하고, 캥펀치는 길 가운데를 남겨 두고 때릴 자리를 미리 보여 준다
+  assert.deepEqual(await p.evaluate(() => game.COURSES.flatMap((c, i) => { game.reset(i); return game.turns.length ? [c.id] : []; })), ['dusk2']);
+  assert.deepEqual(await p.evaluate(() => { const go = id => { game.save.course = game.COURSES.findIndex(c => c.id === id); game.startRace(); for (let i = 0; i < 240; i++) game.step(1 / 60); }; go('rain2'); const r = [game.traf.length]; go('carnival2');
+    const G = game.feat.haz.filter(h => h.kind === 'glove'); r.push(G.length, G.every(h => h.amp + 2.5 < h.w)); let warn = 0, hit = 0; for (let i = 0; i < 400; i++) { game.step(1 / 60); const h = G[0]; if (!h.off) { hit = Math.max(hit, warn); warn = 0; } else if (h.rn.visible) warn++; } r.push(hit > 45); document.getElementById('quit').click(); return r; }), [6, 4, true, true]);
   // 파츠: 도전을 깨면 얻어서 끼워지고, 기록은 따로 남는다
   assert.deepEqual(await p.evaluate(() => { const i = game.COURSES.findIndex(c => c.id === 'whale'), run = () => { game.save.course = i; game.startRace(); for (let k = 0; k < 300; k++) game.step(1 / 60); game.run.ring = 10; game.me.s = game.COURSES[i].len - 3; game.me.v = 60; for (let k = 0; k < 600 && game.mode === 'race'; k++) game.step(1 / 60); }; run(); const a = [game.save.pt.whale, game.save.eq.nitro]; run(); return [...a, 'whale' in game.save.best, 'whale~p' in game.save.best]; }), [3, 'whale', true, true]);
   // 크레딧은 서버가 정한다. 시험에서는 운영자 도구로 넣고, 기기가 지갑을 다시 받게 한다

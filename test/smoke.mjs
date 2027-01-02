@@ -239,7 +239,7 @@ try {
     const x = await b.newContext({ serviceWorkers: 'block', viewport: { width: 640, height: 360 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('move ' + e));
     await x.route(/^https:\/\/(winter-race\.smoke\.workers\.dev|pocketrush\.test)\//, async r => {
       const u = new URL(r.request().url()), h = { ...r.request().headers() }; delete h.origin; // 테스트 서버는 localhost라서 주소를 바꿔 보낸다
-      const res = await r.fetch({ url: U + u.pathname + u.search, headers: h });
+      let res; try { res = await r.fetch({ url: U + u.pathname + u.search, headers: h }); } catch { return r.abort().catch(() => { }); }
       if (u.pathname !== '/' && u.pathname !== '/index.html') return r.fulfill({ response: res });
       r.fulfill({ response: res, body: (await res.text()).replace(/<meta name="race-home" content="[^"]*">/, `<meta name="race-home" content="${NEW}/">`) }); });
     await q.addInitScript(([pid, key]) => { if (location.host === 'winter-race.smoke.workers.dev' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low', nick: '이사왔음', pid, key, best: { dusk: 61000 } })); if (location.host === 'pocketrush.test' && !localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); }, [pid, key]);
@@ -248,7 +248,7 @@ try {
     const w = await q.evaluate(() => [location.search, location.hash, /^[A-HJ-NP-Z2-9]{12}$/.test(game.save.ac || '')]); assert.deepEqual(w, ['?from=old', '', true], '주소 옮기기: ' + JSON.stringify(w));
     // 기록이 없는 사람은 코드 없이 바로 넘어간다
     const y = await x.newPage(); await y.addInitScript(() => { if (location.host === 'winter-race.smoke.workers.dev') localStorage.clear(); });
-    await y.goto(OLD + '/', { waitUntil: 'commit' }); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.close(); }
+    await y.goto(OLD + '/', { waitUntil: 'commit' }); await y.waitForURL(u => u.host === 'pocketrush.test' && !u.hash, { timeout: 60000 }); await x.unrouteAll({ behavior: 'ignoreErrors' }); await x.close(); }
   // 예전 GitHub Pages 주소의 기록 옮기기 페이지: 그 브라우저에 남은 기록을 #take=로 들고 새 주소로 가고, 새 주소가 그 계정을 불러온다
   { const NEW = 'https://pocketrush.test', GH = 'https://old.github.io/winter-race/', pid = 'p-' + '6b'.repeat(8), key = '8d'.repeat(24);
     execFileSync(process.execPath, ['scripts/movepage.mjs'], { env: { ...process.env, TARGET: NEW } }); const mp = readFileSync('dist-move/index.html', 'utf8');
@@ -256,7 +256,7 @@ try {
     await x.route(/^https:\/\/old\.github\.io\//, r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: mp }));
     await x.route(/^https:\/\/pocketrush\.test\//, async r => {
       const u = new URL(r.request().url()), h = { ...r.request().headers() }; delete h.origin;
-      const res = await r.fetch({ url: U + u.pathname + u.search, headers: h });
+      let res; try { res = await r.fetch({ url: U + u.pathname + u.search, headers: h }); } catch { return r.abort().catch(() => { }); }
       if (u.pathname !== '/' && u.pathname !== '/index.html') return r.fulfill({ response: res });
       r.fulfill({ response: res, body: (await res.text()).replace(/<meta name="race-home" content="[^"]*">/, `<meta name="race-home" content="${NEW}/">`) }); });
     // 기록 없는 브라우저: 분명히 알려 준다
@@ -274,7 +274,7 @@ try {
     // 새 주소에서 복구 코드를 못 찾으면 말없이 넘어가지 않고 내 차고 창에 알리고, 코드를 입력 칸에 넣어 둔다
     const z = await x.newPage(); await z.goto(NEW + '/#move=ZZZZ-ZZZZ-ZZZZ', { waitUntil: 'commit' }); await z.waitForSelector('#start:not([disabled])', { timeout: 90000 });
     await z.waitForFunction(() => document.getElementById('acct').classList.contains('on') && document.getElementById('acV').value === 'ZZZZ-ZZZZ-ZZZZ' && /못/.test(document.getElementById('acM').textContent), null, { timeout: 30000 });
-    await x.close(); }
+    await x.unrouteAll({ behavior: 'ignoreErrors' }); await x.close(); }
   // 영어 화면: 브라우저 언어가 영어면 영어로 열리고, 메뉴에 한국어가 남지 않으며, 언어 버튼으로 한국어로 바뀐다
   { const x = await b.newContext({ locale: 'en-US', viewport: { width: 360, height: 640 } }), q = await x.newPage(); q.on('pageerror', e => errs.push('en ' + e));
     await q.addInitScript(() => { if (!localStorage.getItem('winter-race')) localStorage.setItem('winter-race', JSON.stringify({ gfx: 'low' })); });
